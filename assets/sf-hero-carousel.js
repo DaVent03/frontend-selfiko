@@ -172,13 +172,43 @@ class SfHeroCarousel extends HTMLElement {
       { signal }
     );
 
-    // Touch / pointer swipe support on the slide viewport
+    // Touch / pointer swipe with live finger-follow drag on mobile & desktop
     const viewport = this.querySelector('[data-sf-hero-viewport]');
     if (viewport instanceof HTMLElement && this.#slideCount > 1) {
+      let activePointerId = null;
+      let dragAxis = null; // 'x' | 'y' | null
+      let lastDx = 0;
+
+      const finishDrag = (commit) => {
+        if (activePointerId === null) return;
+        const dx = lastDx;
+        const wasHorizontal = dragAxis === 'x';
+        activePointerId = null;
+        dragAxis = null;
+        lastDx = 0;
+        this.#pointerStartX = null;
+        this.#pointerStartY = null;
+        track.classList.remove('is-dragging');
+
+        const dir = getComputedStyle(this).direction === 'rtl' ? 1 : -1;
+        if (commit && wasHorizontal && Math.abs(dx) > 32) {
+          this.#didSwipe = true;
+          const step = dx * dir > 0 ? 1 : -1;
+          this.goTo(this.#activeIndex + step, true);
+        } else {
+          this.goTo(this.#activeIndex, false);
+        }
+        this.#syncAutoplay();
+      };
+
       viewport.addEventListener(
         'pointerdown',
         (event) => {
           if (event.pointerType === 'mouse' && event.button !== 0) return;
+          if (event.target instanceof Element && event.target.closest('button')) return;
+          activePointerId = event.pointerId;
+          dragAxis = null;
+          lastDx = 0;
           this.#pointerStartX = event.clientX;
           this.#pointerStartY = event.clientY;
           this.#didSwipe = false;
@@ -187,27 +217,47 @@ class SfHeroCarousel extends HTMLElement {
       );
 
       viewport.addEventListener(
-        'pointerup',
+        'pointermove',
         (event) => {
-          if (this.#pointerStartX === null || this.#pointerStartY === null) return;
+          if (activePointerId !== event.pointerId || this.#pointerStartX === null || this.#pointerStartY === null) {
+            return;
+          }
           const dx = event.clientX - this.#pointerStartX;
           const dy = event.clientY - this.#pointerStartY;
-          this.#pointerStartX = null;
-          this.#pointerStartY = null;
 
-          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-            this.#didSwipe = true;
-            this.goTo(dx < 0 ? this.#activeIndex + 1 : this.#activeIndex - 1, true);
+          if (dragAxis === null) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            dragAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+            if (dragAxis === 'x') {
+              this.#stopTimer();
+              track.classList.add('is-dragging');
+            }
           }
+
+          if (dragAxis !== 'x') return;
+          lastDx = dx;
+          const width = viewport.clientWidth || 1;
+          const dir = getComputedStyle(this).direction === 'rtl' ? 1 : -1;
+          const offsetPct = (dx / width) * 100;
+          track.style.transform = `translate3d(calc(${dir * this.#activeIndex * 100}% + ${offsetPct}%), 0, 0)`;
         },
         { passive: true, signal }
       );
 
-      viewport.addEventListener(
+      window.addEventListener(
+        'pointerup',
+        (event) => {
+          if (activePointerId !== event.pointerId) return;
+          finishDrag(true);
+        },
+        { passive: true, signal }
+      );
+
+      window.addEventListener(
         'pointercancel',
-        () => {
-          this.#pointerStartX = null;
-          this.#pointerStartY = null;
+        (event) => {
+          if (activePointerId !== event.pointerId) return;
+          finishDrag(false);
         },
         { passive: true, signal }
       );

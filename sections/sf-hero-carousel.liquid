@@ -10,7 +10,7 @@
   Place at the top of templates/index.json with 2-6 slide blocks.
 {% endcomment %}
 
-{% render 'measure-header-heights', only_on_desktop: true %}
+{% render 'measure-header-heights', only_when_first_section: true %}
 <script src="{{ 'sf-hero-carousel.js' | asset_url }}" type="module" defer></script>
 
 {% liquid
@@ -66,7 +66,7 @@
                   case block.settings.bundled_slide
                     when 'sinco'
                       assign slide_asset = 'sf-hero-sinco.jpg'
-                      assign focal_mobile = '78% center'
+                      assign focal_mobile = '78% 45%'
                       assign focal_desktop = 'center 45%'
                       assign default_eyebrow = 'sf.hero_slide_sinco_eyebrow' | t
                       assign default_heading = 'sf.hero_slide_sinco_heading' | t
@@ -75,7 +75,7 @@
                       assign default_alt = 'sf.hero_slide_sinco_alt' | t
                     when 'christmas-packs'
                       assign slide_asset = 'sf-hero-christmas-packs.jpg'
-                      assign focal_mobile = 'center 78%'
+                      assign focal_mobile = '50% 80%'
                       assign focal_desktop = 'center 78%'
                       assign default_eyebrow = 'sf.hero_slide_christmas_packs_eyebrow' | t
                       assign default_heading = 'sf.hero_slide_christmas_packs_heading' | t
@@ -84,7 +84,7 @@
                       assign default_alt = 'sf.hero_slide_christmas_packs_alt' | t
                     when 'christmas-scene'
                       assign slide_asset = 'sf-hero-christmas-scene.jpg'
-                      assign focal_mobile = 'center 75%'
+                      assign focal_mobile = '50% 72%'
                       assign focal_desktop = 'center 70%'
                       assign default_eyebrow = 'sf.hero_slide_christmas_scene_eyebrow' | t
                       assign default_heading = 'sf.hero_slide_christmas_scene_heading' | t
@@ -93,7 +93,7 @@
                       assign default_alt = 'sf.hero_slide_christmas_scene_alt' | t
                     when 'halloween-packs'
                       assign slide_asset = 'sf-hero-halloween-packs.jpg'
-                      assign focal_mobile = '78% 62%'
+                      assign focal_mobile = '82% 58%'
                       assign focal_desktop = 'center 55%'
                       assign default_eyebrow = 'sf.hero_slide_halloween_packs_eyebrow' | t
                       assign default_heading = 'sf.hero_slide_halloween_packs_heading' | t
@@ -102,7 +102,7 @@
                       assign default_alt = 'sf.hero_slide_halloween_packs_alt' | t
                     when 'halloween-scene'
                       assign slide_asset = 'sf-hero-halloween-scene.jpg'
-                      assign focal_mobile = '76% 65%'
+                      assign focal_mobile = '78% 58%'
                       assign focal_desktop = 'center 58%'
                       assign default_eyebrow = 'sf.hero_slide_halloween_scene_eyebrow' | t
                       assign default_heading = 'sf.hero_slide_halloween_scene_heading' | t
@@ -311,18 +311,46 @@
             </button>
           {%- endif -%}
           {%- if total_slides > 1 and section.settings.show_controls_bar -%}
-            <div class="sf-hero-carousel__dots" role="group" aria-label="{{ 'sf.hero_carousel_dots_aria' | t }}">
-              {%- for block in slide_blocks -%}
+            <div class="sf-hero-carousel__nav-bar">
+              {%- if section.settings.show_arrows -%}
                 <button
                   type="button"
-                  class="sf-hero-carousel__dot{% if forloop.first %} is-active{% endif %}"
-                  data-sf-hero-dot="{{ forloop.index0 }}"
-                  aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
-                  aria-label="{{ 'sf.hero_carousel_slide_label' | t: current: forloop.index, total: total_slides | escape_once }}"
+                  class="sf-hero-carousel__mobile-arrow"
+                  data-sf-hero-prev
+                  aria-label="{{ 'accessibility.slideshow_previous' | t }}"
                 >
-                  <span class="sf-hero-carousel__dot-bar" aria-hidden="true"></span>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
                 </button>
-              {%- endfor -%}
+              {%- endif -%}
+
+              <div class="sf-hero-carousel__dots" role="group" aria-label="{{ 'sf.hero_carousel_dots_aria' | t }}">
+                {%- for block in slide_blocks -%}
+                  <button
+                    type="button"
+                    class="sf-hero-carousel__dot{% if forloop.first %} is-active{% endif %}"
+                    data-sf-hero-dot="{{ forloop.index0 }}"
+                    aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                    aria-label="{{ 'sf.hero_carousel_slide_label' | t: current: forloop.index, total: total_slides | escape_once }}"
+                  >
+                    <span class="sf-hero-carousel__dot-bar" aria-hidden="true"></span>
+                  </button>
+                {%- endfor -%}
+              </div>
+
+              {%- if section.settings.show_arrows -%}
+                <button
+                  type="button"
+                  class="sf-hero-carousel__mobile-arrow"
+                  data-sf-hero-next
+                  aria-label="{{ 'accessibility.slideshow_next' | t }}"
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              {%- endif -%}
             </div>
           {%- endif -%}
         </div>
@@ -367,6 +395,9 @@
   .sf-hero-carousel__stage {
     position: relative;
     width: 100%;
+    min-height: calc(100svh - var(--header-group-height, 92px));
+    display: flex;
+    flex-direction: column;
     background-color: var(--sf-surface, #FFFFFF);
     overflow: hidden;
   }
@@ -379,6 +410,8 @@
   .sf-hero-carousel__viewport {
     position: relative;
     width: 100%;
+    flex: 1 1 auto;
+    display: flex;
     overflow: hidden;
     touch-action: pan-y;
   }
@@ -386,8 +419,13 @@
   .sf-hero-carousel__track {
     display: flex;
     width: 100%;
+    min-height: 100%;
     will-change: transform;
     transition: transform 0.42s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-hero-carousel__track.is-dragging {
+    transition: none;
   }
 
   .sf-hero-carousel__slide {
@@ -416,13 +454,14 @@
   .sf-hero-carousel__media {
     position: relative;
     width: 100%;
+    flex-shrink: 0;
     user-select: none;
   }
 
   .sf-hero-carousel__picture {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    height: clamp(250px, 45svh, 390px);
     overflow: hidden;
   }
 
@@ -443,16 +482,19 @@
     display: none;
   }
 
-  /* Mobile: clean stacked editorial copy below the image so plushies are never covered */
+  /* Mobile: full-screen below navbar with prominent artwork on top and clean copy card underneath */
   .sf-hero-carousel__overlay {
-    padding: 20px 24px 24px;
+    padding: 20px 20px 16px;
     background-color: var(--sf-surface, #FFFFFF);
     border-block-start: 1px solid var(--sf-border, #E7DFD8);
     color: var(--sf-ink, #24232A);
     flex: 1 1 auto;
+    display: flex;
+    align-items: center;
   }
 
   .sf-hero-carousel__overlay-inner {
+    width: 100%;
     max-width: 34rem;
     display: flex;
     flex-direction: column;
@@ -471,7 +513,7 @@
     margin: 0;
     font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
     font-weight: 600;
-    font-size: clamp(1.5rem, 6vw, 1.875rem);
+    font-size: clamp(1.45rem, 6vw, 1.875rem);
     line-height: 1.12;
     letter-spacing: -0.02em;
     color: var(--sf-ink, #24232A);
@@ -482,7 +524,7 @@
     margin: 0;
     font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
     font-size: 0.9375rem;
-    line-height: 1.5;
+    line-height: 1.48;
     color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
   }
 
@@ -491,7 +533,8 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin-block-start: 4px;
+    width: 100%;
+    margin-block-start: 6px;
   }
 
   .sf-hero-carousel__btn {
@@ -499,7 +542,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: 46px;
     padding: 0 22px;
     border-radius: var(--sf-radius-pill, 9999px);
     font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
@@ -546,9 +589,18 @@
 
   /* Desktop (>= 750px): full-bleed widescreen campaign banner with positioned negative-space overlay */
   @media screen and (min-width: 750px) {
+    .sf-hero-carousel__stage {
+      display: block;
+      min-height: 0;
+    }
+
     .sf-hero-carousel__stage,
     .sf-hero-carousel__slide {
       background-color: #1B1920;
+    }
+
+    .sf-hero-carousel__viewport {
+      display: block;
     }
 
     .sf-hero-carousel__slide {
@@ -779,14 +831,51 @@
     }
   }
 
-  /* Minimal floating pagination dots */
+  /* Mobile thumb-zone navigation bar (< · dots · >) and desktop floating dots */
+  .sf-hero-carousel__nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px 14px;
+    background-color: var(--sf-surface, #FFFFFF);
+    flex-shrink: 0;
+  }
+
+  .sf-hero-carousel__mobile-arrow {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--sf-radius-pill, 9999px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-ink, #24232A);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition:
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-hero-carousel__mobile-arrow:is(:hover, :focus-visible) {
+    background-color: var(--sf-tint, #FFF6EE);
+    border-color: var(--sf-ink, #24232A);
+  }
+
+  .sf-hero-carousel__mobile-arrow:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
   .sf-hero-carousel__dots {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 12px 16px 16px;
-    background-color: var(--sf-surface, #FFFFFF);
+    gap: 6px;
+    flex: 1 1 auto;
   }
 
   .sf-hero-carousel__dot {
@@ -794,8 +883,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 28px;
-    min-height: 28px;
+    min-width: 32px;
+    min-height: 44px;
     padding: 4px;
     border: 0;
     background: transparent;
@@ -833,17 +922,29 @@
   }
 
   @media screen and (min-width: 750px) {
-    .sf-hero-carousel__dots {
+    .sf-hero-carousel__nav-bar {
       position: absolute;
       inset-inline: 0;
       inset-block-end: 20px;
       z-index: 3;
+      justify-content: center;
       padding: 0;
       background-color: transparent;
       pointer-events: none;
     }
 
+    .sf-hero-carousel__mobile-arrow {
+      display: none;
+    }
+
+    .sf-hero-carousel__dots {
+      flex: 0 1 auto;
+      gap: 8px;
+    }
+
     .sf-hero-carousel__dot {
+      min-width: 28px;
+      min-height: 28px;
       pointer-events: auto;
     }
 
@@ -871,6 +972,7 @@
     .sf-hero-carousel__track,
     .sf-hero-carousel__btn,
     .sf-hero-carousel__arrow,
+    .sf-hero-carousel__mobile-arrow,
     .sf-hero-carousel__dot-bar {
       transition: none;
     }
