@@ -173,6 +173,8 @@
     "sf_privacy_and_cookies": "Privacy, Cookie & WhatsApp Selfiko",
     "sf_collections_nav": "Collezioni & Navigazione Selfiko",
     "sf_footer_links": "Link Footer Selfiko",
+    "sf_hero_carousel": "Carosello Hero Selfiko",
+    "sf_hero_slide": "Slide Hero",
     "sf_hero_editorial": "Hero Editoriale Selfiko",
     "sf_how_kits_work": "Come funzionano i kit",
     "sf_step": "Passaggio",
@@ -697,7 +699,20 @@
     "sf_controller_name": "Ragione sociale titolare",
     "sf_controller_address": "Sede legale titolare",
     "sf_show_cookie_btn": "Mostra pulsante gestione preferenze cookie",
-    "sf_show_page_content": "Mostra eventuale testo della pagina Shopify"
+    "sf_show_page_content": "Mostra eventuale testo della pagina Shopify",
+    "sf_hero_seo_heading": "Titolo H1 nascosto per SEO (quando nessun testo è sovrapposto)",
+    "sf_hero_layout_width": "Ampiezza carosello",
+    "sf_hero_autoplay": "Scorrimento automatico",
+    "sf_hero_autoplay_speed": "Intervallo tra slide",
+    "sf_hero_show_arrows": "Mostra frecce su desktop",
+    "sf_hero_show_controls_bar": "Mostra barra indicatori in basso",
+    "sf_hero_image_desktop": "Immagine desktop (widescreen)",
+    "sf_hero_image_mobile": "Immagine mobile (verticale)",
+    "sf_hero_bundled_slide": "Slide Selfiko predefinita",
+    "sf_hero_alt_text": "Testo alternativo accessibile",
+    "sf_hero_show_overlay": "Mostra testo e pulsanti sopra l'immagine",
+    "sf_hero_overlay_position": "Posizione testo sovrapposto",
+    "sf_surface_style": "Stile superficie"
   },
   "options": {
     "apple": "Mela",
@@ -979,7 +994,11 @@
     "direction_end": "Destra",
     "direction_start": "Sinistra",
     "direction_top_end": "In alto a destra",
-    "direction_top_start": "In alto a sinistra"
+    "direction_top_start": "In alto a sinistra",
+    "sf_hero_width_full": "A tutta ampiezza",
+    "sf_hero_width_contained": "Contenuto incorniciato",
+    "sf_surface_light": "Chiaro crema",
+    "sf_surface_dark": "Scuro antracite"
   },
   "content": {
     "advanced": "Avanzate",

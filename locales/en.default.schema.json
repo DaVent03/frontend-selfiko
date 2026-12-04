@@ -425,6 +425,8 @@
     "sf_privacy_and_cookies": "Privacy, Cookies & WhatsApp (Selfiko)",
     "sf_collections_nav": "Collections & Navigation (Selfiko)",
     "sf_footer_links": "Selfiko Footer Links",
+    "sf_hero_carousel": "Selfiko Hero Carousel",
+    "sf_hero_slide": "Hero Slide",
     "sf_hero_editorial": "Selfiko Editorial Hero",
     "sf_how_kits_work": "Selfiko How Kits Work",
     "sf_step": "Step",
@@ -776,7 +778,11 @@
     "wide": "Wide",
     "youtube": "YouTube",
     "with_hints": "With hints",
-    "below_media": "Below media"
+    "below_media": "Below media",
+    "sf_hero_width_full": "Full width",
+    "sf_hero_width_contained": "Framed container",
+    "sf_surface_light": "Warm light",
+    "sf_surface_dark": "Deep charcoal"
   },
   "settings": {
     "accordion": "Accordion",
@@ -1314,7 +1320,20 @@
     "sf_controller_name": "Data controller legal name",
     "sf_controller_address": "Data controller legal address",
     "sf_show_cookie_btn": "Show manage cookie preferences button",
-    "sf_show_page_content": "Show native Shopify page content"
+    "sf_show_page_content": "Show native Shopify page content",
+    "sf_hero_seo_heading": "Hidden H1 heading for SEO (when no slide overlay is active)",
+    "sf_hero_layout_width": "Carousel width",
+    "sf_hero_autoplay": "Auto-rotate slides",
+    "sf_hero_autoplay_speed": "Slide interval",
+    "sf_hero_show_arrows": "Show desktop arrows",
+    "sf_hero_show_controls_bar": "Show bottom controls bar",
+    "sf_hero_image_desktop": "Desktop image (widescreen)",
+    "sf_hero_image_mobile": "Mobile image (portrait)",
+    "sf_hero_bundled_slide": "Bundled Selfiko slide",
+    "sf_hero_alt_text": "Accessible alt text",
+    "sf_hero_show_overlay": "Show HTML text and buttons over image",
+    "sf_hero_overlay_position": "Overlay alignment",
+    "sf_surface_style": "Surface style"
   },
   "text_defaults": {
     "accordion_heading": "Accordion heading",

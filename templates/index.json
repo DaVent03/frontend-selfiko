@@ -10,18 +10,70 @@
 {
   "sections": {
     "sf_hero": {
-      "type": "sf-hero-editorial",
+      "type": "sf-hero-carousel",
+      "blocks": {
+        "slide_sinco": {
+          "type": "slide",
+          "settings": {
+            "bundled_slide": "sinco",
+            "alt_text": "Kit amigurumi Sinco lo scoiattolo Selfiko",
+            "link": "shopify://collections/all",
+            "show_overlay": false
+          }
+        },
+        "slide_christmas_packs": {
+          "type": "slide",
+          "settings": {
+            "bundled_slide": "christmas-packs",
+            "alt_text": "Collezione Natale Selfiko con buste e kit amigurumi",
+            "link": "shopify://collections/all",
+            "show_overlay": false
+          }
+        },
+        "slide_christmas_scene": {
+          "type": "slide",
+          "settings": {
+            "bundled_slide": "christmas-scene",
+            "alt_text": "Kit amigurumi natalizi Selfiko nel villaggio innevato",
+            "link": "shopify://collections/all",
+            "show_overlay": false
+          }
+        },
+        "slide_halloween_packs": {
+          "type": "slide",
+          "settings": {
+            "bundled_slide": "halloween-packs",
+            "alt_text": "Collezione Gotica Selfiko con buste e kit amigurumi",
+            "link": "shopify://collections/all",
+            "show_overlay": false
+          }
+        },
+        "slide_halloween_scene": {
+          "type": "slide",
+          "settings": {
+            "bundled_slide": "halloween-scene",
+            "alt_text": "Kit amigurumi Collezione Gotica Selfiko per principianti",
+            "link": "shopify://collections/all",
+            "show_overlay": false
+          }
+        }
+      },
+      "block_order": [
+        "slide_sinco",
+        "slide_christmas_packs",
+        "slide_christmas_scene",
+        "slide_halloween_packs",
+        "slide_halloween_scene"
+      ],
       "settings": {
-        "eyebrow": "Kit amigurumi per principianti",
-        "heading": "Impara l'uncinetto da zero, con tutto nella busta",
-        "subheading": "Filato tubolare che non si sfilaccia, anello magico già avviato e video passo-passo per destrorsi e mancini",
-        "cta_label": "Scegli il tuo primo kit",
-        "cta_link": "shopify://collections/all",
-        "secondary_cta_label": "Crea il tuo Tris",
-        "secondary_cta_link": "#sf-bundle-builder",
-        "show_highlights": false,
-        "padding-block-start": 48,
-        "padding-block-end": 64
+        "seo_heading": "Selfiko Italia — Kit amigurumi per principianti con filato tubolare e video passo-passo",
+        "layout_width": "full",
+        "autoplay": true,
+        "autoplay_speed": 5,
+        "show_arrows": true,
+        "show_controls_bar": true,
+        "padding-block-start": 0,
+        "padding-block-end": 0
       }
     },
     "sf_featured_carousel": {
@@ -383,6 +435,7 @@
         "trust_4"
       ],
       "settings": {
+        "surface_style": "light",
         "padding-block-start": 40,
         "padding-block-end": 40
       }
@@ -391,14 +444,14 @@
   "order": [
     "sf_hero",
     "sf_featured_carousel",
-    "sf_how_kits_work",
-    "sf_bundle_builder",
     "sf_reviews",
+    "sf_trust_bar",
+    "sf_bundle_builder",
+    "sf_how_kits_work",
     "sf_kit_contents",
-    "sf_starter_carousel",
     "sf_faq",
+    "sf_starter_carousel",
     "sf_brand_story",
-    "sf_newsletter",
-    "sf_trust_bar"
+    "sf_newsletter"
   ]
 }
