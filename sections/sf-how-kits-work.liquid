@@ -163,7 +163,13 @@
     width: 100%;
     background-color: var(--sf-cream, #FAF7F4);
     border-block: 1px solid var(--sf-border, #E7DFD8);
-    padding-inline: 24px;
+    padding-inline: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-kits-guide {
+      padding-inline: 24px;
+    }
   }
 
   @media screen and (min-width: 960px) {
@@ -180,7 +186,7 @@
   .sf-kits-guide__layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 28px;
     align-items: center;
   }
 
@@ -196,6 +202,16 @@
     flex-direction: column;
     gap: 12px;
     min-width: 0;
+    width: 100%;
+    max-width: 460px;
+    margin-inline: auto;
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-kits-guide__stage {
+      max-width: none;
+      margin-inline: 0;
+    }
   }
 
   .sf-kits-guide__frame {
@@ -232,10 +248,11 @@
 
   .sf-kits-guide__caption-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
+    gap: 6px 12px;
+    padding: 10px 14px;
     border-radius: var(--sf-radius-sm, 8px);
     background-color: var(--sf-cream, #FAF7F4);
     border: 1px solid var(--sf-border, #E7DFD8);
@@ -365,17 +382,27 @@
 
   .sf-kits-guide__footer {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
     margin-block-start: 4px;
+  }
+
+  @media screen and (min-width: 520px) {
+    .sf-kits-guide__footer {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
   }
 
   .sf-kits-guide__cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
+    width: 100%;
+    min-height: 48px;
     padding: 0 24px;
     border-radius: var(--sf-radius-sm, 8px);
     background-color: var(--sf-ink, #24232A);
@@ -387,6 +414,13 @@
     transition:
       background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
       color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  @media screen and (min-width: 520px) {
+    .sf-kits-guide__cta {
+      width: auto;
+      min-height: 44px;
+    }
   }
 
   .sf-kits-guide__cta:is(:hover, :focus-visible) {
@@ -406,6 +440,15 @@
     font-weight: 500;
     color: var(--sf-orange-text, #B84D0E);
     text-underline-offset: 3px;
+    text-align: center;
+    padding-block: 4px;
+  }
+
+  @media screen and (min-width: 520px) {
+    .sf-kits-guide__support {
+      text-align: start;
+      padding-block: 0;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

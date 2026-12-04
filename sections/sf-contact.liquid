@@ -147,11 +147,11 @@
         <div class="sf-contact__field">
           <label for="sf-contact-topic-{{ section.id }}" class="sf-contact__label">{{ 'sf.contact_field_topic' | t }}</label>
           <select id="sf-contact-topic-{{ section.id }}" name="contact[Argomento]" class="sf-contact__input">
-            <option value="{{ 'sf.contact_topic_kits' | t | escape }}">{{ 'sf.contact_topic_kits' | t }}</option>
-            <option value="{{ 'sf.contact_topic_tutorial' | t | escape }}">{{ 'sf.contact_topic_tutorial' | t }}</option>
-            <option value="{{ 'sf.contact_topic_shipping' | t | escape }}">{{ 'sf.contact_topic_shipping' | t }}</option>
-            <option value="{{ 'sf.contact_topic_returns' | t | escape }}">{{ 'sf.contact_topic_returns' | t }}</option>
-            <option value="{{ 'sf.contact_topic_b2b' | t | escape }}">{{ 'sf.contact_topic_b2b' | t }}</option>
+            <option value="{{ 'sf.contact_topic_kits' | t | escape_once }}">{{ 'sf.contact_topic_kits' | t }}</option>
+            <option value="{{ 'sf.contact_topic_tutorial' | t | escape_once }}">{{ 'sf.contact_topic_tutorial' | t }}</option>
+            <option value="{{ 'sf.contact_topic_shipping' | t | escape_once }}">{{ 'sf.contact_topic_shipping' | t }}</option>
+            <option value="{{ 'sf.contact_topic_returns' | t | escape_once }}">{{ 'sf.contact_topic_returns' | t }}</option>
+            <option value="{{ 'sf.contact_topic_b2b' | t | escape_once }}">{{ 'sf.contact_topic_b2b' | t }}</option>
           </select>
         </div>
 
@@ -206,7 +206,13 @@
 
   .sf-contact__hero {
     border-block-end: 1px solid var(--sf-border, #E7DFD8);
-    padding: 40px 24px 32px;
+    padding: 28px 16px 24px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-contact__hero {
+      padding: 40px 24px 32px;
+    }
   }
 
   @media screen and (min-width: 960px) {
@@ -262,11 +268,18 @@
   .sf-contact__main {
     max-width: 78rem;
     margin-inline: auto;
-    padding: 32px 24px 48px;
+    padding: 24px 16px 40px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: 20px;
     align-items: start;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-contact__main {
+      padding: 32px 24px 48px;
+      gap: 24px;
+    }
   }
 
   @media screen and (min-width: 960px) {
@@ -287,11 +300,17 @@
     background-color: var(--sf-ink, #24232A);
     color: var(--sf-cream, #FAF7F4);
     border-radius: var(--sf-radius-card, 12px);
-    padding: 24px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
+  }
+
+  @media screen and (min-width: 640px) {
+    .sf-contact__wa-card {
+      padding: 24px;
+    }
   }
 
   .sf-contact__wa-card .sf-contact__tag {
@@ -316,6 +335,8 @@
   .sf-contact__wa-cta {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: 100%;
     min-height: 44px;
     padding: 0 20px;
     border-radius: var(--sf-radius-sm, 8px);
@@ -323,6 +344,12 @@
     color: var(--sf-ink, #24232A);
     font-weight: 500;
     text-decoration: none;
+  }
+
+  @media screen and (min-width: 560px) {
+    .sf-contact__wa-cta {
+      width: auto;
+    }
   }
 
   .sf-contact__wa-cta:focus-visible {
@@ -376,7 +403,13 @@
     background-color: var(--sf-surface, #FFFFFF);
     border: 1px solid var(--sf-border, #E7DFD8);
     border-radius: var(--sf-radius-card, 12px);
-    padding: 24px;
+    padding: 20px;
+  }
+
+  @media screen and (min-width: 640px) {
+    .sf-contact__form-card {
+      padding: 24px;
+    }
   }
 
   .sf-contact__form-heading {
@@ -423,7 +456,13 @@
     border: 1px solid var(--sf-border, #E7DFD8);
     background-color: var(--sf-cream, #FAF7F4);
     font-family: inherit;
-    font-size: 0.9375rem;
+    font-size: 1rem;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-contact__input {
+      font-size: 0.9375rem;
+    }
   }
 
   .sf-contact__input:focus-visible,
@@ -451,12 +490,13 @@
     margin-block-start: 2px;
     width: 16px;
     height: 16px;
+    flex-shrink: 0;
     accent-color: var(--sf-ink, #24232A);
   }
 
   .sf-contact__submit {
     appearance: none;
-    width: fit-content;
+    width: 100%;
     min-height: 48px;
     padding: 0 24px;
     border-radius: var(--sf-radius-sm, 8px);
@@ -465,6 +505,12 @@
     color: var(--sf-ink, #24232A);
     font-weight: 500;
     cursor: pointer;
+  }
+
+  @media screen and (min-width: 560px) {
+    .sf-contact__submit {
+      width: fit-content;
+    }
   }
 
   .sf-contact__alert {
@@ -485,7 +531,19 @@
     scroll-margin-top: 96px;
     background-color: var(--sf-tint, #FFF6EE);
     border-block-start: 1px solid var(--sf-border, #E7DFD8);
-    padding: 48px 24px;
+    padding: 36px 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-contact__faq {
+      padding: 48px 24px;
+    }
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-contact__faq {
+      padding: 48px 32px;
+    }
   }
 
   .sf-contact__faq-inner {

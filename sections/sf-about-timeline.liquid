@@ -84,8 +84,15 @@
   .sf-about {
     width: 100%;
     background-color: var(--sf-cream, #FAF7F4);
-    padding-block: 48px 64px;
-    padding-inline: 24px;
+    padding-block: 32px 48px;
+    padding-inline: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-about {
+      padding-block: 48px 64px;
+      padding-inline: 24px;
+    }
   }
 
   @media screen and (min-width: 960px) {
@@ -99,7 +106,13 @@
     margin-inline: auto;
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    gap: 28px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-about__inner {
+      gap: 40px;
+    }
   }
 
   .sf-about__hero {
@@ -138,8 +151,15 @@
 
   .sf-about__stats {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  @media screen and (min-width: 480px) {
+    .sf-about__stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
   }
 
   .sf-about__stat {
@@ -150,6 +170,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
   }
 
   .sf-about__stat strong {
@@ -167,10 +188,17 @@
   .sf-about__pillars {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 14px;
   }
 
-  @media screen and (min-width: 750px) {
+  @media screen and (min-width: 640px) {
+    .sf-about__pillars {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  @media screen and (min-width: 900px) {
     .sf-about__pillars {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -207,13 +235,19 @@
   }
 
   .sf-about__timeline {
-    padding: 24px;
+    padding: 20px 16px;
     border-radius: var(--sf-radius-card, 12px);
     background-color: var(--sf-surface, #FFFFFF);
     border: 1px solid var(--sf-border, #E7DFD8);
     display: flex;
     flex-direction: column;
     gap: 16px;
+  }
+
+  @media screen and (min-width: 640px) {
+    .sf-about__timeline {
+      padding: 24px;
+    }
   }
 
   .sf-about__timeline-heading {
@@ -233,10 +267,17 @@
 
   .sf-about__milestone {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
     padding-block-start: 16px;
     border-block-start: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  @media screen and (min-width: 520px) {
+    .sf-about__milestone {
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 16px;
+    }
   }
 
   .sf-about__year {

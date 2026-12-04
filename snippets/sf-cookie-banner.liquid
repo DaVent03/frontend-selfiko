@@ -54,7 +54,7 @@
 
 <sf-cookie-consent
   data-banner-enabled="{{ banner_enabled }}"
-  data-saved-message="{{ 'sf.cookie_saved_status' | t | escape }}"
+  data-saved-message="{{ 'sf.cookie_saved_status' | t | escape_once }}"
 >
   <p class="visually-hidden" role="status" aria-live="polite" data-sf-cookie-status></p>
 
@@ -254,10 +254,16 @@
     border: 1px solid var(--sf-border, #E7DFD8);
     border-radius: var(--sf-radius-card, 12px);
     box-shadow: var(--sf-shadow-float);
-    padding: 20px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+
+  @media screen and (min-width: 640px) {
+    .sf-cookie-banner__card {
+      padding: 20px;
+    }
   }
 
   .sf-cookie-banner__top {
@@ -323,7 +329,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
+    min-height: 44px;
     padding: 8px 16px;
     border-radius: var(--sf-radius-sm, 8px);
     font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
@@ -334,6 +340,18 @@
       background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
       color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
       border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  @media screen and (max-width: 479px) {
+    .sf-cookie-banner__actions .sf-cookie-banner__btn {
+      flex: 1 1 calc(50% - 4px);
+    }
+
+    .sf-cookie-banner__customize {
+      width: 100%;
+      margin-inline-start: 0;
+      text-align: center;
+    }
   }
 
   .sf-cookie-banner__btn--primary {
@@ -414,7 +432,16 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding: 24px;
+    padding: 16px;
+    max-height: calc(88svh - 2px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  @media screen and (min-width: 600px) {
+    .sf-cookie-dialog__panel {
+      padding: 24px;
+    }
   }
 
   .sf-cookie-dialog__header {
@@ -435,8 +462,8 @@
 
   .sf-cookie-dialog__close {
     appearance: none;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: var(--sf-radius-sm, 8px);
     border: 1px solid var(--sf-border, #E7DFD8);
     background-color: var(--sf-surface, #FFFFFF);
@@ -537,6 +564,12 @@
     gap: 8px;
     padding-block-start: 12px;
     border-block-start: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  @media screen and (max-width: 519px) {
+    .sf-cookie-dialog__footer .sf-cookie-banner__btn {
+      flex: 1 1 100%;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

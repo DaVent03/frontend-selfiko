@@ -243,7 +243,7 @@ function renderAnnouncementBar(headerGroup, globalSettings) {
     <div class="sf-preview-announcement" role="region" aria-label="Annunci">
       <div class="sf-preview-announcement__inner">
         <span>${text}</span>
-        ${text2 ? `<span aria-hidden="true">·</span><span>${text2}</span>` : ''}
+        ${text2 ? `<span class="sf-preview-announcement__extra" aria-hidden="true">·</span><span class="sf-preview-announcement__extra">${text2}</span>` : ''}
       </div>
     </div>
   `;
@@ -273,10 +273,24 @@ function renderHeader(isItalian, currentPath) {
   return `
     <header id="header-component" class="sf-preview-header">
       <div class="sf-preview-header__inner">
-        <a href="${isItalian ? '/' : '/?lang=en'}" class="sf-preview-header__logo" aria-label="Selfiko Italia">
-          <img src="/assets/sf-logo-header.webp" alt="Selfiko" height="36" width="132" style="height:36px;width:auto;display:block;">
-        </a>
-        <nav class="sf-preview-header__nav" aria-label="Navigazione principale">
+        <div class="sf-preview-header__start">
+          <button
+            type="button"
+            class="sf-preview-menu-btn"
+            data-sf-mobile-menu-open
+            aria-label="${isItalian ? 'Apri menu' : 'Open menu'}"
+            aria-controls="sf-mobile-drawer"
+            aria-expanded="false"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <a href="${isItalian ? '/' : '/?lang=en'}" class="sf-preview-header__logo" aria-label="Selfiko Italia">
+            <img src="/assets/sf-logo-header.webp" alt="Selfiko" height="36" width="132" class="sf-preview-header__logo-img">
+          </a>
+        </div>
+        <nav class="sf-preview-header__nav" aria-label="${isItalian ? 'Navigazione principale' : 'Main navigation'}">
           ${links
             .map(
               (l) =>
@@ -286,7 +300,7 @@ function renderHeader(isItalian, currentPath) {
         </nav>
         <div class="sf-preview-header__actions">
           <a href="${langToggleHref}" class="sf-preview-lang" title="Switch language">${isItalian ? 'IT / EN' : 'EN / IT'}</a>
-          <a href="/#sf-bundle-builder" class="sf-preview-cart" aria-label="Carrello">
+          <a href="/#sf-bundle-builder" class="sf-preview-cart" aria-label="${isItalian ? 'Carrello' : 'Cart'}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 8h12l-1 12H7L6 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
               <path d="M9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -296,6 +310,41 @@ function renderHeader(isItalian, currentPath) {
         </div>
       </div>
     </header>
+
+    <dialog id="sf-mobile-drawer" class="sf-mobile-drawer" aria-label="${isItalian ? 'Menu di navigazione' : 'Navigation menu'}">
+      <div class="sf-mobile-drawer__panel">
+        <div class="sf-mobile-drawer__head">
+          <a href="${isItalian ? '/' : '/?lang=en'}" class="sf-preview-header__logo" aria-label="Selfiko Italia">
+            <img src="/assets/sf-logo-header.webp" alt="Selfiko" height="30" width="110" class="sf-preview-header__logo-img">
+          </a>
+          <button
+            type="button"
+            class="sf-mobile-drawer__close"
+            data-sf-mobile-menu-close
+            aria-label="${isItalian ? 'Chiudi menu' : 'Close menu'}"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sf-mobile-drawer__nav" aria-label="${isItalian ? 'Menu mobile' : 'Mobile menu'}">
+          ${links
+            .map((l) => `<a href="${l.href}" class="sf-mobile-drawer__link" data-sf-drawer-link>${l.label}</a>`)
+            .join('')}
+        </nav>
+
+        <div class="sf-mobile-drawer__foot">
+          <a href="${langToggleHref}" class="sf-mobile-drawer__lang">
+            ${isItalian ? 'Passa a English (EN)' : 'Switch to Italiano (IT)'}
+          </a>
+          <a href="/pages/rivenditori${isItalian ? '' : '?lang=en'}" class="sf-mobile-drawer__sublink">
+            ${isItalian ? 'Diventa rivenditore B2B' : 'Become a B2B stockist'}
+          </a>
+        </div>
+      </div>
+    </dialog>
   `;
 }
 
@@ -304,7 +353,7 @@ function renderFooter(isItalian) {
     <footer class="sf-preview-footer">
       <div class="sf-preview-footer__inner">
         <div class="sf-preview-footer__brand">
-          <img src="/assets/sf-logo-footer.webp" alt="Selfiko" height="40" width="146" style="height:40px;width:auto;display:block;">
+          <img src="/assets/sf-logo-footer.webp" alt="Selfiko" height="40" width="146" class="sf-preview-footer__logo-img">
           <p>
             ${
               isItalian
@@ -313,19 +362,21 @@ function renderFooter(isItalian) {
             }
           </p>
         </div>
-        <div class="sf-preview-footer__col">
-          <h3>${isItalian ? 'Esplora' : 'Explore'}</h3>
-          <a href="/collections/all">${isItalian ? 'Kit principianti' : 'Starter kits'}</a>
-          <a href="/#sf-bundle-builder">${isItalian ? 'Crea il tuo Tris' : 'Build your Trio'}</a>
-          <a href="/pages/inizia">${isItalian ? 'Video tutorial' : 'Video tutorials'}</a>
-          <a href="/pages/chi-siamo">${isItalian ? 'Chi siamo' : 'About us'}</a>
-        </div>
-        <div class="sf-preview-footer__col">
-          <h3>${isItalian ? 'Assistenza e legale' : 'Support & legal'}</h3>
-          <a href="/pages/contact">${isItalian ? 'Contatti e WhatsApp' : 'Contact & WhatsApp'}</a>
-          <a href="/pages/rivenditori">${isItalian ? 'Diventa rivenditore' : 'Become a stockist'}</a>
-          <a href="/pages/privacy-policy">Privacy Policy</a>
-          <a href="/pages/cookie-policy">Cookie Policy</a>
+        <div class="sf-preview-footer__cols">
+          <div class="sf-preview-footer__col">
+            <h3>${isItalian ? 'Esplora' : 'Explore'}</h3>
+            <a href="/collections/all">${isItalian ? 'Kit principianti' : 'Starter kits'}</a>
+            <a href="/#sf-bundle-builder">${isItalian ? 'Crea il tuo Tris' : 'Build your Trio'}</a>
+            <a href="/pages/inizia">${isItalian ? 'Video tutorial' : 'Video tutorials'}</a>
+            <a href="/pages/chi-siamo">${isItalian ? 'Chi siamo' : 'About us'}</a>
+          </div>
+          <div class="sf-preview-footer__col">
+            <h3>${isItalian ? 'Assistenza e legale' : 'Support & legal'}</h3>
+            <a href="/pages/contact">${isItalian ? 'Contatti e WhatsApp' : 'Contact & WhatsApp'}</a>
+            <a href="/pages/rivenditori">${isItalian ? 'Diventa rivenditore' : 'Become a stockist'}</a>
+            <a href="/pages/privacy-policy">Privacy Policy</a>
+            <a href="/pages/cookie-policy">Cookie Policy</a>
+          </div>
         </div>
       </div>
       <div class="sf-preview-footer__bottom">
@@ -423,6 +474,14 @@ async function renderPage(reqUrl) {
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..500&family=Plus+Jakarta+Sans:wght@500;600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --spacing-scale: 0.65;
+    }
+    @media (min-width: 750px) {
+      :root {
+        --spacing-scale: 1;
+      }
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -430,6 +489,7 @@ async function renderPage(reqUrl) {
       color: #24232A;
       font-family: 'DM Sans', sans-serif;
       -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
     }
     .visually-hidden {
       position: absolute !important;
@@ -448,8 +508,12 @@ async function renderPage(reqUrl) {
       color: #FAF7F4;
       font-size: 0.75rem;
       font-weight: 500;
-      padding: 8px 24px;
+      line-height: 1.35;
+      padding: 7px 16px;
       text-align: center;
+    }
+    @media (min-width: 750px) {
+      .sf-preview-announcement { padding: 8px 24px; }
     }
     .sf-preview-announcement__inner {
       max-width: 86rem;
@@ -457,7 +521,13 @@ async function renderPage(reqUrl) {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 6px 12px;
+      gap: 4px 10px;
+    }
+    .sf-preview-announcement__extra {
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .sf-preview-announcement__extra { display: inline; }
     }
     .sf-preview-header {
       position: sticky;
@@ -465,7 +535,10 @@ async function renderPage(reqUrl) {
       z-index: 40;
       background-color: #FAF7F4;
       border-block-end: 1px solid #E7DFD8;
-      padding: 12px 24px;
+      padding: 8px 16px;
+    }
+    @media (min-width: 750px) {
+      .sf-preview-header { padding: 12px 24px; }
     }
     @media (min-width: 960px) {
       .sf-preview-header { padding-inline: 32px; }
@@ -476,13 +549,51 @@ async function renderPage(reqUrl) {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 12px;
+    }
+    @media (min-width: 750px) {
+      .sf-preview-header__inner { gap: 24px; }
+    }
+    .sf-preview-header__start {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .sf-preview-menu-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin-inline-start: -8px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #24232A;
+      cursor: pointer;
+    }
+    .sf-preview-menu-btn:focus-visible {
+      outline: 2px solid #24232A;
+      outline-offset: 2px;
+    }
+    @media (min-width: 900px) {
+      .sf-preview-menu-btn { display: none; }
     }
     .sf-preview-header__logo {
       display: inline-flex;
       align-items: center;
       flex-shrink: 0;
       text-decoration: none;
+    }
+    .sf-preview-header__logo-img {
+      height: 30px;
+      width: auto;
+      display: block;
+    }
+    @media (min-width: 750px) {
+      .sf-preview-header__logo-img { height: 36px; }
     }
     .sf-preview-header__nav {
       display: none;
@@ -502,15 +613,21 @@ async function renderPage(reqUrl) {
     .sf-preview-header__actions {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
+      gap: 6px;
       flex-shrink: 0;
     }
+    @media (min-width: 750px) {
+      .sf-preview-header__actions { gap: 12px; }
+    }
     .sf-preview-lang {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
       font-size: 0.8125rem;
       font-weight: 500;
       color: #24232A;
       text-decoration: none;
-      padding: 6px 10px;
+      padding: 0 10px;
       border: 1px solid #E7DFD8;
       border-radius: 8px;
       background: #FFFFFF;
@@ -522,16 +639,16 @@ async function renderPage(reqUrl) {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 9999px;
       color: #24232A;
       text-decoration: none;
     }
     .sf-preview-cart__count {
       position: absolute;
-      top: 2px;
-      right: 0;
+      top: 4px;
+      right: 2px;
       min-width: 18px;
       height: 18px;
       padding: 0 5px;
@@ -544,10 +661,106 @@ async function renderPage(reqUrl) {
       align-items: center;
       justify-content: center;
     }
+    .sf-mobile-drawer {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      width: min(320px, 86vw);
+      max-width: none;
+      height: 100dvh;
+      max-height: none;
+      background-color: #FAF7F4;
+      color: #24232A;
+      box-shadow: 0 16px 40px rgb(36 35 42 / 0.22);
+    }
+    .sf-mobile-drawer::backdrop {
+      background: rgb(36 35 42 / 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .sf-mobile-drawer__panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 16px;
+      padding-block-end: max(20px, env(safe-area-inset-bottom));
+    }
+    .sf-mobile-drawer__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block-end: 14px;
+      border-block-end: 1px solid #E7DFD8;
+    }
+    .sf-mobile-drawer__close {
+      appearance: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #E7DFD8;
+      border-radius: 8px;
+      background: #FFFFFF;
+      color: #24232A;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .sf-mobile-drawer__nav {
+      display: flex;
+      flex-direction: column;
+      padding-block: 8px;
+      flex: 1 1 auto;
+      overflow-y: auto;
+    }
+    .sf-mobile-drawer__link {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      padding-inline: 4px;
+      color: #24232A;
+      text-decoration: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.0625rem;
+      font-weight: 500;
+      border-block-end: 1px solid #E7DFD8;
+    }
+    .sf-mobile-drawer__foot {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-block-start: 16px;
+    }
+    .sf-mobile-drawer__lang {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 8px;
+      background-color: #24232A;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .sf-mobile-drawer__sublink {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      color: #B84D0E;
+      font-size: 0.875rem;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
     .sf-preview-footer {
       background-color: #24232A;
       color: #FAF7F4;
-      padding: 56px 24px 32px;
+      padding: 40px 16px 28px;
+    }
+    @media (min-width: 750px) {
+      .sf-preview-footer { padding: 56px 24px 32px; }
     }
     @media (min-width: 960px) {
       .sf-preview-footer { padding-inline: 32px; }
@@ -557,27 +770,42 @@ async function renderPage(reqUrl) {
       margin-inline: auto;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: 32px;
-      padding-block-end: 36px;
+      gap: 28px;
+      padding-block-end: 28px;
       border-block-end: 1px solid rgb(255 255 255 / 0.14);
     }
     @media (min-width: 900px) {
       .sf-preview-footer__inner {
-        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr);
         gap: 48px;
+        padding-block-end: 36px;
       }
     }
+    .sf-preview-footer__logo-img {
+      height: 34px;
+      width: auto;
+      display: block;
+    }
+    @media (min-width: 750px) {
+      .sf-preview-footer__logo-img { height: 40px; }
+    }
     .sf-preview-footer__brand p {
-      margin: 16px 0 0;
+      margin: 14px 0 0;
       font-size: 0.9375rem;
       line-height: 1.6;
       color: rgb(250 247 244 / 0.78);
       max-width: 44ch;
     }
+    .sf-preview-footer__cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
     .sf-preview-footer__col {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
     .sf-preview-footer__col h3 {
       margin: 0 0 4px;
@@ -587,6 +815,9 @@ async function renderPage(reqUrl) {
       color: #FFFFFF;
     }
     .sf-preview-footer__col a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
       color: rgb(250 247 244 / 0.78);
       text-decoration: none;
       font-size: 0.875rem;
@@ -616,7 +847,37 @@ async function renderPage(reqUrl) {
 <body>
   ${isAdvertorial ? '' : renderAnnouncementBar(headerGroup, globalSettings)}
   ${isAdvertorial ? '' : renderHeader(isItalian, pathname)}
-  <script>window.measureHeaderHeights(); window.addEventListener('resize', window.measureHeaderHeights);</script>
+  <script>
+    window.measureHeaderHeights();
+    window.addEventListener('resize', window.measureHeaderHeights);
+    (function () {
+      var drawer = document.getElementById('sf-mobile-drawer');
+      var openBtn = document.querySelector('[data-sf-mobile-menu-open]');
+      var closeBtn = document.querySelector('[data-sf-mobile-menu-close]');
+      if (!drawer || !openBtn) return;
+      function closeDrawer() {
+        if (drawer.open) drawer.close();
+        openBtn.setAttribute('aria-expanded', 'false');
+        openBtn.focus();
+      }
+      openBtn.addEventListener('click', function () {
+        if (!drawer.open) drawer.showModal();
+        openBtn.setAttribute('aria-expanded', 'true');
+      });
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      drawer.addEventListener('click', function (e) {
+        if (e.target === drawer) closeDrawer();
+      });
+      drawer.addEventListener('close', function () {
+        openBtn.setAttribute('aria-expanded', 'false');
+      });
+      drawer.querySelectorAll('[data-sf-drawer-link]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          if (drawer.open) drawer.close();
+        });
+      });
+    })();
+  </script>
   <main id="MainContent" role="main">
     ${renderedSections.join('\n')}
   </main>

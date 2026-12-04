@@ -111,6 +111,11 @@
 
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
   }
 
   .sf-anchor-target {
@@ -210,6 +215,14 @@
     font-size: 0.875rem;
   }
 
+  @media screen and (max-width: 639px) {
+    .shopify-policy__body table {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+
   .shopify-policy__body :is(th, td) {
     padding: 12px 16px;
     border: 1px solid var(--sf-border);
@@ -232,6 +245,11 @@
     .product-grid-container .facets-toggle {
       margin: 0;
       padding-inline: max(16px, var(--safe-area-inset-left, 0px), var(--safe-area-inset-right, 0px));
+    }
+
+    .product-grid-container .facets-toggle .facets-toggle__button {
+      min-height: 44px;
+      height: 44px;
     }
 
     :is(.collection-wrapper--full-width, .collection-wrapper--full-width-on-mobile) .card-gallery {
@@ -358,12 +376,12 @@
 
   @media (hover: none), (max-width: 749px) {
     product-card button.quick-add__button {
-      --quick-add-collapsed-width: 36px;
-      --quick-add-icon-width: 36px;
+      --quick-add-collapsed-width: 40px;
+      --quick-add-icon-width: 40px;
       position: static;
-      width: 36px;
-      height: 36px;
-      min-width: 36px;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
       padding: 0;
       border-radius: var(--sf-radius-pill);
       display: flex;
@@ -375,7 +393,7 @@
     }
 
     product-card button.quick-add__button > .add-to-cart-icon {
-      width: 36px;
+      width: 40px;
       justify-content: center;
     }
   }

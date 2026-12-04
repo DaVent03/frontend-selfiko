@@ -57,7 +57,13 @@
     width: 100%;
     background-color: var(--sf-cream, #FAF7F4);
     border-block-end: 1px solid var(--sf-border, #E7DFD8);
-    padding-inline: 24px;
+    padding-inline: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-faq {
+      padding-inline: 24px;
+    }
   }
 
   @media screen and (min-width: 960px) {
@@ -125,13 +131,20 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding-block: 20px;
+    min-height: 52px;
+    padding-block: 16px;
     font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
-    font-size: 1rem;
+    font-size: clamp(0.9375rem, 2.5vw, 1.0625rem);
     font-weight: 500;
     line-height: 1.35;
     color: var(--sf-ink, #24232A);
     cursor: pointer;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-faq__question {
+      padding-block: 20px;
+    }
   }
 
   .sf-faq__question::-webkit-details-marker {

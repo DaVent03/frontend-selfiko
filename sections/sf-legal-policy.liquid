@@ -65,7 +65,13 @@
   .sf-legal {
     width: 100%;
     background-color: var(--sf-cream, #FAF7F4);
-    padding: 48px 24px 64px;
+    padding: 24px 16px 48px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-legal {
+      padding: 48px 24px 64px;
+    }
   }
 
   @media screen and (min-width: 960px) {
@@ -77,13 +83,20 @@
   .sf-legal__inner {
     max-width: 54rem;
     margin-inline: auto;
-    padding: 32px 24px;
+    padding: 20px 16px;
     background-color: var(--sf-surface, #FFFFFF);
     border: 1px solid var(--sf-border, #E7DFD8);
     border-radius: var(--sf-radius-card, 12px);
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 20px;
+  }
+
+  @media screen and (min-width: 640px) {
+    .sf-legal__inner {
+      padding: 32px 24px;
+      gap: 24px;
+    }
   }
 
   @media screen and (min-width: 750px) {
@@ -146,10 +159,20 @@
     font-size: 0.9375rem;
     line-height: 1.65;
     color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+    overflow-wrap: anywhere;
+  }
+
+  .sf-legal__clause-body table,
+  .sf-legal__page-content table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   .sf-legal__cookie-btn {
     appearance: none;
+    width: 100%;
     min-height: 44px;
     padding: 0 20px;
     border-radius: var(--sf-radius-sm, 8px);
@@ -158,6 +181,12 @@
     color: var(--sf-ink, #24232A);
     font-weight: 500;
     cursor: pointer;
+  }
+
+  @media screen and (min-width: 480px) {
+    .sf-legal__cookie-btn {
+      width: auto;
+    }
   }
 
   .sf-legal__cookie-btn:focus-visible {

@@ -70,7 +70,19 @@
     background-color: var(--sf-tint, #FFF6EE);
     border-block-start: 1px solid var(--sf-border, #E7DFD8);
     border-block-end: 0;
-    padding-inline: 24px;
+    padding-inline: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-newsletter {
+      padding-inline: 24px;
+    }
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-newsletter {
+      padding-inline: 32px;
+    }
   }
 
   .sf-newsletter__card {
@@ -136,6 +148,8 @@
 
   .sf-newsletter__input {
     flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
     min-height: 48px;
     padding: 0 16px;
     border-radius: var(--sf-radius-sm, 8px);
@@ -143,7 +157,7 @@
     background-color: var(--sf-surface, #FFFFFF);
     color: var(--sf-ink, #24232A);
     font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
-    font-size: 0.9375rem;
+    font-size: 1rem;
   }
 
   .sf-newsletter__input:focus-visible {
@@ -153,6 +167,7 @@
 
   .sf-newsletter__btn {
     appearance: none;
+    width: 100%;
     min-height: 48px;
     padding: 0 24px;
     border-radius: var(--sf-radius-sm, 8px);
@@ -192,9 +207,11 @@
     .sf-newsletter__input {
       border: 0;
       border-radius: 0;
+      font-size: 0.9375rem;
     }
 
     .sf-newsletter__btn {
+      width: auto;
       border-radius: 0;
     }
   }
@@ -215,6 +232,12 @@
     font-size: 0.75rem;
     line-height: 1.45;
     color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-newsletter__btn {
+      transition: none;
+    }
   }
 {% endstylesheet %}
 

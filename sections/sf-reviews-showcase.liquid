@@ -38,7 +38,7 @@
         </div>
 
         {%- if section.settings.show_rating_summary and section.settings.rating_score != blank -%}
-          <div class="sf-reviews__summary" aria-label="{{ 'sf.reviews_summary_aria' | t: count: total_reviews, score: section.settings.rating_score | escape }}">
+          <div class="sf-reviews__summary" aria-label="{{ 'sf.reviews_summary_aria' | t: count: total_reviews, score: section.settings.rating_score | escape_once }}">
             <span class="sf-reviews__score sf-tabular">{{ section.settings.rating_score | escape }}</span>
             <div class="sf-reviews__summary-meta">
               <div class="sf-reviews__stars" aria-hidden="true">
@@ -76,7 +76,7 @@
             {%- endif -%}
 
             <div class="sf-review-card__top">
-              <div class="sf-review-card__stars" aria-label="{{ 'sf.reviews_rating_aria' | t: rating: stars_count | escape }}">
+              <div class="sf-review-card__stars" aria-label="{{ 'sf.reviews_rating_aria' | t: rating: stars_count | escape_once }}">
                 {%- for i in (1..stars_count) -%}
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                     <path d="M8 1.25 10.05 5.4l4.58.67-3.31 3.23.78 4.56L8 11.7l-4.1 2.16.78-4.56-3.31-3.23 4.58-.67L8 1.25Z"/>
@@ -135,7 +135,7 @@
                 {%- endif -%}
 
                 <div class="sf-review-card__top">
-                  <div class="sf-review-card__stars" aria-label="{{ 'sf.reviews_rating_aria' | t: rating: stars_count | escape }}">
+                  <div class="sf-review-card__stars" aria-label="{{ 'sf.reviews_rating_aria' | t: rating: stars_count | escape_once }}">
                     {%- for i in (1..stars_count) -%}
                       <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                         <path d="M8 1.25 10.05 5.4l4.58.67-3.31 3.23.78 4.56L8 11.7l-4.1 2.16.78-4.56-3.31-3.23 4.58-.67L8 1.25Z"/>
@@ -173,7 +173,13 @@
     width: 100%;
     background-color: var(--sf-surface, #FFFFFF);
     border-block-end: 1px solid var(--sf-border, #E7DFD8);
-    padding-inline: 24px;
+    padding-inline: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-reviews {
+      padding-inline: 24px;
+    }
   }
 
   @media screen and (min-width: 960px) {
@@ -267,10 +273,17 @@
   .sf-reviews__grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 14px;
   }
 
-  @media screen and (min-width: 750px) {
+  @media screen and (min-width: 640px) {
+    .sf-reviews__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  @media screen and (min-width: 960px) {
     .sf-reviews__grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
@@ -278,18 +291,25 @@
   }
 
   .sf-reviews__grid--extra {
-    margin-block-start: 20px;
+    margin-block-start: 16px;
   }
 
   .sf-review-card {
     margin: 0;
-    padding: 20px;
+    padding: 16px;
     border-radius: var(--sf-radius-card, 12px);
     background-color: var(--sf-cream, #FAF7F4);
     border: 1px solid var(--sf-border, #E7DFD8);
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-review-card {
+      padding: 20px;
+    }
   }
 
   .sf-review-card__media {
@@ -333,9 +353,10 @@
     padding-block-start: 12px;
     border-block-start: 1px solid var(--sf-border, #E7DFD8);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px 8px;
     font-size: 0.8125rem;
   }
 
@@ -358,7 +379,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 40px;
+    width: 100%;
+    min-height: 44px;
     padding: 0 20px;
     border-radius: var(--sf-radius-sm, 8px);
     border: 1px solid var(--sf-border, #E7DFD8);
@@ -368,6 +390,12 @@
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
+  }
+
+  @media screen and (min-width: 480px) {
+    .sf-reviews__toggle {
+      width: auto;
+    }
   }
 
   .sf-reviews__toggle:focus-visible {

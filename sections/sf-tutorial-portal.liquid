@@ -48,7 +48,7 @@
             type="text"
             class="sf-portal__gate-input"
             data-sf-code-input
-            placeholder="{{ 'sf.tutorial_code_placeholder' | t | escape }}"
+            placeholder="{{ 'sf.tutorial_code_placeholder' | t | escape_once }}"
             required
           >
           <button type="submit" class="sf-portal__gate-btn">{{ 'sf.tutorial_code_submit' | t }}</button>
@@ -171,8 +171,15 @@
   .sf-portal {
     width: 100%;
     background-color: var(--sf-cream, #FAF7F4);
-    padding-block: 40px 64px;
-    padding-inline: 24px;
+    padding-block: 28px 48px;
+    padding-inline: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-portal {
+      padding-block: 40px 64px;
+      padding-inline: 24px;
+    }
   }
 
   @media screen and (min-width: 960px) {
@@ -256,6 +263,7 @@
     padding: 0 16px;
     border-radius: var(--sf-radius-sm, 8px);
     border: 1px solid var(--sf-border, #E7DFD8);
+    font-size: 1rem;
   }
 
   .sf-portal__gate-input:focus-visible {
@@ -294,15 +302,32 @@
 
   .sf-portal__kits {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-block-end: 2px;
+  }
+
+  .sf-portal__kits::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media screen and (min-width: 640px) {
+    .sf-portal__kits {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
   }
 
   .sf-portal__kit-btn {
     appearance: none;
     display: inline-flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 8px;
+    min-height: 44px;
     padding: 4px 12px 4px 4px;
     border-radius: var(--sf-radius-sm, 8px);
     border: 1px solid var(--sf-border, #E7DFD8);
@@ -311,6 +336,7 @@
     font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
     font-size: 0.875rem;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
     transition:
       border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
@@ -345,11 +371,18 @@
   .sf-portal__stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    padding: 20px;
+    gap: 20px;
+    padding: 16px;
     border-radius: var(--sf-radius-card, 12px);
     background-color: var(--sf-surface, #FFFFFF);
     border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-portal__stage {
+      padding: 20px;
+      gap: 24px;
+    }
   }
 
   @media screen and (min-width: 960px) {
@@ -394,6 +427,7 @@
 
   .sf-portal__hand-toggle {
     display: inline-flex;
+    width: 100%;
     padding: 4px;
     border-radius: var(--sf-radius-sm, 8px);
     background-color: var(--sf-cream, #FAF7F4);
@@ -401,10 +435,17 @@
     gap: 4px;
   }
 
+  @media screen and (min-width: 520px) {
+    .sf-portal__hand-toggle {
+      width: auto;
+    }
+  }
+
   .sf-portal__hand-btn {
     appearance: none;
+    flex: 1 1 0;
     border: 0;
-    min-height: 32px;
+    min-height: 38px;
     padding: 0 12px;
     border-radius: 4px;
     background-color: transparent;
@@ -415,6 +456,13 @@
     transition:
       background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
       color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  @media screen and (min-width: 520px) {
+    .sf-portal__hand-btn {
+      flex: 0 0 auto;
+      min-height: 34px;
+    }
   }
 
   .sf-portal__hand-btn:focus-visible {
@@ -562,10 +610,16 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    padding: 20px 24px;
+    padding: 16px;
     border-radius: var(--sf-radius-card, 12px);
     background-color: var(--sf-tint, #FFF6EE);
     border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  @media screen and (min-width: 640px) {
+    .sf-portal__support {
+      padding: 20px 24px;
+    }
   }
 
   .sf-portal__support-title {
@@ -584,6 +638,8 @@
   .sf-portal__wa-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    width: 100%;
     min-height: 44px;
     padding: 0 20px;
     border-radius: var(--sf-radius-sm, 8px);
@@ -592,6 +648,12 @@
     font-size: 0.875rem;
     font-weight: 500;
     text-decoration: none;
+  }
+
+  @media screen and (min-width: 520px) {
+    .sf-portal__wa-btn {
+      width: auto;
+    }
   }
 
   .sf-portal__wa-btn:focus-visible {
