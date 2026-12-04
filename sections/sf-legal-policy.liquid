@@ -1,0 +1,199 @@
+{% comment %}
+  Section contract: GDPR Privacy & Cookie Policy layout section for Selfiko
+  Italia & Europa (Gugoltex Group S.r.l., Salò).
+  @example
+  Assign to templates/page.privacy-policy.json and templates/page.cookie-policy.json.
+{% endcomment %}
+
+{% liquid
+  assign clause_blocks = section.blocks | where: 'type', 'clause'
+%}
+
+<section
+  id="sf-legal-{{ section.id }}"
+  class="sf-legal spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-legal-heading-{{ section.id }}"
+>
+  <div class="sf-legal__inner">
+    <header class="sf-legal__header">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="sf-legal__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+      <h1 id="sf-legal-heading-{{ section.id }}" class="sf-legal__heading">
+        {{ section.settings.heading | default: page.title | escape }}
+      </h1>
+      {%- if section.settings.intro != blank -%}
+        <p class="sf-legal__intro">{{ section.settings.intro | escape }}</p>
+      {%- endif -%}
+      <div class="sf-legal__meta">
+        <span>{{ section.settings.controller_name | default: 'Gugoltex Group S.r.l. — Selfiko Italia' | escape }}</span>
+        <span>{{ section.settings.controller_address | default: 'Via Santigaro 28, 25010 San Felice del Benaco / Salò (BS)' | escape }}</span>
+        <span>{{ section.settings.controller_email | default: 'info@gugoltex.com' | escape }}</span>
+        {%- if section.settings.last_updated != blank -%}
+          <span>{{ 'sf.legal_updated_label' | t }}: {{ section.settings.last_updated | escape }}</span>
+        {%- endif -%}
+      </div>
+    </header>
+
+    {%- if clause_blocks.size > 0 -%}
+      <div class="sf-legal__clauses">
+        {%- for block in clause_blocks -%}
+          <article class="sf-legal__clause" {{ block.shopify_attributes }}>
+            <h2 class="sf-legal__clause-title">{{ block.settings.title | escape }}</h2>
+            <div class="sf-legal__clause-body rte">{{ block.settings.body }}</div>
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.show_cookie_table -%}
+      <div class="sf-legal__cookie-action">
+        <button type="button" class="sf-legal__cookie-btn" data-sf-open-cookie-prefs>
+          {{ 'sf.cookie_manage_label' | t }}
+        </button>
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.show_page_content and page != blank and page.content != blank -%}
+      <div class="sf-legal__page-content rte">{{ page.content }}</div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .sf-legal {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    padding: 48px 24px 64px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-legal {
+      padding: 56px 32px 72px;
+    }
+  }
+
+  .sf-legal__inner {
+    max-width: 54rem;
+    margin-inline: auto;
+    padding: 32px 24px;
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-card, 12px);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-legal__inner {
+      padding: 40px 48px;
+    }
+  }
+
+  .sf-legal__header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-block-end: 20px;
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-legal__eyebrow {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-legal__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+  }
+
+  .sf-legal__intro {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-legal__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-block-start: 8px;
+    font-size: 0.8125rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-legal__clauses {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .sf-legal__clause-title {
+    margin: 0 0 8px;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .sf-legal__clause-body {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-legal__cookie-btn {
+    appearance: none;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 0;
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .sf-legal__cookie-btn:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_legal_policy",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:settings.eyebrow" },
+    { "type": "text", "id": "heading", "label": "t:settings.heading" },
+    { "type": "textarea", "id": "intro", "label": "t:settings.description" },
+    { "type": "text", "id": "last_updated", "label": "t:settings.sf_last_updated" },
+    { "type": "text", "id": "controller_name", "label": "t:settings.sf_controller_name" },
+    { "type": "text", "id": "controller_address", "label": "t:settings.sf_controller_address" },
+    { "type": "text", "id": "controller_email", "label": "t:settings.email" },
+    { "type": "checkbox", "id": "show_cookie_table", "label": "t:settings.sf_show_cookie_btn", "default": false },
+    { "type": "checkbox", "id": "show_page_content", "label": "t:settings.sf_show_page_content", "default": true },
+    { "type": "range", "id": "padding-block-start", "label": "t:settings.top", "min": 0, "max": 96, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-block-end", "label": "t:settings.bottom", "min": 0, "max": 96, "step": 4, "unit": "px", "default": 0 }
+  ],
+  "blocks": [
+    {
+      "type": "clause",
+      "name": "t:names.sf_clause",
+      "settings": [
+        { "type": "text", "id": "title", "label": "t:settings.title" },
+        { "type": "richtext", "id": "body", "label": "t:settings.body" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "t:names.sf_legal_policy" }
+  ]
+}
+{% endschema %}

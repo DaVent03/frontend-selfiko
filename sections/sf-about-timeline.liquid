@@ -1,0 +1,295 @@
+{% comment %}
+  Section contract: Institutional "Chi siamo" page presenting Selfiko's story
+  (5 cousins, mission pillars, timeline, retail stats) together with Gugoltex
+  Group S.r.l. official distribution for Italy and Europe from Salò (BS).
+  @example
+  Assign to templates/page.chi-siamo.json.
+{% endcomment %}
+
+{% liquid
+  assign milestone_blocks = section.blocks | where: 'type', 'milestone'
+%}
+
+<section
+  id="sf-about-{{ section.id }}"
+  class="sf-about spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-about-heading-{{ section.id }}"
+>
+  <div class="sf-about__inner">
+    <header class="sf-about__hero">
+      <div class="sf-about__hero-copy">
+        <span class="sf-about__eyebrow">{{ section.settings.eyebrow | default: 'Chi siamo' | escape }}</span>
+        <h1 id="sf-about-heading-{{ section.id }}" class="sf-about__heading">
+          {{ section.settings.heading | default: 'Kit amigurumi progettati per chi parte da zero' | escape }}
+        </h1>
+        <p class="sf-about__intro">
+          {{ section.settings.intro | default: 'Nato dall’idea di cinque cugini, Selfiko progetta kit amigurumi per principianti assoluti. In Italia ed Europa il brand è distribuito ufficialmente da Gugoltex Group S.r.l. da Salò (Lago di Garda).' | escape }}
+        </p>
+      </div>
+      <div class="sf-about__stats">
+        <div class="sf-about__stat">
+          <strong class="sf-tabular">24/48h</strong>
+          <span>{{ 'sf.about_stat_countries' | t }}</span>
+        </div>
+        <div class="sf-about__stat">
+          <strong class="sf-tabular">15 giorni</strong>
+          <span>{{ 'sf.about_stat_stores' | t }}</span>
+        </div>
+        <div class="sf-about__stat">
+          <strong class="sf-tabular">IT · EN</strong>
+          <span>{{ 'sf.about_stat_shipping' | t }}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="sf-about__pillars">
+      <article class="sf-about__pillar">
+        <span class="sf-about__num sf-tabular">01</span>
+        <h2 class="sf-about__pillar-title">{{ 'sf.about_pillar_1_title' | t }}</h2>
+        <p class="sf-about__pillar-text">{{ 'sf.about_pillar_1_text' | t }}</p>
+      </article>
+      <article class="sf-about__pillar">
+        <span class="sf-about__num sf-tabular">02</span>
+        <h2 class="sf-about__pillar-title">{{ 'sf.about_pillar_2_title' | t }}</h2>
+        <p class="sf-about__pillar-text">{{ 'sf.about_pillar_2_text' | t }}</p>
+      </article>
+      <article class="sf-about__pillar">
+        <span class="sf-about__num sf-tabular">03</span>
+        <h2 class="sf-about__pillar-title">{{ 'sf.about_pillar_3_title' | t }}</h2>
+        <p class="sf-about__pillar-text">{{ 'sf.about_pillar_3_text' | t }}</p>
+      </article>
+    </div>
+
+    {%- if milestone_blocks.size > 0 -%}
+      <div class="sf-about__timeline">
+        <h2 class="sf-about__timeline-heading">{{ 'sf.about_timeline_heading' | t }}</h2>
+        <ol class="sf-about__timeline-list list-unstyled">
+          {%- for block in milestone_blocks -%}
+            <li class="sf-about__milestone" {{ block.shopify_attributes }}>
+              <span class="sf-about__year sf-tabular">{{ block.settings.year | escape }}</span>
+              <div class="sf-about__milestone-body">
+                <h3 class="sf-about__milestone-title">{{ block.settings.title | escape }}</h3>
+                <p class="sf-about__milestone-text">{{ block.settings.text | escape }}</p>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ol>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .sf-about {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    padding-block: 48px 64px;
+    padding-inline: 24px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-about {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-about__inner {
+    max-width: 78rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .sf-about__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: end;
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-about__hero {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    }
+  }
+
+  .sf-about__eyebrow {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-about__heading {
+    margin: 8px 0 12px;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+    line-height: 1.12;
+  }
+
+  .sf-about__intro {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-about__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .sf-about__stat {
+    padding: 16px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sf-about__stat strong {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.375rem;
+    font-weight: 600;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-about__stat span {
+    font-size: 0.8125rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-about__pillars {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-about__pillars {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .sf-about__pillar {
+    padding: 20px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sf-about__num {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-about__pillar-title {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .sf-about__pillar-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-about__timeline {
+    padding: 24px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sf-about__timeline-heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  .sf-about__timeline-list {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sf-about__milestone {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-about__year {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-about__milestone-title {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .sf-about__milestone-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_about_timeline",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:settings.eyebrow", "default": "Chi siamo" },
+    { "type": "text", "id": "heading", "label": "t:settings.heading", "default": "Kit amigurumi progettati per chi parte da zero" },
+    { "type": "textarea", "id": "intro", "label": "t:settings.description", "default": "Nato dall'idea di cinque cugini, Selfiko progetta kit amigurumi per principianti assoluti. In Italia ed Europa il brand è distribuito ufficialmente da Gugoltex Group S.r.l. da Salò (Lago di Garda)." },
+    { "type": "range", "id": "padding-block-start", "label": "t:settings.top", "min": 0, "max": 96, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding-block-end", "label": "t:settings.bottom", "min": 0, "max": 96, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "blocks": [
+    {
+      "type": "milestone",
+      "name": "t:names.sf_milestone",
+      "settings": [
+        { "type": "text", "id": "year", "label": "t:settings.sf_year" },
+        { "type": "text", "id": "title", "label": "t:settings.title" },
+        { "type": "textarea", "id": "text", "label": "t:settings.text" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_about_timeline",
+      "blocks": [
+        { "type": "milestone", "settings": { "year": "2023", "title": "Nasce Self Yarns", "text": "I primi test sul filato tubolare anti-sfilacciamento e sulle video guide per principianti." } },
+        { "type": "milestone", "settings": { "year": "2024", "title": "Il primo kit con anello già avviato", "text": "Spedizioni dirette dal primo laboratorio familiare con tutti gli accessori già dosati." } },
+        { "type": "milestone", "settings": { "year": "2025", "title": "Espansione retail", "text": "Diffusione nei negozi creativi e librerie internazionali." } },
+        { "type": "milestone", "settings": { "year": "2026", "title": "Selfiko Italia ed Europa", "text": "Apertura dello store europeo gestito da Gugoltex Group S.r.l. da Salò con spedizioni rapide 24/48h." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

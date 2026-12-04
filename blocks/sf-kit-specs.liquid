@@ -1,0 +1,160 @@
+{%- doc -%}
+  Renders Selfiko kit metafield pills (level, estimated duration, recommended age),
+  a direct link to the character's tutorial on /pages/inizia when tutorial_slug is set,
+  and a helpful note when the product offers a "Senza uncinetto" variant option.
+
+  @example
+  {% content_for 'block', type: 'sf-kit-specs', id: 'kit_specs', closest.product: product %}
+{%- enddoc -%}
+
+{% liquid
+  assign product = closest.product
+  if product == blank
+    break
+  endif
+
+  assign root_prefix = ''
+  if routes.root_url != '/'
+    assign root_prefix = routes.root_url | remove_last: '/'
+  endif
+
+  assign level_val = product.metafields.custom.livello.value | default: product.metafields.custom.livello | default: block.settings.fallback_level
+  assign time_val = product.metafields.custom.tempo_stimato.value | default: product.metafields.custom.tempo_stimato | default: block.settings.fallback_time
+  assign age_val = product.metafields.custom.eta_consigliata.value | default: product.metafields.custom.eta_consigliata | default: block.settings.fallback_age
+  assign tutorial_slug = product.metafields.custom.tutorial_slug.value | default: product.metafields.custom.tutorial_slug
+
+  assign tutorial_base = root_prefix | append: '/pages/inizia'
+  if pages['inizia'] != blank
+    assign tutorial_base = pages['inizia'].url
+  endif
+  assign tutorial_url = tutorial_base
+  if tutorial_slug != blank
+    assign tutorial_url = tutorial_base | append: '?kit=' | append: tutorial_slug
+  endif
+
+  assign has_hook_option = false
+  for option in product.options_with_values
+    assign opt_down = option.name | downcase
+    if opt_down contains 'uncinett' or opt_down contains 'hook'
+      assign has_hook_option = true
+      break
+    endif
+  endfor
+%}
+
+<div class="sf-kit-specs" {{ block.shopify_attributes }}>
+  <div class="sf-kit-specs__pills" aria-label="{{ 'sf.pdp_specs_aria' | t }}">
+    {%- if level_val != blank -%}
+      <span class="sf-kit-specs__pill">{{ 'sf.pdp_spec_level' | t }}: {{ level_val | escape }}</span>
+    {%- endif -%}
+    {%- if time_val != blank -%}
+      <span class="sf-kit-specs__pill sf-tabular">{{ 'sf.pdp_spec_time' | t }}: {{ time_val | escape }}</span>
+    {%- endif -%}
+    {%- if age_val != blank -%}
+      <span class="sf-kit-specs__pill sf-tabular">{{ 'sf.pdp_spec_age' | t }}: {{ age_val | escape }}</span>
+    {%- endif -%}
+  </div>
+
+  {%- if block.settings.show_tutorial_link -%}
+    <a href="{{ tutorial_url }}" class="sf-kit-specs__tutorial-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+        <path d="m10 8.5 6 3.5-6 3.5v-7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <span>{{ 'sf.pdp_tutorial_link' | t }}</span>
+    </a>
+  {%- endif -%}
+
+  {%- if has_hook_option -%}
+    <p class="sf-kit-specs__hook-note">{{ 'sf.pdp_no_hook_note' | t }}</p>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .sf-kit-specs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sf-kit-specs__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sf-kit-specs__pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: var(--sf-radius-xs, 6px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-kit-specs__tutorial-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-orange-text, #B84D0E);
+    text-underline-offset: 3px;
+  }
+
+  .sf-kit-specs__hook-note {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_kit_specs",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "fallback_level",
+      "label": "t:settings.sf_fallback_level",
+      "default": "Principiante assoluto"
+    },
+    {
+      "type": "text",
+      "id": "fallback_time",
+      "label": "t:settings.sf_fallback_time",
+      "default": "3–4 ore"
+    },
+    {
+      "type": "text",
+      "id": "fallback_age",
+      "label": "t:settings.sf_fallback_age",
+      "default": "12+ anni"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tutorial_link",
+      "label": "t:settings.sf_show_tutorial_link",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_kit_specs"
+    }
+  ]
+}
+{% endschema %}

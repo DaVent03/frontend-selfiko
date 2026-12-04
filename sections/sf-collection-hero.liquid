@@ -1,0 +1,241 @@
+{% comment %}
+  Section contract: Clean collection and catalog hero with quick navigation
+  pills for Selfiko categories (Starter Kits, Bundles, SpongeBob, Seasonal,
+  Velvet & Extras).
+  @example
+  Place at the top of templates/collection.json and templates/list-collections.json.
+{% endcomment %}
+
+{% liquid
+  assign page_heading = collection.title | default: section.settings.fallback_heading | default: 'Tutti i kit Selfiko'
+  assign page_desc = collection.description | strip_html | strip
+  if page_desc == blank
+    assign page_desc = section.settings.fallback_description
+  endif
+
+  assign url_starter = routes.all_products_collection_url
+  if settings.sf_col_starter != blank
+    assign url_starter = settings.sf_col_starter.url
+  elsif collections['kit-principianti'] != blank
+    assign url_starter = collections['kit-principianti'].url
+  endif
+
+  assign url_bundles = routes.root_url | append: '#sf-bundle-builder' | replace: '//#', '/#'
+  if settings.sf_col_bundles != blank
+    assign url_bundles = settings.sf_col_bundles.url
+  elsif collections['bundle'] != blank
+    assign url_bundles = collections['bundle'].url
+  endif
+
+  assign url_spongebob = routes.all_products_collection_url
+  if settings.sf_col_spongebob != blank
+    assign url_spongebob = settings.sf_col_spongebob.url
+  elsif collections['spongebob'] != blank
+    assign url_spongebob = collections['spongebob'].url
+  endif
+
+  assign url_seasonal = routes.all_products_collection_url
+  if settings.sf_col_seasonal != blank
+    assign url_seasonal = settings.sf_col_seasonal.url
+  elsif collections['stagionali'] != blank
+    assign url_seasonal = collections['stagionali'].url
+  endif
+%}
+
+<section
+  id="sf-collection-hero-{{ section.id }}"
+  class="sf-col-hero spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-col-heading-{{ section.id }}"
+>
+  <div class="sf-col-hero__inner">
+    <nav class="sf-col-hero__breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">{{ 'sf.nav_home' | t }}</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ page_heading | escape }}</span>
+    </nav>
+
+    {%- if section.settings.eyebrow != blank -%}
+      <span class="sf-col-hero__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+    {%- endif -%}
+
+    <h1 id="sf-col-heading-{{ section.id }}" class="sf-col-hero__heading">
+      {{ page_heading | escape }}
+    </h1>
+
+    {%- if page_desc != blank -%}
+      <p class="sf-col-hero__desc">{{ page_desc | escape }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.show_quick_pills -%}
+      <div class="sf-col-hero__pills" role="navigation" aria-label="{{ 'sf.nav_collections' | t }}">
+        <a href="{{ routes.all_products_collection_url }}" class="sf-col-hero__pill{% if collection.handle == 'all' %} is-active{% endif %}">{{ 'sf.nav_col_all' | t }}</a>
+        <a href="{{ url_starter }}" class="sf-col-hero__pill{% if collection.url == url_starter and url_starter != routes.all_products_collection_url %} is-active{% endif %}">{{ 'sf.nav_starter_kits' | t }}</a>
+        <a href="{{ url_bundles }}" class="sf-col-hero__pill{% if collection.url == url_bundles %} is-active{% endif %}">{{ 'sf.nav_bundles' | t }}</a>
+        <a href="{{ url_spongebob }}" class="sf-col-hero__pill{% if collection.url == url_spongebob and url_spongebob != routes.all_products_collection_url %} is-active{% endif %}">{{ 'sf.nav_col_spongebob' | t }}</a>
+        <a href="{{ url_seasonal }}" class="sf-col-hero__pill{% if collection.url == url_seasonal and url_seasonal != routes.all_products_collection_url %} is-active{% endif %}">{{ 'sf.nav_col_seasonal' | t }}</a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .sf-col-hero {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    padding-block: 32px 24px;
+    padding-inline: 24px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-col-hero {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-col-hero__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sf-col-hero__breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-col-hero__breadcrumb a {
+    color: var(--sf-ink, #24232A);
+    text-decoration: none;
+  }
+
+  .sf-col-hero__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-col-hero__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    line-height: 1.12;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-col-hero__desc {
+    margin: 4px 0 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+    max-width: 60ch;
+  }
+
+  .sf-col-hero__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block-start: 12px;
+  }
+
+  .sf-col-hero__pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-surface, #FFFFFF);
+    color: var(--sf-ink, #24232A);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-col-hero__pill:hover {
+    background-color: var(--sf-tint, #FFF6EE);
+    border-color: var(--sf-ink, #24232A);
+  }
+
+  .sf-col-hero__pill:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-col-hero__pill.is-active {
+    background-color: var(--sf-ink, #24232A);
+    border-color: var(--sf-ink, #24232A);
+    color: #FFFFFF;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_collection_hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:settings.eyebrow",
+      "default": "Catalogo Selfiko"
+    },
+    {
+      "type": "text",
+      "id": "fallback_heading",
+      "label": "t:settings.heading",
+      "default": "Tutti i kit amigurumi"
+    },
+    {
+      "type": "textarea",
+      "id": "fallback_description",
+      "label": "t:settings.description",
+      "default": "Kit completi per principianti, bundle Tris, collezione SpongeBob ed edizioni stagionali"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_pills",
+      "label": "t:settings.sf_show_quick_pills",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_collection_hero"
+    }
+  ]
+}
+{% endschema %}

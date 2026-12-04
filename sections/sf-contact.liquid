@@ -1,0 +1,571 @@
+{% comment %}
+  Section contract: Contact page section for Selfiko Italia & Europa
+  (Gugoltex Group S.r.l., Salò) featuring WhatsApp / phone / email / B2B cards,
+  Shopify native contact form with GDPR consent, and FAQ accordion blocks.
+  @example
+  Assign to templates/page.contact.json.
+{% endcomment %}
+
+{% liquid
+  assign root_prefix = ''
+  if routes.root_url != '/'
+    assign root_prefix = routes.root_url | remove_last: '/'
+  endif
+
+  assign faq_blocks = section.blocks | where: 'type', 'faq'
+
+  assign hero_title = section.settings.heading
+  if hero_title == blank and page != blank
+    assign hero_title = page.title
+  endif
+  if hero_title == blank
+    assign hero_title = 'sf.contact_heading_default' | t
+  endif
+
+  assign wa_digits = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' ' | remove: '-'
+  assign wa_message = 'sf.wa_support_message' | t | url_encode
+  assign wa_url = 'https://wa.me/' | append: wa_digits | append: '?text=' | append: wa_message
+
+  assign privacy_url = settings.sf_privacy_policy_url
+  if privacy_url == blank
+    if pages['privacy-policy'] != blank
+      assign privacy_url = pages['privacy-policy'].url
+    elsif shop.privacy_policy != blank
+      assign privacy_url = shop.privacy_policy.url
+    else
+      assign privacy_url = root_prefix | append: '/policies/privacy-policy'
+    endif
+  endif
+
+  assign email_addr = section.settings.email | default: settings.support_email | default: 'info@gugoltex.com'
+  assign shipping_threshold = settings.free_shipping_threshold | default: 49
+%}
+
+<section
+  class="sf-contact spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-contact-heading-{{ section.id }}"
+>
+  <header class="sf-contact__hero">
+    <div class="sf-contact__hero-inner">
+      <nav class="sf-contact__breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">{{ 'sf.nav_home' | t }}</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ hero_title | escape }}</span>
+      </nav>
+
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="sf-contact__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+
+      <h1 id="sf-contact-heading-{{ section.id }}" class="sf-contact__title">{{ hero_title | escape }}</h1>
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="sf-contact__subtitle">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      {%- if page != blank and page.content != blank -%}
+        <div class="sf-contact__page-rte rte">{{ page.content }}</div>
+      {%- endif -%}
+    </div>
+  </header>
+
+  <div class="sf-contact__main">
+    <div class="sf-contact__channels">
+      <div class="sf-contact__wa-card">
+        <span class="sf-contact__tag">{{ 'sf.contact_wa_tag' | t }}</span>
+        <h2 class="sf-contact__card-title">{{ section.settings.wa_title | default: 'Bloccato su un punto o incerto sul kit?' | escape }}</h2>
+        <p class="sf-contact__card-text">{{ section.settings.wa_text | default: 'Scrivici su WhatsApp indicando il nome del kit o il minuto del video tutorial: rispondiamo in italiano e inglese' | escape }}</p>
+        <a href="{{ wa_url }}" target="_blank" rel="noopener noreferrer" class="sf-contact__wa-cta">
+          <span>{{ 'sf.contact_wa_cta' | t }}</span>
+        </a>
+      </div>
+
+      <div class="sf-contact__info-grid">
+        <article class="sf-contact__info-card">
+          <span class="sf-contact__info-label">{{ 'sf.contact_phone_label' | t }}</span>
+          <a href="tel:+390365517097" class="sf-contact__info-value">+39 0365 51 70 97</a>
+          <p class="sf-contact__info-note">{{ section.settings.hours | default: 'Lun–Ven 09:00–17:30' | escape }}</p>
+        </article>
+
+        <article class="sf-contact__info-card">
+          <span class="sf-contact__info-label">{{ 'sf.contact_email_label' | t }}</span>
+          <a href="mailto:{{ email_addr | escape }}" class="sf-contact__info-value">{{ email_addr | escape }}</a>
+          <p class="sf-contact__info-note">{{ 'sf.contact_email_note' | t }}</p>
+        </article>
+
+        <article class="sf-contact__info-card">
+          <span class="sf-contact__info-label">{{ 'sf.contact_location_label' | t }}</span>
+          <span class="sf-contact__info-value">{{ 'sf.contact_location_value' | t }}</span>
+          <p class="sf-contact__info-note">{{ 'sf.contact_location_note' | t }}</p>
+        </article>
+
+        <article class="sf-contact__info-card">
+          <span class="sf-contact__info-label">{{ 'sf.contact_b2b_label' | t }}</span>
+          <a href="{{ root_prefix }}/pages/rivenditori" class="sf-contact__info-value">{{ 'sf.footer_retailers_b2b' | t }}</a>
+          <p class="sf-contact__info-note">{{ 'sf.contact_b2b_note' | t }}</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="sf-contact__form-card">
+      <span class="sf-contact__tag">{{ 'sf.contact_form_tag' | t }}</span>
+      <h2 class="sf-contact__form-heading">{{ section.settings.form_heading | default: 'Scrivici un messaggio' | escape }}</h2>
+
+      {%- assign contact_form_id = 'sf-contact-form-' | append: section.id -%}
+      {%- form 'contact', id: contact_form_id, class: 'sf-contact__form' -%}
+        {%- if form.posted_successfully? -%}
+          <div class="sf-contact__alert sf-contact__alert--success" role="status" tabindex="-1">{{ 'sf.contact_success' | t }}</div>
+        {%- endif -%}
+
+        {%- if form.errors -%}
+          <div class="sf-contact__alert sf-contact__alert--error" role="alert" tabindex="-1">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+
+        <div class="sf-contact__fields-row">
+          <div class="sf-contact__field">
+            <label for="sf-contact-name-{{ section.id }}" class="sf-contact__label">{{ 'sf.contact_field_name' | t }}</label>
+            <input id="sf-contact-name-{{ section.id }}" type="text" name="contact[name]" autocomplete="name" value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}" class="sf-contact__input" required>
+          </div>
+          <div class="sf-contact__field">
+            <label for="sf-contact-email-{{ section.id }}" class="sf-contact__label">{{ 'sf.contact_field_email' | t }}</label>
+            <input id="sf-contact-email-{{ section.id }}" type="email" name="contact[email]" autocomplete="email" value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}" class="sf-contact__input" required>
+          </div>
+        </div>
+
+        <div class="sf-contact__fields-row">
+          <div class="sf-contact__field">
+            <label for="sf-contact-phone-{{ section.id }}" class="sf-contact__label">{{ 'sf.contact_field_phone' | t }}</label>
+            <input id="sf-contact-phone-{{ section.id }}" type="tel" name="contact[phone]" autocomplete="tel" value="{% if form.phone %}{{ form.phone }}{% elsif customer %}{{ customer.phone }}{% endif %}" class="sf-contact__input">
+          </div>
+          <div class="sf-contact__field">
+            <label for="sf-contact-order-{{ section.id }}" class="sf-contact__label">{{ 'sf.contact_field_order' | t }}</label>
+            <input id="sf-contact-order-{{ section.id }}" type="text" name="contact[Numero Ordine]" placeholder="#SF1001" class="sf-contact__input">
+          </div>
+        </div>
+
+        <div class="sf-contact__field">
+          <label for="sf-contact-topic-{{ section.id }}" class="sf-contact__label">{{ 'sf.contact_field_topic' | t }}</label>
+          <select id="sf-contact-topic-{{ section.id }}" name="contact[Argomento]" class="sf-contact__input">
+            <option value="{{ 'sf.contact_topic_kits' | t | escape }}">{{ 'sf.contact_topic_kits' | t }}</option>
+            <option value="{{ 'sf.contact_topic_tutorial' | t | escape }}">{{ 'sf.contact_topic_tutorial' | t }}</option>
+            <option value="{{ 'sf.contact_topic_shipping' | t | escape }}">{{ 'sf.contact_topic_shipping' | t }}</option>
+            <option value="{{ 'sf.contact_topic_returns' | t | escape }}">{{ 'sf.contact_topic_returns' | t }}</option>
+            <option value="{{ 'sf.contact_topic_b2b' | t | escape }}">{{ 'sf.contact_topic_b2b' | t }}</option>
+          </select>
+        </div>
+
+        <div class="sf-contact__field">
+          <label for="sf-contact-body-{{ section.id }}" class="sf-contact__label">{{ 'sf.contact_field_message' | t }}</label>
+          <textarea id="sf-contact-body-{{ section.id }}" name="contact[body]" rows="5" class="sf-contact__input sf-contact__textarea" required>{{ form.body }}</textarea>
+        </div>
+
+        <label for="sf-contact-privacy-{{ section.id }}" class="sf-contact__consent">
+          <input id="sf-contact-privacy-{{ section.id }}" type="checkbox" name="contact[Privacy GDPR]" value="Accettata" class="sf-contact__checkbox" required>
+          <span>{{ 'sf.contact_privacy_consent_html' | t: url: privacy_url }}</span>
+        </label>
+
+        <button type="submit" class="sf-contact__submit">{{ 'sf.contact_submit' | t }}</button>
+      {%- endform -%}
+    </div>
+  </div>
+
+  {%- if faq_blocks.size > 0 -%}
+    <section id="spedizioni-e-resi" class="sf-contact__faq" aria-labelledby="sf-contact-faq-heading-{{ section.id }}">
+      <div class="sf-contact__faq-inner">
+        <h2 id="sf-contact-faq-heading-{{ section.id }}" class="sf-contact__faq-heading">
+          {{ section.settings.faq_heading | default: 'Domande su spedizioni, video e resi' | escape }}
+        </h2>
+        <div class="sf-contact__faq-list">
+          {%- for block in faq_blocks -%}
+            {%- liquid
+              assign faq_q = block.settings.question | replace: '{shipping_threshold}', shipping_threshold
+              assign faq_a = block.settings.answer | replace: '{shipping_threshold}', shipping_threshold
+            -%}
+            <details class="sf-contact__faq-item" {% if forloop.first %}open{% endif %} {{ block.shopify_attributes }}>
+              <summary class="sf-contact__faq-q">
+                <span>{{ faq_q | escape }}</span>
+              </summary>
+              <div class="sf-contact__faq-a rte">
+                {{ faq_a }}
+              </div>
+            </details>
+          {%- endfor -%}
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+</section>
+
+{% stylesheet %}
+  .sf-contact {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-contact__hero {
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    padding: 40px 24px 32px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-contact__hero {
+      padding: 48px 32px 32px;
+    }
+  }
+
+  .sf-contact__hero-inner {
+    max-width: 78rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sf-contact__breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8125rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-contact__breadcrumb a {
+    color: var(--sf-ink, #24232A);
+    text-decoration: none;
+  }
+
+  .sf-contact__eyebrow,
+  .sf-contact__tag {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-contact__title {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+    line-height: 1.12;
+  }
+
+  .sf-contact__subtitle {
+    margin: 4px 0 0;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+    max-width: 60ch;
+  }
+
+  .sf-contact__main {
+    max-width: 78rem;
+    margin-inline: auto;
+    padding: 32px 24px 48px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-contact__main {
+      padding: 40px 32px 56px;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 32px;
+    }
+  }
+
+  .sf-contact__channels {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sf-contact__wa-card {
+    background-color: var(--sf-ink, #24232A);
+    color: var(--sf-cream, #FAF7F4);
+    border-radius: var(--sf-radius-card, 12px);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .sf-contact__wa-card .sf-contact__tag {
+    color: rgb(250 247 244 / 0.72);
+  }
+
+  .sf-contact__card-title {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #FFFFFF;
+  }
+
+  .sf-contact__card-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: rgb(250 247 244 / 0.84);
+  }
+
+  .sf-contact__wa-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .sf-contact__wa-cta:focus-visible {
+    outline: 2px solid var(--sf-cream, #FAF7F4);
+    outline-offset: 2px;
+  }
+
+  .sf-contact__info-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media screen and (min-width: 560px) {
+    .sf-contact__info-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .sf-contact__info-card {
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-card, 12px);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sf-contact__info-label {
+    font-size: 0.75rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-contact__info-value {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .sf-contact__info-note {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-contact__form-card {
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-card, 12px);
+    padding: 24px;
+  }
+
+  .sf-contact__form-heading {
+    margin: 4px 0 16px;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .sf-contact__form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sf-contact__fields-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  @media screen and (min-width: 600px) {
+    .sf-contact__fields-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .sf-contact__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sf-contact__label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .sf-contact__input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-cream, #FAF7F4);
+    font-family: inherit;
+    font-size: 0.9375rem;
+  }
+
+  .sf-contact__input:focus-visible,
+  .sf-contact__checkbox:focus-visible,
+  .sf-contact__submit:focus-visible,
+  .sf-contact__faq-q:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-contact__textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  .sf-contact__consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .sf-contact__checkbox {
+    margin-block-start: 2px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--sf-ink, #24232A);
+  }
+
+  .sf-contact__submit {
+    appearance: none;
+    width: fit-content;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 0;
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .sf-contact__alert {
+    padding: 12px 16px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-tint, #FFF6EE);
+    border: 1px solid var(--sf-orange, #FF914D);
+    font-size: 0.875rem;
+  }
+
+  .sf-contact__alert--error {
+    background-color: var(--sf-danger-bg, #FDF2F0);
+    border-color: var(--sf-danger, #C23B2B);
+    color: var(--sf-danger, #C23B2B);
+  }
+
+  .sf-contact__faq {
+    scroll-margin-top: 96px;
+    background-color: var(--sf-tint, #FFF6EE);
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
+    padding: 48px 24px;
+  }
+
+  .sf-contact__faq-inner {
+    max-width: 58rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .sf-contact__faq-heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.75rem;
+    font-weight: 600;
+  }
+
+  .sf-contact__faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-contact__faq-item {
+    background-color: transparent;
+    border: 0;
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: 0;
+    padding: 0;
+  }
+
+  .sf-contact__faq-q {
+    list-style: none;
+    padding-block: 16px;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .sf-contact__faq-q::-webkit-details-marker {
+    display: none;
+  }
+
+  .sf-contact__faq-a {
+    padding-block-end: 16px;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_contact",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:settings.eyebrow", "default": "Assistenza clienti" },
+    { "type": "text", "id": "heading", "label": "t:settings.heading", "default": "Contatta Selfiko Italia" },
+    { "type": "textarea", "id": "subheading", "label": "t:settings.subheading", "default": "Supporto diretto su WhatsApp, informazioni sulle spedizioni da Salò e richieste B2B per rivenditori" },
+    { "type": "text", "id": "wa_title", "label": "t:settings.sf_wa_title", "default": "Bloccato su un punto o incerto sul kit?" },
+    { "type": "textarea", "id": "wa_text", "label": "t:settings.sf_wa_text", "default": "Scrivici su WhatsApp indicando il nome del kit o il minuto del video tutorial: rispondiamo in italiano e inglese" },
+    { "type": "text", "id": "hours", "label": "t:settings.sf_hours", "default": "Lun–Ven 09:00–17:30" },
+    { "type": "text", "id": "email", "label": "t:settings.email", "default": "info@gugoltex.com" },
+    { "type": "text", "id": "form_heading", "label": "t:settings.sf_form_heading", "default": "Scrivici un messaggio" },
+    { "type": "text", "id": "faq_heading", "label": "t:settings.sf_faq_heading", "default": "Domande su spedizioni, video e resi" },
+    { "type": "range", "id": "padding-block-start", "label": "t:settings.top", "min": 0, "max": 96, "step": 4, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-block-end", "label": "t:settings.bottom", "min": 0, "max": 96, "step": 4, "unit": "px", "default": 0 }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "t:names.faq_item",
+      "settings": [
+        { "type": "text", "id": "question", "label": "t:settings.question" },
+        { "type": "richtext", "id": "answer", "label": "t:settings.answer" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "t:names.sf_contact" }
+  ]
+}
+{% endschema %}

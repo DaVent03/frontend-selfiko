@@ -1,0 +1,158 @@
+{%- doc -%}
+  Renders a dual-milestone progress bar inside the cart drawer:
+  Milestone 1 = Free shipping (settings.free_shipping_threshold)
+  Milestone 2 = Free crochet rose gift (settings.free_gift_threshold)
+
+  @example
+  {% render 'sf-cart-progress-bar' %}
+{%- enddoc -%}
+
+{% liquid
+  assign ship_eur = settings.free_shipping_threshold | default: 49 | plus: 0
+  assign gift_eur = settings.free_gift_threshold | default: 69 | plus: 0
+  if gift_eur < ship_eur
+    assign gift_eur = ship_eur
+  endif
+
+  assign ship_cents = ship_eur | times: 100
+  assign gift_cents = gift_eur | times: 100
+  assign gift_enabled = settings.enable_free_gift_bar
+  assign gift_label = settings.free_gift_label | default: "Rosa all'uncinetto"
+
+  assign max_cents = ship_cents
+  if gift_enabled and gift_cents > ship_cents
+    assign max_cents = gift_cents
+  endif
+
+  assign remaining_ship = ship_cents | minus: cart.total_price
+  assign remaining_gift = gift_cents | minus: cart.total_price
+
+  assign progress_pct = 100
+  if max_cents > 0
+    assign progress_pct = cart.total_price | times: 100 | divided_by: max_cents
+    if cart.total_price > 0 and progress_pct < 6
+      assign progress_pct = 6
+    endif
+    if progress_pct > 100
+      assign progress_pct = 100
+    endif
+  endif
+
+  assign ship_marker_pct = 100
+  if max_cents > 0 and gift_enabled
+    assign ship_marker_pct = ship_cents | times: 100 | divided_by: max_cents
+  endif
+
+  assign remaining_ship_money = remaining_ship | money
+  assign remaining_gift_money = remaining_gift | money
+  assign progress_ratio = progress_pct | divided_by: 100.0
+%}
+
+<div class="sf-progress-bar" role="region" aria-label="{{ 'sf.cart_progress_aria' | t }}">
+  <p class="sf-progress-bar__copy" role="status" aria-live="polite">
+    {%- if remaining_ship > 0 -%}
+      {{ 'sf.cart_shipping_remaining_html' | t: amount: remaining_ship_money }}
+    {%- elsif gift_enabled and remaining_gift > 0 -%}
+      {{ 'sf.cart_gift_remaining_html' | t: amount: remaining_gift_money, gift: gift_label }}
+    {%- elsif gift_enabled -%}
+      {{ 'sf.cart_both_unlocked' | t: gift: gift_label }}
+    {%- else -%}
+      {{ 'sf.cart_shipping_unlocked' | t }}
+    {%- endif -%}
+  </p>
+
+  <div class="sf-progress-bar__track" aria-hidden="true">
+    <span class="sf-progress-bar__fill" style="transform: scaleX({{ progress_ratio }});"></span>
+    {%- if gift_enabled and max_cents > ship_cents -%}
+      <span
+        class="sf-progress-bar__milestone{% if remaining_ship <= 0 %} is-reached{% endif %}"
+        style="inset-inline-start: {{ ship_marker_pct }}%;"
+      ></span>
+    {%- endif -%}
+  </div>
+
+  <div class="sf-progress-bar__labels sf-tabular">
+    <span class="{% if remaining_ship <= 0 %}is-reached{% endif %}">
+      {{ 'sf.cart_step_shipping' | t: amount: ship_eur }}
+    </span>
+    {%- if gift_enabled -%}
+      <span class="{% if remaining_gift <= 0 %}is-reached{% endif %}">
+        {{ 'sf.cart_step_gift' | t: amount: gift_eur, gift: gift_label }}
+      </span>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .sf-progress-bar {
+    padding: 12px 16px;
+    margin-block-end: 8px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sf-progress-bar__copy {
+    margin: 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-progress-bar__copy strong {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sf-orange-text, #B84D0E);
+  }
+
+  .sf-progress-bar__track {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    border-radius: 9999px;
+    background-color: rgb(36 35 42 / 0.12);
+    overflow: hidden;
+  }
+
+  .sf-progress-bar__fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background-color: var(--sf-orange, #FF914D);
+    transform-origin: left center;
+    transition: transform 0.24s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-progress-bar__milestone {
+    position: absolute;
+    inset-block: 0;
+    width: 2px;
+    background-color: var(--sf-surface, #FFFFFF);
+    transform: translateX(-50%);
+  }
+
+  .sf-progress-bar__labels {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-progress-bar__labels .is-reached {
+    color: var(--sf-orange-text, #B84D0E);
+    font-weight: 500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-progress-bar__fill {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

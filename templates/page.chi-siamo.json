@@ -1,0 +1,66 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "about_main": {
+      "type": "sf-about-timeline",
+      "blocks": {
+        "m_2023": {
+          "type": "milestone",
+          "settings": {
+            "year": "2023",
+            "title": "Nasce Self Yarns",
+            "text": "I primi test sul filato tubolare anti-sfilacciamento e sulle video guide per principianti."
+          }
+        },
+        "m_2024": {
+          "type": "milestone",
+          "settings": {
+            "year": "2024",
+            "title": "Il primo kit con anello già avviato",
+            "text": "Spedizioni dirette dal primo laboratorio familiare con tutti gli accessori già dosati."
+          }
+        },
+        "m_2025": {
+          "type": "milestone",
+          "settings": {
+            "year": "2025",
+            "title": "Espansione retail",
+            "text": "Diffusione nei negozi creativi e librerie internazionali."
+          }
+        },
+        "m_2026": {
+          "type": "milestone",
+          "settings": {
+            "year": "2026",
+            "title": "Selfiko Italia ed Europa",
+            "text": "Apertura dello store europeo gestito da Gugoltex Group S.r.l. da Salò con spedizioni rapide 24/48h."
+          }
+        }
+      },
+      "block_order": [
+        "m_2023",
+        "m_2024",
+        "m_2025",
+        "m_2026"
+      ],
+      "settings": {
+        "eyebrow": "Chi siamo",
+        "heading": "Kit amigurumi progettati per chi parte da zero",
+        "intro": "Nato dall'idea di cinque cugini, Selfiko progetta kit amigurumi per principianti assoluti. In Italia ed Europa il brand è distribuito ufficialmente da Gugoltex Group S.r.l. da Salò (Lago di Garda).",
+        "padding-block-start": 48,
+        "padding-block-end": 64
+      }
+    }
+  },
+  "order": [
+    "about_main"
+  ]
+}

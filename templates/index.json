@@ -1,0 +1,404 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "sf_hero": {
+      "type": "sf-hero-editorial",
+      "settings": {
+        "eyebrow": "Kit amigurumi per principianti",
+        "heading": "Impara l'uncinetto da zero, con tutto nella busta",
+        "subheading": "Filato tubolare che non si sfilaccia, anello magico già avviato e video passo-passo per destrorsi e mancini",
+        "cta_label": "Scegli il tuo primo kit",
+        "cta_link": "shopify://collections/all",
+        "secondary_cta_label": "Crea il tuo Tris",
+        "secondary_cta_link": "#sf-bundle-builder",
+        "show_highlights": false,
+        "padding-block-start": 48,
+        "padding-block-end": 64
+      }
+    },
+    "sf_featured_carousel": {
+      "type": "sf-product-carousel",
+      "settings": {
+        "index_label": "Kit principianti",
+        "heading": "I personaggi più scelti",
+        "view_all_label": "Vedi tutti",
+        "view_all_url": "",
+        "preview_set": "starter",
+        "products_limit": 8,
+        "show_discount_badge": true,
+        "padding-block-start": 64,
+        "padding-block-end": 64
+      }
+    },
+    "sf_how_kits_work": {
+      "type": "sf-how-kits-work",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "bundled_media": "kit-pengu",
+            "caption": "Personaggi per principianti assoluti con livelli guidati",
+            "title": "Scegli un personaggio",
+            "description": "Scegli un kit singolo o componi il Tris con tre personaggi"
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "bundled_media": "flatlay-civcive",
+            "caption": "Filato tubolare, anello già avviato e uncinetto ergonomico 3,5 mm",
+            "title": "Ricevi tutto incluso con inizio già avviato",
+            "description": "Nella busta trovi l'anello magico già lavorato, così salti il passaggio iniziale"
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "bundled_media": "flatlay-kurbik",
+            "caption": "Video suddivisi per capitoli con opzione destrorsi e mancini",
+            "title": "Segui i video QR passo-passo",
+            "description": "Inquadra il cartoncino nella busta o apri il portale video per seguire ogni punto"
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3"
+      ],
+      "settings": {
+        "eyebrow": "Come funziona",
+        "heading": "Tre passaggi per finire il tuo primo pupazzo",
+        "subheading": "Senza cercare materiali o decifrare schemi scritti",
+        "cta_label": "Esplora i kit principianti",
+        "cta_link": "",
+        "support_label": "Incerto su quale scegliere? Scrivici su WhatsApp",
+        "padding-block-start": 64,
+        "padding-block-end": 64
+      }
+    },
+    "sf_bundle_builder": {
+      "type": "sf-bundle-builder",
+      "settings": {
+        "eyebrow": "Bundle Tris",
+        "heading": "Crea il tuo Tris: 3 kit a scelta a 59,90 €",
+        "subheading": "Tocca i personaggi che preferisci, anche in più copie dello stesso kit",
+        "bundle_price_eur": "59.90",
+        "padding-block-start": 64,
+        "padding-block-end": 64
+      }
+    },
+    "sf_reviews": {
+      "type": "sf-reviews-showcase",
+      "blocks": {
+        "rev_1": {
+          "type": "review",
+          "settings": {
+            "author": "Giulia R.",
+            "title": "Primo amigurumi finito in due sere",
+            "quote": "Partivo da zero e temevo di bloccarmi sull'anello magico. Trovarlo già avviato nella busta mi ha permesso di finire Pingu in due sere.",
+            "rating": 5
+          }
+        },
+        "rev_2": {
+          "type": "review",
+          "settings": {
+            "author": "Marco T.",
+            "title": "Video chiari anche per mancini",
+            "quote": "Ho regalato il Tris alla mia compagna e ne ho provato uno anch'io con la guida per mancini. I punti si vedono bene e si disfano senza rovinare il filo.",
+            "rating": 5
+          }
+        },
+        "rev_3": {
+          "type": "review",
+          "settings": {
+            "author": "Chiara B.",
+            "title": "Regalo completo con tutto nella busta",
+            "quote": "Dentro la busta c'è tutto l'occorrente già dosato, dagli occhi di sicurezza all'imbottitura. Non serve comprare altro.",
+            "rating": 5
+          }
+        }
+      },
+      "block_order": [
+        "rev_1",
+        "rev_2",
+        "rev_3"
+      ],
+      "settings": {
+        "eyebrow": "Prime creazioni",
+        "heading": "Chi ha iniziato da zero",
+        "subheading": "Note di chi ha provato il filato tubolare e le guide video",
+        "rating_score": "",
+        "show_rating_summary": false,
+        "show_verified_badge": false,
+        "initial_visible": 3,
+        "padding-block-start": 64,
+        "padding-block-end": 64
+      }
+    },
+    "sf_kit_contents": {
+      "type": "sf-kit-contents",
+      "blocks": {
+        "pt_1": {
+          "type": "point",
+          "settings": {
+            "title": "Filato tubolare Simplestitch anti-sfilacciamento",
+            "text": "Un unico tubolare in cotone compatto: l'uncinetto non si incastra nei capi del filo"
+          }
+        },
+        "pt_2": {
+          "type": "point",
+          "settings": {
+            "title": "Anello magico già avviato",
+            "text": "I primi punti arrivano già montati con il marcapunto, così inizi subito al secondo giro"
+          }
+        },
+        "pt_3": {
+          "type": "point",
+          "settings": {
+            "title": "Uncinetto ergonomico 3,5 mm, imbottitura e accessori",
+            "text": "Include ago da lana, occhi di sicurezza, marcapunti, schema scritto e fili per i dettagli"
+          }
+        },
+        "pt_4": {
+          "type": "point",
+          "settings": {
+            "title": "Video tutorial per destrorsi e mancini",
+            "text": "Capitoli brevi via QR code o sul portale online, con supporto diretto su WhatsApp"
+          }
+        },
+        "pt_5": {
+          "type": "point",
+          "settings": {
+            "title": "Garanzia soddisfatti o rimborsati entro 15 giorni",
+            "text": "Se non riesci a completare il pupazzo nonostante le guide, puoi chiedere il reso entro 15 giorni"
+          }
+        }
+      },
+      "block_order": [
+        "pt_1",
+        "pt_2",
+        "pt_3",
+        "pt_4",
+        "pt_5"
+      ],
+      "settings": {
+        "eyebrow": "Dentro ogni busta",
+        "heading": "Cosa trovi nella busta",
+        "subheading": "Ogni componente è già dosato per completare il personaggio",
+        "cta_label": "Vedi tutti i kit",
+        "cta_link": "shopify://collections/all",
+        "padding-block-start": 64,
+        "padding-block-end": 64
+      }
+    },
+    "sf_starter_carousel": {
+      "type": "sf-product-carousel",
+      "settings": {
+        "index_label": "Stagionali ed extra",
+        "heading": "Edizioni stagionali e idee regalo",
+        "view_all_label": "Vedi catalogo",
+        "view_all_url": "",
+        "preview_set": "seasonal",
+        "products_limit": 8,
+        "show_discount_badge": true,
+        "padding-block-start": 64,
+        "padding-block-end": 64
+      }
+    },
+    "sf_faq": {
+      "type": "sf-faq-accordion",
+      "blocks": {
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "In quanto tempo arriva il mio ordine?",
+            "answer": "<p>Gli ordini confermati dal lunedì al venerdì entro le 11:30 partono in giornata dal magazzino di Salò (BS). La consegna avviene in 24/48 ore lavorative in Italia e in 3–5 giorni nel resto dell'Unione Europea.</p>"
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "Quanto tempo serve per completare un kit?",
+            "answer": "<p>In media servono 3–4 ore complessive, suddivise in più sere grazie ai video a capitoli brevi.</p>"
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "question": "Cosa succede se sbaglio un punto e devo disfare?",
+            "answer": "<p>Il filato tubolare Simplestitch è realizzato in un unico tubolare liscio che non si apre in più capi. Puoi disfare i punti e riprendere il lavoro senza sfilacciamenti.</p>"
+          }
+        },
+        "faq_4": {
+          "type": "faq",
+          "settings": {
+            "question": "Devo comprare altro oltre al kit?",
+            "answer": "<p>No. La busta contiene filato dosato, anello magico già avviato, uncinetto ergonomico da 3,5 mm, marcapunti, ago da lana, imbottitura, occhi di sicurezza, schema scritto e cartoncino QR. Se hai già un uncinetto da 3,5 mm puoi scegliere la variante senza uncinetto.</p>"
+          }
+        },
+        "faq_5": {
+          "type": "faq",
+          "settings": {
+            "question": "I video tutorial sono adatti anche a chi è mancino?",
+            "answer": "<p>Sì. Nel portale video puoi passare in un clic dalla visuale per destrorsi a quella per mancini, con riprese in prima persona.</p>"
+          }
+        },
+        "faq_6": {
+          "type": "faq",
+          "settings": {
+            "question": "Da che età sono consigliati i kit Selfiko?",
+            "answer": "<p>I kit sono consigliati dai 12 anni in su. I bambini più piccoli possono lavorare con un adulto, tenendo conto che la busta contiene occhi di sicurezza e ago da lana.</p>"
+          }
+        },
+        "faq_7": {
+          "type": "faq",
+          "settings": {
+            "question": "Di che materiale è fatto il filato?",
+            "answer": "<p>I kit principianti usano il filato tubolare liscio Simplestitch in misto cotone e fibra tecnica anti-sfilacciamento, mentre la linea morbida utilizza ciniglia Velvet in micro-poliestere.</p>"
+          }
+        },
+        "faq_8": {
+          "type": "faq",
+          "settings": {
+            "question": "Come funziona la garanzia di reso entro 15 giorni?",
+            "answer": "<p>Se nonostante i video passo-passo e il supporto diretto su WhatsApp non riesci a completare il kit, puoi chiedere il reso entro 15 giorni dalla consegna scrivendoci con il numero d'ordine.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "faq_4",
+        "faq_5",
+        "faq_6",
+        "faq_7",
+        "faq_8"
+      ],
+      "settings": {
+        "eyebrow": "Informazioni utili",
+        "heading": "Domande frequenti prima di iniziare",
+        "subheading": "Risposte pratiche su tempi, filato, video guida e reso",
+        "open_first": true,
+        "padding-block-start": 64,
+        "padding-block-end": 64
+      }
+    },
+    "sf_brand_story": {
+      "type": "sf-brand-story",
+      "blocks": {
+        "hl_1": {
+          "type": "highlight",
+          "settings": {
+            "label": "Spedizione dall'Italia",
+            "value": "24/48h"
+          }
+        },
+        "hl_2": {
+          "type": "highlight",
+          "settings": {
+            "label": "Garanzia di reso",
+            "value": "15 giorni"
+          }
+        }
+      },
+      "block_order": [
+        "hl_1",
+        "hl_2"
+      ],
+      "settings": {
+        "eyebrow": "La nostra storia",
+        "heading": "Dal progetto di cinque cugini alla distribuzione ufficiale in Italia ed Europa",
+        "body": "<p>Selfiko nasce per rendere l'uncinetto accessibile a chi parte da zero: niente gomitoli che si aprono o sigle difficili, ma un filato tubolare compatto e guide video passo-passo.</p><p>In Italia e nell'Unione Europea il brand è distribuito e gestito da Gugoltex Group S.r.l. da Salò (BS), con spedizioni 24/48h e assistenza diretta in italiano e inglese.</p>",
+        "signature": "Selfiko Italia · Gugoltex Group S.r.l., Salò (Lago di Garda)",
+        "primary_cta_label": "Scopri chi siamo",
+        "primary_cta_link": "/pages/chi-siamo",
+        "secondary_cta_label": "Contattaci",
+        "secondary_cta_link": "shopify://pages/contact",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "sf_newsletter": {
+      "type": "sf-newsletter",
+      "settings": {
+        "heading": "Nuovi personaggi e schemi extra via email",
+        "subheading": "Avvisi sulle nuove uscite stagionali e sugli schemi aggiuntivi",
+        "placeholder": "Email",
+        "button_label": "Iscriviti",
+        "disclaimer": "Disiscrizione in qualsiasi momento",
+        "padding-block-start": 64,
+        "padding-block-end": 64
+      }
+    },
+    "sf_trust_bar": {
+      "type": "sf-trust-bar",
+      "blocks": {
+        "trust_1": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Spedizione gratuita da {shipping_threshold} €",
+            "text": "Partenza dall'Italia entro il giorno lavorativo successivo"
+          }
+        },
+        "trust_2": {
+          "type": "item",
+          "settings": {
+            "icon": "gift",
+            "title": "{gift_label} in omaggio da {gift_threshold} €",
+            "text": "Si attiva automaticamente nel carrello al raggiungimento della soglia"
+          }
+        },
+        "trust_3": {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "title": "Garanzia reso entro 15 giorni",
+            "text": "Se non riesci a completare il kit puoi chiedere il reso entro 15 giorni"
+          }
+        },
+        "trust_4": {
+          "type": "item",
+          "settings": {
+            "icon": "chat",
+            "title": "Supporto diretto su WhatsApp",
+            "text": "Risposte su punti, passaggi video e spedizioni in italiano e inglese"
+          }
+        }
+      },
+      "block_order": [
+        "trust_1",
+        "trust_2",
+        "trust_3",
+        "trust_4"
+      ],
+      "settings": {
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    }
+  },
+  "order": [
+    "sf_hero",
+    "sf_featured_carousel",
+    "sf_how_kits_work",
+    "sf_bundle_builder",
+    "sf_reviews",
+    "sf_kit_contents",
+    "sf_starter_carousel",
+    "sf_faq",
+    "sf_brand_story",
+    "sf_newsletter",
+    "sf_trust_bar"
+  ]
+}

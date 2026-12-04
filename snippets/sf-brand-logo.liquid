@@ -1,0 +1,63 @@
+{%- doc -%}
+  Renders the official Selfiko wordmark logo asset for header and footer.
+
+  @param {string} [variant] - 'default' (orange wordmark on light ground) or 'inverse' (white wordmark on dark ground).
+  @param {string} [size] - 'header' or 'footer'.
+
+  @example
+  {% render 'sf-brand-logo', variant: 'inverse', size: 'footer' %}
+{%- enddoc -%}
+
+{% liquid
+  assign lockup_variant = variant | default: 'default'
+  assign lockup_size = size | default: 'header'
+  assign logo_asset = 'sf-logo-header.webp'
+  assign logo_width = 360
+  assign logo_height = 110
+  if lockup_variant == 'inverse'
+    assign logo_asset = 'sf-logo-footer.webp'
+    assign logo_width = 720
+    assign logo_height = 220
+  endif
+%}
+
+<span class="sf-brand-logo sf-brand-logo--{{ lockup_size }}">
+  <img
+    src="{{ logo_asset | asset_url }}"
+    alt="{{ shop.name | default: 'Selfiko' | escape }}"
+    width="{{ logo_width }}"
+    height="{{ logo_height }}"
+    loading="eager"
+    {% if lockup_size == 'header' %}fetchpriority="high"{% endif %}
+    class="sf-brand-logo__img sf-brand-logo__img--{{ lockup_size }}"
+  >
+</span>
+
+{% stylesheet %}
+  .sf-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 2px;
+    background: transparent;
+    line-height: 0;
+    user-select: none;
+  }
+
+  .sf-brand-logo__img {
+    display: block;
+    width: auto;
+    height: 36px;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-brand-logo__img--header {
+      height: 42px;
+    }
+  }
+
+  .sf-brand-logo__img--footer {
+    height: 48px;
+  }
+{% endstylesheet %}

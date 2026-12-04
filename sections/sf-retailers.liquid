@@ -1,0 +1,244 @@
+{% comment %}
+  Section contract: Physical retailers and B2B wholesale inquiry section for
+  Selfiko Italia & Europa (Gugoltex Group S.r.l., Salò).
+  @example
+  Assign to templates/page.rivenditori.json.
+{% endcomment %}
+
+<section
+  id="sf-retailers-{{ section.id }}"
+  class="sf-retailers spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-retailers-heading-{{ section.id }}"
+>
+  <div class="sf-retailers__inner">
+    <div class="sf-retailers__copy">
+      <span class="sf-retailers__eyebrow">{{ section.settings.eyebrow | default: 'Rivenditori e B2B' | escape }}</span>
+      <h1 id="sf-retailers-heading-{{ section.id }}" class="sf-retailers__heading">
+        {{ section.settings.heading | default: 'Punti vendita e forniture B2B Italia ed Europa' | escape }}
+      </h1>
+      <p class="sf-retailers__text">
+        {{ section.settings.subheading | default: 'I kit Selfiko sono distribuiti ufficialmente in Italia ed Europa da Gugoltex Group S.r.l. per cartolibrerie, negozi di giochi creativi, concept store e mercerie.' | escape }}
+      </p>
+
+      <div class="sf-retailers__info">
+        <div class="sf-retailers__info-item">
+          <span class="sf-retailers__label">{{ 'sf.retailers_distributor_label' | t }}</span>
+          <strong>Gugoltex Group S.r.l.</strong>
+          <span>Via Santigaro 28, 25010 San Felice del Benaco / Salò (BS)</span>
+        </div>
+        <div class="sf-retailers__info-item">
+          <span class="sf-retailers__label">{{ 'sf.contact_email_label' | t }}</span>
+          <a href="mailto:{{ settings.support_email | default: 'info@gugoltex.com' | escape }}">
+            {{ settings.support_email | default: 'info@gugoltex.com' | escape }}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sf-retailers__form-card">
+      <h2 class="sf-retailers__form-title">{{ 'sf.retailers_form_heading' | t }}</h2>
+      {%- form 'contact', class: 'sf-retailers__form' -%}
+        <input type="hidden" name="contact[Argomento]" value="Richiesta Rivenditore B2B Selfiko">
+        {%- if form.posted_successfully? -%}
+          <p class="sf-retailers__alert" role="status">{{ 'sf.contact_success' | t }}</p>
+        {%- elsif form.errors -%}
+          <div class="sf-retailers__alert" role="alert">{{ form.errors | default_errors }}</div>
+        {%- endif -%}
+
+        <div class="sf-retailers__field">
+          <label for="sf-b2b-name-{{ section.id }}" class="sf-retailers__field-label">{{ 'sf.retailers_company_label' | t }}</label>
+          <input id="sf-b2b-name-{{ section.id }}" type="text" name="contact[name]" class="sf-retailers__input" required>
+        </div>
+
+        <div class="sf-retailers__field">
+          <label for="sf-b2b-email-{{ section.id }}" class="sf-retailers__field-label">{{ 'sf.contact_field_email' | t }}</label>
+          <input id="sf-b2b-email-{{ section.id }}" type="email" name="contact[email]" class="sf-retailers__input" required>
+        </div>
+
+        <div class="sf-retailers__field">
+          <label for="sf-b2b-city-{{ section.id }}" class="sf-retailers__field-label">{{ 'sf.retailers_city_label' | t }}</label>
+          <input id="sf-b2b-city-{{ section.id }}" type="text" name="contact[Città]" class="sf-retailers__input">
+        </div>
+
+        <div class="sf-retailers__field">
+          <label for="sf-b2b-msg-{{ section.id }}" class="sf-retailers__field-label">{{ 'sf.contact_field_message' | t }}</label>
+          <textarea id="sf-b2b-msg-{{ section.id }}" name="contact[body]" rows="4" class="sf-retailers__input sf-retailers__textarea" required></textarea>
+        </div>
+
+        <button type="submit" class="sf-retailers__submit">{{ 'sf.retailers_submit' | t }}</button>
+      {%- endform -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .sf-retailers {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    padding-block: 48px 64px;
+    padding-inline: 24px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-retailers {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-retailers__inner {
+    max-width: 78rem;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-retailers__inner {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 48px;
+    }
+  }
+
+  .sf-retailers__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sf-retailers__eyebrow {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-retailers__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.12;
+  }
+
+  .sf-retailers__text {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-retailers__info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-block-start: 8px;
+  }
+
+  .sf-retailers__info-item {
+    padding: 16px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.9375rem;
+  }
+
+  .sf-retailers__label {
+    font-size: 0.75rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-retailers__form-card {
+    padding: 24px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-retailers__form-title {
+    margin: 0 0 16px;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  .sf-retailers__form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sf-retailers__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sf-retailers__field-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .sf-retailers__input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-cream, #FAF7F4);
+    font-family: inherit;
+    font-size: 0.9375rem;
+  }
+
+  .sf-retailers__textarea {
+    min-height: 112px;
+    resize: vertical;
+  }
+
+  .sf-retailers__submit {
+    appearance: none;
+    width: fit-content;
+    min-height: 44px;
+    padding: 0 24px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 0;
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .sf-retailers__input:focus-visible,
+  .sf-retailers__submit:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-retailers__alert {
+    padding: 12px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-tint, #FFF6EE);
+    border: 1px solid var(--sf-orange, #FF914D);
+    font-size: 0.875rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_retailers",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "t:settings.eyebrow", "default": "Rivenditori e B2B" },
+    { "type": "text", "id": "heading", "label": "t:settings.heading", "default": "Punti vendita e forniture B2B Italia ed Europa" },
+    { "type": "textarea", "id": "subheading", "label": "t:settings.subheading", "default": "I kit Selfiko sono distribuiti ufficialmente in Italia ed Europa da Gugoltex Group S.r.l. per cartolibrerie, negozi di giochi creativi, concept store e mercerie" },
+    { "type": "range", "id": "padding-block-start", "label": "t:settings.top", "min": 0, "max": 96, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding-block-end", "label": "t:settings.bottom", "min": 0, "max": 96, "step": 4, "unit": "px", "default": 64 }
+  ],
+  "presets": [
+    { "name": "t:names.sf_retailers" }
+  ]
+}
+{% endschema %}

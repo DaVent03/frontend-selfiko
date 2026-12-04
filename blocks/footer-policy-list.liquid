@@ -1,0 +1,227 @@
+
+{% liquid
+  assign root_prefix = ''
+  if routes.root_url != '/'
+    assign root_prefix = routes.root_url | remove_last: '/'
+  endif
+
+  assign privacy_url = settings.sf_privacy_policy_url
+  if privacy_url == blank
+    if pages['privacy-policy'] != blank
+      assign privacy_url = pages['privacy-policy'].url
+    elsif shop.privacy_policy != blank
+      assign privacy_url = shop.privacy_policy.url
+    else
+      assign privacy_url = root_prefix | append: '/policies/privacy-policy'
+    endif
+  endif
+
+  assign cookie_url = settings.sf_cookie_policy_url
+  if cookie_url == blank
+    if pages['cookie-policy'] != blank
+      assign cookie_url = pages['cookie-policy'].url
+    elsif shop.privacy_policy != blank
+      assign cookie_url = shop.privacy_policy.url
+    else
+      assign cookie_url = root_prefix | append: '/policies/privacy-policy'
+    endif
+  endif
+
+  assign has_privacy_link = false
+  assign has_cookie_link = false
+  assign has_cookie_prefs = false
+  for policy in shop.policies
+    if policy != blank
+      assign url_down = policy.url | downcase
+      assign title_down = policy.title | downcase
+      if url_down contains 'privacy-policy' or policy.url == privacy_url
+        assign has_privacy_link = true
+      endif
+      if url_down contains 'cookie' and url_down contains 'policy'
+        assign has_cookie_link = true
+      elsif policy.url == cookie_url and url_down contains 'privacy-policy'
+        assign has_cookie_link = true
+      endif
+      if url_down contains 'shopifyreshowconsentbanner' or url_down contains 'consent' or title_down contains 'preferenze cookie' or title_down contains 'cookie preferences'
+        assign has_cookie_prefs = true
+      endif
+    endif
+  endfor
+%}
+
+<ul
+  class="sf-footer-policies list-unstyled custom-typography{% if block.settings.font_size != '' %} custom-font-size{% endif %}"
+  style="
+    {% render 'typography-style', preset: 'custom', settings: block.settings %}
+    {% if block.settings.text_color != blank %}--color-utilities: {{ block.settings.text_color }};{% endif %}
+  "
+  {{ block.shopify_attributes }}
+>
+  {%- for policy in shop.policies -%}
+    {%- if policy != blank -%}
+      {% liquid
+        assign url_down = policy.url | downcase
+        assign title_down = policy.title | downcase
+        assign is_consent_item = false
+        if url_down contains 'shopifyreshowconsentbanner' or url_down contains 'consent' or title_down contains 'preferenze cookie' or title_down contains 'cookie preferences'
+          assign is_consent_item = true
+        endif
+      %}
+      <li>
+        {%- if is_consent_item -%}
+          <button
+            type="button"
+            class="sf-footer-policies__btn button-unstyled"
+            data-sf-open-cookie-prefs
+          >
+            {{- policy.title | escape -}}
+          </button>
+        {%- else -%}
+          <a href="{{ policy.url }}" class="sf-footer-policies__link">
+            {{- policy.title | escape -}}
+          </a>
+        {%- endif -%}
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- unless has_privacy_link -%}
+    <li>
+      <a href="{{ privacy_url }}" class="sf-footer-policies__link">
+        {{ 'sf.privacy_policy_label' | t }}
+      </a>
+    </li>
+  {%- endunless -%}
+
+  {%- unless has_cookie_link -%}
+    <li>
+      <a href="{{ cookie_url }}" class="sf-footer-policies__link">
+        {{ 'sf.cookie_policy_label' | t }}
+      </a>
+    </li>
+  {%- endunless -%}
+
+  {%- unless has_cookie_prefs -%}
+    <li>
+      <button
+        type="button"
+        class="sf-footer-policies__btn button-unstyled"
+        data-sf-open-cookie-prefs
+      >
+        {{ 'sf.cookie_manage_label' | t }}
+      </button>
+    </li>
+  {%- endunless -%}
+</ul>
+
+{% stylesheet %}
+  .sf-footer-policies {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 16px;
+    margin: 0;
+    padding: 0;
+    text-wrap: wrap;
+  }
+
+  .sf-footer-policies__link,
+  .sf-footer-policies__btn {
+    color: var(--color-utilities, rgb(250 247 244 / 0.85));
+    font-size: var(--font-size, 0.75rem);
+    text-transform: var(--text-transform, none);
+    text-decoration: underline;
+    text-decoration-color: rgb(250 247 244 / 0.28);
+    text-underline-offset: 3px;
+    cursor: pointer;
+    transition:
+      color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      text-decoration-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-footer-policies__link:hover,
+  .sf-footer-policies__btn:hover {
+    color: var(--sf-orange, #ff914d);
+    text-decoration-color: var(--sf-orange, #ff914d);
+  }
+
+  .sf-footer-policies__link:focus-visible,
+  .sf-footer-policies__btn:focus-visible {
+    outline: 2px solid var(--sf-orange, #ff914d);
+    outline-offset: 2px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.policy_list",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:content.manage_policies"
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "t:settings.text_color",
+      "placeholder": "t:settings.default"
+    },
+    {
+      "type": "select",
+      "id": "font_size",
+      "label": "t:settings.size",
+      "options": [
+        {
+          "value": "0.625rem",
+          "label": "10px"
+        },
+        {
+          "value": "0.75rem",
+          "label": "12px"
+        },
+        {
+          "value": "0.875rem",
+          "label": "14px"
+        },
+        {
+          "value": "1rem",
+          "label": "16px"
+        },
+        {
+          "value": "1.125rem",
+          "label": "18px"
+        }
+      ],
+      "default": "0.75rem"
+    },
+    {
+      "type": "select",
+      "id": "case",
+      "label": "t:settings.case",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.default"
+        },
+        {
+          "value": "uppercase",
+          "label": "t:options.uppercase"
+        }
+      ],
+      "default": "none"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.policy_list",
+      "category": "t:categories.footer"
+    }
+  ]
+}
+{% endschema %}

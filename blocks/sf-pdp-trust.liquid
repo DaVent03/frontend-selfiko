@@ -1,0 +1,299 @@
+{%- doc -%}
+  Renders Selfiko PDP 3 trust guarantees below Add to Cart (reading
+  settings.free_shipping_threshold), a pre-filled WhatsApp support button
+  with the current product title, and optional complementary upsells.
+
+  @example
+  {% content_for 'block', type: 'sf-pdp-trust', id: 'pdp_trust', closest.product: product %}
+{%- enddoc -%}
+
+{% liquid
+  assign product = closest.product
+  if product == blank
+    break
+  endif
+
+  assign wa_raw = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' ' | remove: '-'
+  assign wa_message = 'sf.wa_pdp_message' | t: product: product.title | url_encode
+  assign wa_url = 'https://wa.me/' | append: wa_raw | append: '?text=' | append: wa_message
+
+  assign threshold_val = settings.free_shipping_threshold | default: 49
+
+  assign complementary_items = product.metafields['shopify--discovery--product_recommendation'].complementary_products.value
+  assign upsell_col = block.settings.upsell_collection
+  assign shown_ids = ',' | append: product.id | append: ','
+  assign upsell_count = 0
+%}
+
+<div class="sf-pdp-trust" {{ block.shopify_attributes }}>
+  <ul class="sf-pdp-trust__list list-unstyled" aria-label="{{ 'sf.pdp_trust_aria' | t }}">
+    <li class="sf-pdp-trust__item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 6h11v10H3V6Zm11 4h4l3 3v3h-7v-6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <circle cx="7.5" cy="18" r="1.5" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="17.5" cy="18" r="1.5" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      <span class="sf-tabular">{{ 'sf.pdp_trust_shipping' | t: threshold: threshold_val }}</span>
+    </li>
+    <li class="sf-pdp-trust__item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3 4 6.5v5.5c0 4.9 3.4 9.2 8 10.5 4.6-1.3 8-5.6 8-10.5V6.5L12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>{{ 'sf.pdp_trust_guarantee' | t }}</span>
+    </li>
+    <li class="sf-pdp-trust__item">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/>
+        <path d="m10 8.5 6 3.5-6 3.5v-7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+      <span>{{ 'sf.pdp_trust_videos' | t }}</span>
+    </li>
+  </ul>
+
+  <a
+    href="{{ wa_url }}"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="sf-pdp-trust__wa"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3a9 9 0 0 0-7.79 13.5L3 21l4.65-1.18A9 9 0 1 0 12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M9.5 8.8c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.3 0 .5-.1.7l-.4.5c-.1.2-.2.3-.1.5.4.7 1.1 1.4 1.9 1.8.2.1.4 0 .5-.1l.6-.6c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .7-.4 1.3-1 1.6-.6.3-1.4.3-2.5-.1-1.9-.7-3.6-2.4-4.5-4.2-.6-1.1-.6-2 .1-2.7Z" fill="currentColor"/>
+    </svg>
+    <span>{{ 'sf.whatsapp_help_label' | t }}</span>
+  </a>
+
+  {%- capture upsell_items -%}
+    {%- if complementary_items != blank -%}
+      {%- for item in complementary_items -%}
+        {%- assign needle = ',' | append: item.id | append: ',' -%}
+        {%- if item.available and upsell_count < 2 -%}
+          {%- unless shown_ids contains needle -%}
+            {%- assign shown_ids = shown_ids | append: item.id | append: ',' -%}
+            {%- assign upsell_count = upsell_count | plus: 1 -%}
+            <product-card class="sf-pdp-upsell__item" data-product-id="{{ item.id }}">
+              <a href="{{ item.url }}" class="sf-pdp-upsell__thumb" ref="productCardLink">
+                {%- if item.featured_media.preview_image != blank -%}
+                  {{ item.featured_media.preview_image | image_url: width: 160 | image_tag: width: 52, height: 52, loading: 'lazy', class: 'sf-pdp-upsell__img', alt: item.title | escape }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'sf-pdp-upsell__img' }}
+                {%- endif -%}
+              </a>
+              <div class="sf-pdp-upsell__info">
+                <a href="{{ item.url }}" class="sf-pdp-upsell__name">{{ item.title | escape }}</a>
+                <span class="sf-pdp-upsell__price sf-tabular">{{ item.price | money }}</span>
+              </div>
+              <div class="sf-pdp-upsell__add">
+                {% render 'quick-add', product: item, section_id: section.id, block: block %}
+              </div>
+            </product-card>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+
+    {%- if upsell_count < 2 and upsell_col != blank -%}
+      {%- for item in upsell_col.products -%}
+        {%- assign needle = ',' | append: item.id | append: ',' -%}
+        {%- if item.available and upsell_count < 2 -%}
+          {%- unless shown_ids contains needle -%}
+            {%- assign shown_ids = shown_ids | append: item.id | append: ',' -%}
+            {%- assign upsell_count = upsell_count | plus: 1 -%}
+            <product-card class="sf-pdp-upsell__item" data-product-id="{{ item.id }}">
+              <a href="{{ item.url }}" class="sf-pdp-upsell__thumb" ref="productCardLink">
+                {%- if item.featured_media.preview_image != blank -%}
+                  {{ item.featured_media.preview_image | image_url: width: 160 | image_tag: width: 52, height: 52, loading: 'lazy', class: 'sf-pdp-upsell__img', alt: item.title | escape }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'sf-pdp-upsell__img' }}
+                {%- endif -%}
+              </a>
+              <div class="sf-pdp-upsell__info">
+                <a href="{{ item.url }}" class="sf-pdp-upsell__name">{{ item.title | escape }}</a>
+                <span class="sf-pdp-upsell__price sf-tabular">{{ item.price | money }}</span>
+              </div>
+              <div class="sf-pdp-upsell__add">
+                {% render 'quick-add', product: item, section_id: section.id, block: block %}
+              </div>
+            </product-card>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- if upsell_count > 0 -%}
+    <div class="sf-pdp-upsell">
+      <span class="sf-pdp-upsell__eyebrow">{{ 'sf.pdp_upsell_heading' | t }}</span>
+      <div class="sf-pdp-upsell__list">{{ upsell_items }}</div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% render 'quick-add-modal-styles' %}
+{% render 'quantity-selector-styles' %}
+{% render 'add-to-cart-button-styles' %}
+{% render 'fly-to-cart-styles' %}
+
+{% stylesheet %}
+  .sf-pdp-trust {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-block: 8px;
+  }
+
+  .sf-pdp-trust__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 16px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-pdp-trust__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-pdp-trust__item svg {
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+    flex-shrink: 0;
+  }
+
+  .sf-pdp-trust__wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-surface, #FFFFFF);
+    color: var(--sf-ink, #24232A);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-pdp-trust__wa:is(:hover, :focus-visible) {
+    border-color: var(--sf-ink, #24232A);
+    background-color: var(--sf-tint, #FFF6EE);
+  }
+
+  .sf-pdp-upsell {
+    padding: 16px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-tint, #FFF6EE);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sf-pdp-upsell__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-pdp-upsell__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sf-pdp-upsell__item {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-pdp-upsell__thumb {
+    width: 52px;
+    aspect-ratio: 1 / 1;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #FFFFFF;
+    border: 1px solid var(--sf-border, #E7DFD8);
+    display: block;
+  }
+
+  .sf-pdp-upsell__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 0;
+    display: block;
+  }
+
+  .sf-pdp-upsell__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sf-pdp-upsell__name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sf-pdp-upsell__price {
+    font-size: 0.8125rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-pdp-upsell__add {
+    --quick-add-display: flex;
+    --quick-add-mobile-display: flex;
+  }
+
+  .sf-pdp-upsell__add .quick-add {
+    position: static;
+    inset: auto;
+    pointer-events: auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_pdp_trust",
+  "tag": null,
+  "settings": [
+    {
+      "type": "collection",
+      "id": "upsell_collection",
+      "label": "t:settings.sf_upsell_collection"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_pdp_trust"
+    }
+  ]
+}
+{% endschema %}

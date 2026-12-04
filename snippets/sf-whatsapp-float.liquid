@@ -1,0 +1,89 @@
+{%- doc -%}
+  Renders a discreet floating WhatsApp support button connected to
+  settings.whatsapp_number, with zero looping animations or pulsing.
+
+  @example
+  {% render 'sf-whatsapp-float' %}
+{%- enddoc -%}
+
+{% if settings.enable_whatsapp_float %}
+  {% liquid
+    assign wa_raw = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' ' | remove: '-'
+    assign wa_msg = 'sf.wa_support_message' | t | url_encode
+    assign wa_url = 'https://wa.me/' | append: wa_raw | append: '?text=' | append: wa_msg
+  %}
+
+  <a
+    href="{{ wa_url }}"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="sf-wa-float"
+    aria-label="{{ 'sf.wa_float_aria' | t }}"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 3a9 9 0 0 0-7.79 13.5L3 21l4.65-1.18A9 9 0 1 0 12 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M9.5 8.8c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.3 0 .5-.1.7l-.4.5c-.1.2-.2.3-.1.5.4.7 1.1 1.4 1.9 1.8.2.1.4 0 .5-.1l.6-.6c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .7-.4 1.3-1 1.6-.6.3-1.4.3-2.5-.1-1.9-.7-3.6-2.4-4.5-4.2-.6-1.1-.6-2 .1-2.7Z" fill="currentColor"/>
+    </svg>
+    <span class="sf-wa-float__label">{{ 'sf.wa_float_label' | t }}</span>
+  </a>
+{% endif %}
+
+{% stylesheet %}
+    .sf-wa-float {
+      position: fixed;
+      inset-block-end: max(16px, env(safe-area-inset-bottom));
+      inset-inline-end: 16px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--sf-radius-sm, 8px);
+      background-color: var(--sf-ink, #24232A);
+      border: 1px solid rgb(255 255 255 / 0.14);
+      color: #FFFFFF;
+      font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      text-decoration: none;
+      box-shadow: var(--sf-shadow-float, 0 8px 24px rgb(36 35 42 / 0.14));
+      transition:
+        background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+        color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+        border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    }
+
+    .sf-wa-float:is(:hover, :focus-visible) {
+      background-color: var(--sf-orange, #FF914D);
+      border-color: var(--sf-orange, #FF914D);
+      color: var(--sf-ink, #24232A);
+    }
+
+    .sf-wa-float:focus-visible {
+      outline: 2px solid var(--sf-ink, #24232A);
+      outline-offset: 2px;
+    }
+
+    @media screen and (max-width: 749px) {
+      .sf-wa-float {
+        padding: 0;
+        width: 44px;
+        justify-content: center;
+      }
+
+      .sf-wa-float__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sf-wa-float {
+        transition: none;
+      }
+    }
+  {% endstylesheet %}

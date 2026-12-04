@@ -1,0 +1,352 @@
+{% comment %}
+  Section contract: Standalone Advertorial landing section (used inside
+  templates/page.advertorial.json without global header/footer) modeled on
+  selfiko.com/pages/wellbeing-page with clean anti-slop typography, yarn
+  comparison, science citations, kit checklist, and direct CTA.
+  @example
+  Assign to templates/page.advertorial.json for cold Meta/TikTok ad traffic.
+{% endcomment %}
+
+{% liquid
+  assign cta_url = section.settings.cta_link | default: routes.all_products_collection_url
+  assign shipping_threshold = settings.free_shipping_threshold | default: 49
+%}
+
+<article class="sf-adv" aria-labelledby="sf-adv-heading-{{ section.id }}">
+  <div class="sf-adv__topbar">
+    <a href="{{ routes.root_url }}" class="sf-adv__logo-link" aria-label="{{ shop.name | default: 'Selfiko' | escape }}">
+      {% render 'sf-brand-logo', variant: 'default', size: 'header' %}
+    </a>
+    <a href="{{ cta_url }}" class="sf-adv__top-cta">{{ section.settings.cta_label | default: 'Scegli il tuo primo kit' | escape }}</a>
+  </div>
+
+  <header class="sf-adv__hero">
+    <div class="sf-adv__hero-copy">
+      <span class="sf-adv__eyebrow">{{ section.settings.eyebrow | default: 'Benessere manuale e uncinetto per principianti' | escape }}</span>
+      <h1 id="sf-adv-heading-{{ section.id }}" class="sf-adv__heading">
+        {{ section.settings.heading | default: 'Perché lavorare all’uncinetto aiuta a staccare dagli schermi anche se parti da zero' | escape }}
+      </h1>
+      <p class="sf-adv__lead">
+        {{ section.settings.subheading | default: 'Un kit completo con filato tubolare che non si sfilaccia, anello iniziale già pronto e video passo-passo da seguire con calma la sera.' | escape }}
+      </p>
+      <div class="sf-adv__hero-actions">
+        <a href="{{ cta_url }}" class="sf-adv__btn sf-adv__btn--primary">{{ section.settings.cta_label | default: 'Scegli il tuo primo kit' | escape }}</a>
+        <a href="/#sf-bundle-builder" class="sf-adv__btn sf-adv__btn--secondary">{{ section.settings.secondary_cta_label | default: 'Crea il tuo Tris' | escape }}</a>
+      </div>
+    </div>
+
+    <div class="sf-adv__hero-media">
+      {%- if section.settings.image != blank -%}
+        {{ section.settings.image | image_url: width: 1100 | image_tag: width: 900, height: 900, loading: 'eager', class: 'sf-adv__hero-img', alt: section.settings.heading | escape }}
+      {%- else -%}
+        <img src="{{ 'sf-flatlay-pengu.jpg' | asset_url }}" alt="{{ section.settings.heading | escape }}" width="900" height="900" loading="eager" class="sf-adv__hero-img">
+      {%- endif -%}
+    </div>
+  </header>
+
+  <section class="sf-adv__band sf-adv__band--surface" aria-labelledby="sf-adv-benefits-{{ section.id }}">
+    <div class="sf-adv__container">
+      <h2 id="sf-adv-benefits-{{ section.id }}" class="sf-adv__h2">{{ 'sf.adv_benefits_heading' | t }}</h2>
+      <div class="sf-adv__cards-3">
+        <div class="sf-adv__card">
+          <h3 class="sf-adv__h3">{{ 'sf.adv_benefit_1_title' | t }}</h3>
+          <p class="sf-adv__p">{{ 'sf.adv_benefit_1_body' | t }}</p>
+        </div>
+        <div class="sf-adv__card">
+          <h3 class="sf-adv__h3">{{ 'sf.adv_benefit_2_title' | t }}</h3>
+          <p class="sf-adv__p">{{ 'sf.adv_benefit_2_body' | t }}</p>
+        </div>
+        <div class="sf-adv__card">
+          <h3 class="sf-adv__h3">{{ 'sf.adv_benefit_3_title' | t }}</h3>
+          <p class="sf-adv__p">{{ 'sf.adv_benefit_3_body' | t }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sf-adv__band" aria-labelledby="sf-adv-compare-{{ section.id }}">
+    <div class="sf-adv__container">
+      <h2 id="sf-adv-compare-{{ section.id }}" class="sf-adv__h2">{{ 'sf.adv_compare_heading' | t }}</h2>
+      <div class="sf-adv__compare">
+        <div class="sf-adv__compare-col">
+          <h3 class="sf-adv__h3">{{ 'sf.adv_old_method' | t }}</h3>
+          <ul class="sf-adv__list list-unstyled">
+            <li>{{ 'sf.adv_old_1' | t }}</li>
+            <li>{{ 'sf.adv_old_2' | t }}</li>
+            <li>{{ 'sf.adv_old_3' | t }}</li>
+            <li>{{ 'sf.adv_old_4' | t }}</li>
+          </ul>
+        </div>
+        <div class="sf-adv__compare-col sf-adv__compare-col--selfiko">
+          <h3 class="sf-adv__h3">{{ 'sf.adv_new_method' | t }}</h3>
+          <ul class="sf-adv__list list-unstyled">
+            <li>{{ 'sf.adv_new_1' | t }}</li>
+            <li>{{ 'sf.adv_new_2' | t }}</li>
+            <li>{{ 'sf.adv_new_3' | t }}</li>
+            <li>{{ 'sf.adv_new_4' | t }}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sf-adv__band sf-adv__band--surface" aria-labelledby="sf-adv-closing-{{ section.id }}">
+    <div class="sf-adv__container">
+      <div class="sf-adv__closing">
+        <div>
+          <h2 id="sf-adv-closing-{{ section.id }}" class="sf-adv__h2">{{ 'sf.adv_closing_heading' | t }}</h2>
+          <p class="sf-adv__p sf-tabular">{{ 'sf.adv_closing_sub' | t: threshold: shipping_threshold }}</p>
+        </div>
+        <a href="{{ cta_url }}" class="sf-adv__btn sf-adv__btn--primary">{{ section.settings.cta_label | default: 'Scegli il tuo primo kit' | escape }}</a>
+      </div>
+    </div>
+  </section>
+</article>
+
+{% stylesheet %}
+  .sf-adv {
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-adv__topbar {
+    max-width: 78rem;
+    margin-inline: auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-adv__top-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 20px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .sf-adv__hero {
+    max-width: 78rem;
+    margin-inline: auto;
+    padding: 40px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-adv__hero {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      padding: 56px 32px;
+    }
+  }
+
+  .sf-adv__hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sf-adv__eyebrow {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-adv__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.85rem, 3.8vw, 2.85rem);
+    line-height: 1.12;
+  }
+
+  .sf-adv__lead {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-adv__hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .sf-adv__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: var(--sf-radius-sm, 8px);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .sf-adv__btn--primary {
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-adv__btn--secondary {
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-ink, #24232A);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-adv__top-cta:focus-visible,
+  .sf-adv__btn:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-adv__hero-media {
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-lg, 16px);
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .sf-adv__hero-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    border-radius: 0;
+  }
+
+  .sf-adv__band {
+    padding: 48px 24px;
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-adv__band--surface {
+    background-color: var(--sf-surface, #FFFFFF);
+  }
+
+  .sf-adv__container {
+    max-width: 78rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sf-adv__h2 {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+  }
+
+  .sf-adv__h3 {
+    margin: 0 0 8px;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 500;
+    font-size: 1.0625rem;
+  }
+
+  .sf-adv__p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-adv__cards-3 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-adv__cards-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .sf-adv__card {
+    padding: 20px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-cream, #FAF7F4);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-adv__compare {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-adv__compare {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .sf-adv__compare-col {
+    padding: 20px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-adv__compare-col--selfiko {
+    background-color: var(--sf-tint, #FFF6EE);
+    border-color: var(--sf-orange, #FF914D);
+  }
+
+  .sf-adv__list {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.9375rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-adv__closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-tint, #FFF6EE);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_advertorial",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:settings.image" },
+    { "type": "text", "id": "eyebrow", "label": "t:settings.eyebrow", "default": "Benessere manuale e uncinetto per principianti" },
+    { "type": "text", "id": "heading", "label": "t:settings.heading", "default": "Perché lavorare all'uncinetto aiuta a staccare dagli schermi anche se parti da zero" },
+    { "type": "textarea", "id": "subheading", "label": "t:settings.subheading", "default": "Un kit completo con filato tubolare che non si sfilaccia, anello iniziale già pronto e video passo-passo da seguire con calma la sera." },
+    { "type": "text", "id": "cta_label", "label": "t:settings.primary_cta_label", "default": "Scegli il tuo primo kit" },
+    { "type": "url", "id": "cta_link", "label": "t:settings.primary_cta_link" },
+    { "type": "text", "id": "secondary_cta_label", "label": "t:settings.secondary_cta_label", "default": "Crea il tuo Tris" }
+  ],
+  "presets": [
+    { "name": "t:names.sf_advertorial" }
+  ]
+}
+{% endschema %}

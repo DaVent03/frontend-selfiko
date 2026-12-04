@@ -1,0 +1,68 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main_privacy": {
+      "type": "sf-legal-policy",
+      "blocks": {
+        "clause_titolare": {
+          "type": "clause",
+          "settings": {
+            "title": "Titolare del trattamento dei dati",
+            "body": "<p>Il Titolare del trattamento dei dati personali raccolti tramite il sito <strong>selfiko.it</strong> è <strong>Gugoltex Group S.r.l.</strong>, con sede in Via Santigaro 28, 25010 San Felice del Benaco / Salò (BS), Italia.</p><p>Per qualsiasi richiesta relativa ai dati personali puoi contattarci all'indirizzo <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a> o al numero <a href=\"tel:+390365517097\">+39 0365 51 70 97</a>.</p>"
+          }
+        },
+        "clause_dati": {
+          "type": "clause",
+          "settings": {
+            "title": "Tipologie di dati raccolti",
+            "body": "<p>Raccogliamo esclusivamente i dati necessari a gestire gli ordini e l'assistenza: dati anagrafici e di spedizione, recapito telefonico per il corriere, indirizzo e-mail, dettagli dell'acquisto, messaggi inviati tramite modulo contatti o WhatsApp e dati tecnici minimi di sessione.</p>"
+          }
+        },
+        "clause_finalita": {
+          "type": "clause",
+          "settings": {
+            "title": "Finalità e base giuridica del trattamento",
+            "body": "<p>Trattiamo i tuoi dati nel rispetto dell'Art. 6 del Regolamento UE 2016/679 (GDPR) per esecuzione del contratto di vendita, spedizioni in Italia e Unione Europea, obblighi fiscali e contabili e, solo previo consenso espresso, invio della newsletter e attivazione dei cookie analitici e marketing.</p>"
+          }
+        },
+        "clause_diritti": {
+          "type": "clause",
+          "settings": {
+            "title": "Diritti dell'interessato (Artt. 15–22 GDPR)",
+            "body": "<p>Puoi chiedere in ogni momento accesso, rettifica, cancellazione, limitazione, portabilità dei dati o revoca del consenso scrivendo a <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a>. È inoltre possibile proporre reclamo al Garante per la protezione dei dati personali.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "clause_titolare",
+        "clause_dati",
+        "clause_finalita",
+        "clause_diritti"
+      ],
+      "settings": {
+        "eyebrow": "Privacy Policy · Reg. UE 2016/679",
+        "heading": "Informativa sulla Privacy",
+        "intro": "Come raccogliamo, proteggiamo e utilizziamo i dati personali su selfiko.it in conformità al GDPR.",
+        "last_updated": "Dicembre 2026",
+        "controller_name": "Gugoltex Group S.r.l. — Selfiko Italia",
+        "controller_address": "Via Santigaro 28, 25010 San Felice del Benaco / Salò (BS)",
+        "controller_email": "info@gugoltex.com",
+        "show_cookie_table": false,
+        "show_page_content": true,
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    }
+  },
+  "order": [
+    "main_privacy"
+  ]
+}

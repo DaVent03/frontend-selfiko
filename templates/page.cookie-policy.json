@@ -1,0 +1,60 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main_cookie_policy": {
+      "type": "sf-legal-policy",
+      "blocks": {
+        "cookie_tecnici": {
+          "type": "clause",
+          "settings": {
+            "title": "Cookie tecnici necessari",
+            "body": "<p>Questi cookie sono indispensabili per il funzionamento del carrello, il checkout, il salvataggio delle preferenze linguistiche e la registrazione delle scelte effettuate nel banner dei cookie.</p>"
+          }
+        },
+        "cookie_opzionali": {
+          "type": "clause",
+          "settings": {
+            "title": "Cookie di preferenza, analisi e marketing",
+            "body": "<p>Al primo accesso puoi accettare, rifiutare o personalizzare singolarmente le categorie opzionali. In assenza di consenso esplicito tramite Shopify Customer Privacy API, nessun cookie analitico o di marketing viene attivato.</p>"
+          }
+        },
+        "cookie_gestione": {
+          "type": "clause",
+          "settings": {
+            "title": "Modifica o revoca del consenso",
+            "body": "<p>Puoi aggiornare le tue preferenze in qualsiasi momento tramite il pulsante qui sotto oppure dal collegamento Preferenze cookie presente nel footer di ogni pagina.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "cookie_tecnici",
+        "cookie_opzionali",
+        "cookie_gestione"
+      ],
+      "settings": {
+        "eyebrow": "Cookie Policy · Linee Guida Garante Privacy",
+        "heading": "Informativa sui Cookie",
+        "intro": "Dettagli sui cookie tecnici e di consenso utilizzati su selfiko.it e controllo delle preferenze.",
+        "last_updated": "Dicembre 2026",
+        "controller_name": "Gugoltex Group S.r.l. — Selfiko Italia",
+        "controller_address": "Via Santigaro 28, 25010 San Felice del Benaco / Salò (BS)",
+        "controller_email": "info@gugoltex.com",
+        "show_cookie_table": true,
+        "show_page_content": true,
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    }
+  },
+  "order": [
+    "main_cookie_policy"
+  ]
+}

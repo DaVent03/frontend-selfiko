@@ -1,0 +1,379 @@
+{% comment %}
+  Section contract: Visual flat-lay section showcasing the exact contents of
+  every Selfiko amigurumi kit pouch alongside 5 concrete technical points.
+  @example
+  Place in templates/index.json to explain Simplestitch yarn and included tools.
+{% endcomment %}
+
+{% liquid
+  assign point_blocks = section.blocks | where: 'type', 'point'
+  assign cta_url = section.settings.cta_link | default: routes.all_products_collection_url
+%}
+
+<section
+  id="sf-kit-contents-{{ section.id }}"
+  class="sf-contents spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-contents-heading-{{ section.id }}"
+>
+  <div class="sf-contents__inner">
+    <div class="sf-contents__copy" data-sf-reveal>
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="sf-contents__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 id="sf-contents-heading-{{ section.id }}" class="sf-contents__heading">
+          {{ section.settings.heading | escape }}
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="sf-contents__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      {%- if point_blocks.size > 0 -%}
+        <ul class="sf-contents__list list-unstyled">
+          {%- for block in point_blocks -%}
+            <li class="sf-contents__item" {{ block.shopify_attributes }}>
+              <span class="sf-contents__icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="m3.5 8.5 3 3 6-6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div class="sf-contents__item-body">
+                <span class="sf-contents__item-title">{{ block.settings.title | escape }}</span>
+                {%- if block.settings.text != blank -%}
+                  <span class="sf-contents__item-text">{{ block.settings.text | escape }}</span>
+                {%- endif -%}
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if section.settings.cta_label != blank -%}
+        <div class="sf-contents__actions">
+          <a href="{{ cta_url }}" class="sf-contents__cta">
+            {{ section.settings.cta_label | escape }}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="sf-contents__media" data-sf-reveal>
+      <div class="sf-contents__frame">
+        {%- if section.settings.image != blank -%}
+          {{
+            section.settings.image
+            | image_url: width: 1200
+            | image_tag:
+              width: section.settings.image.width,
+              height: section.settings.image.height,
+              widths: '480, 720, 960, 1200',
+              sizes: '(min-width: 900px) 46vw, 94vw',
+              loading: 'lazy',
+              class: 'sf-contents__img',
+              alt: section.settings.image.alt | default: section.settings.heading | escape
+          }}
+        {%- else -%}
+          <img
+            src="{{ 'sf-flatlay-civcive.jpg' | asset_url }}"
+            alt="{{ section.settings.heading | default: 'Contenuto completo della busta Selfiko' | escape }}"
+            width="1100"
+            height="1100"
+            loading="lazy"
+            class="sf-contents__img"
+          >
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .sf-contents {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    padding-inline: 24px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-contents {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-contents__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-contents__inner {
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 48px;
+    }
+  }
+
+  .sf-contents__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .sf-contents__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-contents__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 3vw, 2.35rem);
+    line-height: 1.12;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-contents__subheading {
+    margin: 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-contents__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 8px 0 0;
+    padding: 0;
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-contents__item {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 16px 0;
+    border: 0;
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: 0;
+    background-color: transparent;
+  }
+
+  .sf-contents__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-block-start: 2px;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-contents__item-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sf-contents__item-title {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-contents__item-text {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-contents__actions {
+    margin-block-start: 8px;
+  }
+
+  .sf-contents__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 24px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-ink, #24232A);
+    color: #FFFFFF;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-contents__cta:is(:hover, :focus-visible) {
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-contents__cta:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-contents__frame {
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-lg, 16px);
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .sf-contents__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    border-radius: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_kit_contents",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:settings.eyebrow",
+      "default": "Dentro ogni busta"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Cosa trovi nella busta"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:settings.subheading",
+      "default": "Ogni componente è già dosato per completare il personaggio"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:settings.cta_label",
+      "default": "Vedi tutti i kit"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "t:settings.cta_link"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "t:names.sf_content_point",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:settings.title",
+          "default": "Filato tubolare che non si sfilaccia"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:settings.text",
+          "default": "I punti restano visibili e puoi disfare e rifare senza rovinare il filo"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_kit_contents",
+      "blocks": [
+        {
+          "type": "point",
+          "settings": {
+            "title": "Filato tubolare Simplestitch anti-sfilacciamento",
+            "text": "Un unico tubolare in cotone compatto: l'uncinetto non si incastra nei capi del filo"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "title": "Anello magico già avviato",
+            "text": "I primi punti arrivano già montati con il marcapunto, così inizi subito al secondo giro"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "title": "Uncinetto ergonomico 3,5 mm, imbottitura e accessori",
+            "text": "Include ago da lana, occhi di sicurezza, marcapunti, schema scritto e fili per i dettagli"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "title": "Video tutorial per destrorsi e mancini",
+            "text": "Capitoli brevi via QR code o sul portale online, con supporto diretto su WhatsApp"
+          }
+        },
+        {
+          "type": "point",
+          "settings": {
+            "title": "Garanzia soddisfatti o rimborsati entro 15 giorni",
+            "text": "Se non riesci a completare il pupazzo nonostante le guide, puoi chiedere il reso entro 15 giorni"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

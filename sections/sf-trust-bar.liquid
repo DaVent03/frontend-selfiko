@@ -1,0 +1,241 @@
+{% comment %}
+  Section contract: 4-column trust bar reading settings.free_shipping_threshold
+  and settings.free_gift_threshold dynamically so thresholds never contradict
+  the announcement bar or cart drawer. Uses 18px linear 1.5px-stroke SVGs.
+  @example
+  Place at the bottom of templates/index.json above the footer.
+{% endcomment %}
+
+{% liquid
+  assign item_blocks = section.blocks | where: 'type', 'item'
+  assign shipping_threshold = settings.free_shipping_threshold | default: 49
+  assign gift_threshold = settings.free_gift_threshold | default: 69
+  assign gift_label = settings.free_gift_label | default: "Rosa all'uncinetto"
+%}
+
+{%- if item_blocks.size > 0 -%}
+  <section
+    id="sf-trust-bar-{{ section.id }}"
+    class="sf-trust spacing-style"
+    style="{% render 'spacing-style', settings: section.settings %}"
+    aria-label="{{ 'sf.trust_bar_aria' | t }}"
+  >
+    <div class="sf-trust__grid" data-sf-reveal>
+      {%- for block in item_blocks -%}
+        {%- liquid
+          assign item_title = block.settings.title | replace: '{shipping_threshold}', shipping_threshold | replace: '{gift_threshold}', gift_threshold | replace: '{gift_label}', gift_label
+          assign item_text = block.settings.text | replace: '{shipping_threshold}', shipping_threshold | replace: '{gift_threshold}', gift_threshold | replace: '{gift_label}', gift_label
+        -%}
+        <article class="sf-trust__item" {{ block.shopify_attributes }}>
+          <span class="sf-trust__num sf-tabular" aria-hidden="true">0{{ forloop.index }}</span>
+          <div class="sf-trust__body">
+            <h3 class="sf-trust__title">{{ item_title | escape }}</h3>
+            <p class="sf-trust__text">{{ item_text | escape }}</p>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .sf-trust {
+    width: 100%;
+    background-color: var(--sf-ink, #24232A);
+    color: var(--sf-cream, #FAF7F4);
+    border-block-start: 0;
+    border-block-end: 1px solid rgb(255 255 255 / 0.12);
+    padding-inline: 24px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-trust {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-trust__grid {
+    max-width: 86rem;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  @media screen and (min-width: 640px) {
+    .sf-trust__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
+
+  @media screen and (min-width: 1024px) {
+    .sf-trust__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+    }
+  }
+
+  .sf-trust__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 20px 0;
+    border-radius: 0;
+    background-color: transparent;
+    border: 0;
+  }
+
+  @media screen and (max-width: 639px) {
+    .sf-trust__item + .sf-trust__item {
+      border-block-start: 1px solid rgb(255 255 255 / 0.12);
+    }
+  }
+
+  @media screen and (min-width: 1024px) {
+    .sf-trust__item {
+      padding: 8px 24px;
+    }
+
+    .sf-trust__item:first-child {
+      padding-inline-start: 0;
+    }
+
+    .sf-trust__item:last-child {
+      padding-inline-end: 0;
+    }
+
+    .sf-trust__item + .sf-trust__item {
+      border-inline-start: 1px solid rgb(255 255 255 / 0.12);
+    }
+  }
+
+  .sf-trust__num {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--sf-orange, #FF914D);
+  }
+
+  .sf-trust__body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sf-trust__title {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1rem;
+    font-weight: 500;
+    color: #FFFFFF;
+  }
+
+  .sf-trust__text {
+    margin: 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: rgb(250 247 244 / 0.72);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_trust_bar",
+  "settings": [
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "t:names.sf_trust_item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:settings.icon",
+          "options": [
+            { "value": "truck", "label": "Spedizione" },
+            { "value": "gift", "label": "Omaggio" },
+            { "value": "shield", "label": "Garanzia" },
+            { "value": "chat", "label": "WhatsApp" }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:settings.title"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:settings.text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_trust_bar",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Spedizione gratuita da {shipping_threshold} €",
+            "text": "Partenza dall'Italia entro il giorno lavorativo successivo"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "gift",
+            "title": "{gift_label} in omaggio da {gift_threshold} €",
+            "text": "Si attiva automaticamente nel carrello al raggiungimento della soglia"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "title": "Garanzia reso entro 15 giorni",
+            "text": "Se non riesci a completare il kit puoi chiedere il reso entro 15 giorni"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "icon": "chat",
+            "title": "Supporto diretto su WhatsApp",
+            "text": "Risposte su punti, passaggi video e spedizioni in italiano e inglese"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

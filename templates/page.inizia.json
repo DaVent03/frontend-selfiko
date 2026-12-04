@@ -1,0 +1,87 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "tutorial_portal": {
+      "type": "sf-tutorial-portal",
+      "blocks": {
+        "kit_pingu": {
+          "type": "kit",
+          "settings": {
+            "bundled_thumb": "pengu",
+            "slug": "pingu",
+            "title": "Pingu",
+            "level": "Principiante assoluto",
+            "chapters": "Punto catenella|0;Punto basso|120;Aumenti e diminuzioni|280;Assemblaggio e occhi|460"
+          }
+        },
+        "kit_pulcino": {
+          "type": "kit",
+          "settings": {
+            "bundled_thumb": "civcive",
+            "slug": "pulcino",
+            "title": "Pulcino",
+            "level": "Principiante assoluto",
+            "chapters": "Punto catenella|0;Punto basso|120;Aumenti e diminuzioni|280;Assemblaggio e occhi|460"
+          }
+        },
+        "kit_ranocchio": {
+          "type": "kit",
+          "settings": {
+            "bundled_thumb": "kurbik",
+            "slug": "ranocchio",
+            "title": "Ranocchio",
+            "level": "Principiante assoluto",
+            "chapters": "Punto catenella|0;Punto basso|120;Aumenti e diminuzioni|280;Assemblaggio e occhi|460"
+          }
+        },
+        "kit_coniglietto": {
+          "type": "kit",
+          "settings": {
+            "bundled_thumb": "bunnyko",
+            "slug": "coniglietto",
+            "title": "Coniglietto",
+            "level": "Principiante assoluto",
+            "chapters": "Punto catenella|0;Punto basso|120;Aumenti e diminuzioni|280;Assemblaggio e occhi|460"
+          }
+        },
+        "kit_gattino": {
+          "type": "kit",
+          "settings": {
+            "bundled_thumb": "kedoli",
+            "slug": "gattino",
+            "title": "Gattino",
+            "level": "Principiante assoluto",
+            "chapters": "Punto catenella|0;Punto basso|120;Aumenti e diminuzioni|280;Assemblaggio e occhi|460"
+          }
+        }
+      },
+      "block_order": [
+        "kit_pingu",
+        "kit_pulcino",
+        "kit_ranocchio",
+        "kit_coniglietto",
+        "kit_gattino"
+      ],
+      "settings": {
+        "eyebrow": "Portale video tutorial",
+        "heading": "Inizia il tuo kit passo-passo",
+        "subheading": "Seleziona il personaggio dalla lista o dal QR nella busta, scegli la mano con cui lavori e segui i capitoli in ordine.",
+        "require_access_code": false,
+        "access_code": "SELFIKO2026",
+        "padding-block-start": 40,
+        "padding-block-end": 64
+      }
+    }
+  },
+  "order": [
+    "tutorial_portal"
+  ]
+}

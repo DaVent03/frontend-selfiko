@@ -1,0 +1,535 @@
+{% comment %}
+  Section contract: Customer reviews showcase for homepage and PDP.
+  Supports optional customer selfie/finished-kit photos (`image_picker`),
+  verified buyer badge, tabular rating summary, and native <details> reveal.
+  @example
+  Place in templates/index.json and templates/product.json.
+{% endcomment %}
+
+{% liquid
+  assign review_blocks = section.blocks | where: 'type', 'review'
+  assign total_reviews = review_blocks.size
+  assign initial_limit = section.settings.initial_visible | default: 3
+%}
+
+{%- if total_reviews > 0 -%}
+  <section
+    id="sf-reviews-{{ section.id }}"
+    class="sf-reviews spacing-style"
+    style="{% render 'spacing-style', settings: section.settings %}"
+    aria-labelledby="sf-reviews-heading-{{ section.id }}"
+  >
+    <div class="sf-reviews__inner">
+      <header class="sf-reviews__header" data-sf-reveal>
+        <div class="sf-reviews__intro">
+          {%- if section.settings.eyebrow != blank -%}
+            <span class="sf-reviews__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+          {%- endif -%}
+
+          {%- if section.settings.heading != blank -%}
+            <h2 id="sf-reviews-heading-{{ section.id }}" class="sf-reviews__heading">
+              {{ section.settings.heading | escape }}
+            </h2>
+          {%- endif -%}
+
+          {%- if section.settings.subheading != blank -%}
+            <p class="sf-reviews__subheading">{{ section.settings.subheading | escape }}</p>
+          {%- endif -%}
+        </div>
+
+        {%- if section.settings.show_rating_summary and section.settings.rating_score != blank -%}
+          <div class="sf-reviews__summary" aria-label="{{ 'sf.reviews_summary_aria' | t: count: total_reviews, score: section.settings.rating_score | escape }}">
+            <span class="sf-reviews__score sf-tabular">{{ section.settings.rating_score | escape }}</span>
+            <div class="sf-reviews__summary-meta">
+              <div class="sf-reviews__stars" aria-hidden="true">
+                {%- for i in (1..5) -%}
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 1.25 10.05 5.4l4.58.67-3.31 3.23.78 4.56L8 11.7l-4.1 2.16.78-4.56-3.31-3.23 4.58-.67L8 1.25Z"/>
+                  </svg>
+                {%- endfor -%}
+              </div>
+              <span class="sf-reviews__count sf-tabular">{{ 'sf.reviews_count_label' | t: count: total_reviews }}</span>
+            </div>
+          </div>
+        {%- endif -%}
+      </header>
+
+      <div class="sf-reviews__grid" data-sf-reveal>
+        {%- for block in review_blocks limit: initial_limit -%}
+          {% assign stars_count = block.settings.rating | default: 5 %}
+          <figure class="sf-review-card" {{ block.shopify_attributes }}>
+            {%- if block.settings.photo != blank -%}
+              <div class="sf-review-card__media">
+                {{
+                  block.settings.photo
+                  | image_url: width: 640
+                  | image_tag:
+                    width: block.settings.photo.width,
+                    height: block.settings.photo.height,
+                    widths: '320, 480, 640',
+                    sizes: '(min-width: 900px) 30vw, 90vw',
+                    loading: 'lazy',
+                    class: 'sf-review-card__img',
+                    alt: block.settings.author | default: block.settings.title | escape
+                }}
+              </div>
+            {%- endif -%}
+
+            <div class="sf-review-card__top">
+              <div class="sf-review-card__stars" aria-label="{{ 'sf.reviews_rating_aria' | t: rating: stars_count | escape }}">
+                {%- for i in (1..stars_count) -%}
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 1.25 10.05 5.4l4.58.67-3.31 3.23.78 4.56L8 11.7l-4.1 2.16.78-4.56-3.31-3.23 4.58-.67L8 1.25Z"/>
+                  </svg>
+                {%- endfor -%}
+              </div>
+              {%- if block.settings.title != blank -%}
+                <span class="sf-review-card__title">{{ block.settings.title | escape }}</span>
+              {%- endif -%}
+            </div>
+
+            {%- if block.settings.quote != blank -%}
+              <blockquote class="sf-review-card__quote">
+                {{ block.settings.quote | escape }}
+              </blockquote>
+            {%- endif -%}
+
+            {%- if block.settings.author != blank -%}
+              <figcaption class="sf-review-card__author">
+                <span class="sf-review-card__author-name">{{ block.settings.author | escape }}</span>
+                {%- if section.settings.show_verified_badge -%}
+                  <span class="sf-review-card__verified">{{ 'sf.reviews_verified_badge' | t }}</span>
+                {%- endif -%}
+              </figcaption>
+            {%- endif -%}
+          </figure>
+        {%- endfor -%}
+      </div>
+
+      {%- if total_reviews > initial_limit -%}
+        <details class="sf-reviews__more">
+          <summary class="sf-reviews__toggle">
+            <span class="sf-reviews__toggle-open">{{ 'sf.reviews_show_all' | t: count: total_reviews }}</span>
+            <span class="sf-reviews__toggle-close">{{ 'sf.reviews_show_less' | t }}</span>
+          </summary>
+
+          <div class="sf-reviews__grid sf-reviews__grid--extra">
+            {%- for block in review_blocks offset: initial_limit -%}
+              {% assign stars_count = block.settings.rating | default: 5 %}
+              <figure class="sf-review-card" {{ block.shopify_attributes }}>
+                {%- if block.settings.photo != blank -%}
+                  <div class="sf-review-card__media">
+                    {{
+                      block.settings.photo
+                      | image_url: width: 640
+                      | image_tag:
+                        width: block.settings.photo.width,
+                        height: block.settings.photo.height,
+                        widths: '320, 480, 640',
+                        sizes: '(min-width: 900px) 30vw, 90vw',
+                        loading: 'lazy',
+                        class: 'sf-review-card__img',
+                        alt: block.settings.author | default: block.settings.title | escape
+                    }}
+                  </div>
+                {%- endif -%}
+
+                <div class="sf-review-card__top">
+                  <div class="sf-review-card__stars" aria-label="{{ 'sf.reviews_rating_aria' | t: rating: stars_count | escape }}">
+                    {%- for i in (1..stars_count) -%}
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 1.25 10.05 5.4l4.58.67-3.31 3.23.78 4.56L8 11.7l-4.1 2.16.78-4.56-3.31-3.23 4.58-.67L8 1.25Z"/>
+                      </svg>
+                    {%- endfor -%}
+                  </div>
+                  {%- if block.settings.title != blank -%}
+                    <span class="sf-review-card__title">{{ block.settings.title | escape }}</span>
+                  {%- endif -%}
+                </div>
+
+                {%- if block.settings.quote != blank -%}
+                  <blockquote class="sf-review-card__quote">
+                    {{ block.settings.quote | escape }}
+                  </blockquote>
+                {%- endif -%}
+
+                {%- if block.settings.author != blank -%}
+                  <figcaption class="sf-review-card__author">
+                    <span class="sf-review-card__author-name">{{ block.settings.author | escape }}</span>
+                    <span class="sf-review-card__verified">{{ 'sf.reviews_verified_badge' | t }}</span>
+                  </figcaption>
+                {%- endif -%}
+              </figure>
+            {%- endfor -%}
+          </div>
+        </details>
+      {%- endif -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .sf-reviews {
+    width: 100%;
+    background-color: var(--sf-surface, #FFFFFF);
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    padding-inline: 24px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-reviews {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-reviews__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sf-reviews__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+
+  .sf-reviews__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sf-reviews__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-reviews__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    line-height: 1.15;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-reviews__subheading {
+    margin: 4px 0 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-reviews__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding-inline-start: 16px;
+    border-inline-start: 2px solid var(--sf-orange, #FF914D);
+  }
+
+  .sf-reviews__score {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-reviews__summary-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .sf-reviews__stars,
+  .sf-review-card__stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--sf-orange-text, #B84D0E);
+  }
+
+  .sf-reviews__count {
+    font-size: 0.8125rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-reviews__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-reviews__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  .sf-reviews__grid--extra {
+    margin-block-start: 20px;
+  }
+
+  .sf-review-card {
+    margin: 0;
+    padding: 20px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-cream, #FAF7F4);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sf-review-card__media {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--sf-radius-sm, 8px);
+    overflow: hidden;
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-review-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .sf-review-card__top {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sf-review-card__title {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-review-card__quote {
+    margin: 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-review-card__author {
+    margin-block-start: auto;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.8125rem;
+  }
+
+  .sf-review-card__author-name {
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-review-card__verified {
+    padding: 4px 8px;
+    border-radius: var(--sf-radius-xs, 6px);
+    background-color: var(--sf-tint, #FFF6EE);
+    color: var(--sf-orange-text, #B84D0E);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .sf-reviews__toggle {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 20px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-ink, #24232A);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .sf-reviews__toggle:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-reviews__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .sf-reviews__more:not([open]) .sf-reviews__toggle-close {
+    display: none;
+  }
+
+  .sf-reviews__more[open] .sf-reviews__toggle-open {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_reviews_showcase",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:settings.eyebrow",
+      "default": "Prime creazioni"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Chi ha iniziato da zero"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "t:settings.subheading",
+      "default": "Note di chi ha provato il filato tubolare e le guide video"
+    },
+    {
+      "type": "text",
+      "id": "rating_score",
+      "label": "t:settings.sf_rating_score"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating_summary",
+      "label": "t:settings.sf_show_rating_summary",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_verified_badge",
+      "label": "t:settings.sf_show_verified_badge",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "initial_visible",
+      "label": "t:settings.sf_initial_visible",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "t:names.sf_review",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "photo",
+          "label": "t:settings.sf_review_photo"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "t:settings.author",
+          "default": "Giulia R."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:settings.title",
+          "default": "Primo pupazzo finito in una sera"
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "t:settings.quote",
+          "default": "Non avevo mai preso un uncinetto in mano. L'inizio già avviato e il filo che non si apre hanno fatto la differenza."
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "t:settings.rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_reviews_showcase",
+      "blocks": [
+        {
+          "type": "review",
+          "settings": {
+            "author": "Giulia R.",
+            "title": "Primo amigurumi finito in due sere",
+            "quote": "Partivo da zero e temevo di bloccarmi sull'anello magico. Trovarlo già avviato nella busta mi ha permesso di finire Pingu in due sere.",
+            "rating": 5
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Marco T.",
+            "title": "Video chiari anche per mancini",
+            "quote": "Ho regalato il Tris alla mia compagna e ne ho provato uno anch'io con la guida per mancini. I punti si vedono bene e si disfano senza rovinare il filo.",
+            "rating": 5
+          }
+        },
+        {
+          "type": "review",
+          "settings": {
+            "author": "Chiara B.",
+            "title": "Regalo completo con tutto nella busta",
+            "quote": "Dentro la busta c'è tutto l'occorrente già dosato, dagli occhi di sicurezza all'imbottitura. Non serve comprare altro.",
+            "rating": 5
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,384 @@
+{% comment %}
+  Section contract: 50/50 editorial brand story combining Selfiko's origin
+  (five cousins designing a beginner-first crochet method) and official Italian
+  and European distribution by Gugoltex Group S.r.l. from Salò (Lake Garda).
+  @example
+  Place in templates/index.json above sf-newsletter.
+{% endcomment %}
+
+{% liquid
+  assign root_prefix = ''
+  if routes.root_url != '/'
+    assign root_prefix = routes.root_url | remove_last: '/'
+  endif
+  assign about_fallback = root_prefix | append: '/pages/chi-siamo'
+  assign contact_fallback = root_prefix | append: '/pages/contact'
+  assign highlight_blocks = section.blocks | where: 'type', 'highlight'
+%}
+
+<section
+  id="sf-brand-story-{{ section.id }}"
+  class="sf-story spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-story-heading-{{ section.id }}"
+>
+  <div class="sf-story__inner">
+    <div class="sf-story__media-col" data-sf-reveal>
+      <div class="sf-story__media">
+        {%- if section.settings.image != blank -%}
+          {{
+            section.settings.image
+            | image_url: width: 1200
+            | image_tag:
+              width: section.settings.image.width,
+              height: section.settings.image.height,
+              widths: '480, 720, 1080, 1200',
+              sizes: '(min-width: 900px) 48vw, 94vw',
+              loading: 'lazy',
+              class: 'sf-story__img',
+              alt: section.settings.image.alt | default: section.settings.heading | escape
+          }}
+        {%- else -%}
+          <img
+            src="{{ 'sf-flatlay-kurbik.jpg' | asset_url }}"
+            alt="{{ section.settings.heading | default: 'Selfiko Italia ed Europa' | escape }}"
+            width="1100"
+            height="1100"
+            loading="lazy"
+            class="sf-story__img"
+          >
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="sf-story__copy-col" data-sf-reveal>
+      <div class="sf-story__copy">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="sf-story__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h2 id="sf-story-heading-{{ section.id }}" class="sf-story__heading">
+            {{ section.settings.heading | escape }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.body != blank -%}
+          <div class="sf-story__body rte">
+            {{ section.settings.body }}
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.signature != blank -%}
+          <p class="sf-story__signature">{{ section.settings.signature | escape }}</p>
+        {%- endif -%}
+
+        {%- if highlight_blocks.size > 0 -%}
+          <dl class="sf-story__facts">
+            {%- for block in highlight_blocks -%}
+              <div class="sf-story__fact" {{ block.shopify_attributes }}>
+                <dt class="sf-story__fact-label">{{ block.settings.label | escape }}</dt>
+                <dd class="sf-story__fact-value sf-tabular">{{ block.settings.value | escape }}</dd>
+              </div>
+            {%- endfor -%}
+          </dl>
+        {%- endif -%}
+
+        <div class="sf-story__actions">
+          {%- if section.settings.primary_cta_label != blank -%}
+            <a href="{{ section.settings.primary_cta_link | default: about_fallback }}" class="sf-story__cta">
+              <span>{{ section.settings.primary_cta_label | escape }}</span>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.secondary_cta_label != blank -%}
+            <a href="{{ section.settings.secondary_cta_link | default: contact_fallback }}" class="sf-story__link">
+              {{ section.settings.secondary_cta_label | escape }}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .sf-story {
+    width: 100%;
+    background-color: var(--sf-ink, #24232A);
+    color: var(--sf-cream, #FAF7F4);
+    padding-inline: 0;
+  }
+
+  .sf-story__inner {
+    max-width: none;
+    margin-inline: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    align-items: stretch;
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-story__inner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .sf-story__media-col {
+    min-width: 0;
+    display: flex;
+  }
+
+  .sf-story__media {
+    width: 100%;
+    height: 100%;
+    background-color: var(--sf-surface, #FFFFFF);
+    border-radius: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .sf-story__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-story__img {
+      min-height: 540px;
+    }
+  }
+
+  .sf-story__copy-col {
+    display: flex;
+    align-items: center;
+    padding: 48px 24px;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-story__copy-col {
+      padding: 64px clamp(32px, 5vw, 72px);
+    }
+  }
+
+  .sf-story__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 36rem;
+  }
+
+  .sf-story__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-orange, #FF914D);
+  }
+
+  .sf-story__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+    line-height: 1.15;
+    color: #FFFFFF;
+  }
+
+  .sf-story__body {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: rgb(250 247 244 / 0.86);
+  }
+
+  .sf-story__body p {
+    margin: 0 0 12px;
+  }
+
+  .sf-story__body p:last-child {
+    margin-block-end: 0;
+  }
+
+  .sf-story__signature {
+    margin: 0;
+    padding-inline-start: 12px;
+    border-inline-start: 2px solid var(--sf-orange, #FF914D);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-cream, #FAF7F4);
+  }
+
+  .sf-story__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 4px 0 0;
+  }
+
+  .sf-story__fact {
+    padding: 12px 16px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.12);
+  }
+
+  .sf-story__fact-label {
+    font-size: 0.75rem;
+    color: rgb(250 247 244 / 0.68);
+  }
+
+  .sf-story__fact-value {
+    margin: 4px 0 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: #FFFFFF;
+  }
+
+  .sf-story__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-block-start: 4px;
+  }
+
+  .sf-story__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-story__cta:is(:hover, :focus-visible) {
+    background-color: var(--sf-orange-hover, #F27F38);
+  }
+
+  .sf-story__cta:focus-visible,
+  .sf-story__link:focus-visible {
+    outline: 2px solid var(--sf-cream, #FAF7F4);
+    outline-offset: 2px;
+  }
+
+  .sf-story__link {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--sf-cream, #FAF7F4);
+    text-underline-offset: 3px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_brand_story",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:settings.eyebrow",
+      "default": "La nostra storia"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Dal progetto di cinque cugini alla distribuzione ufficiale in Italia ed Europa"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "t:settings.body",
+      "default": "<p>Selfiko nasce per trasformare l'uncinetto in un'attività accessibile a chi parte da zero: niente gomitoli che si aprono o istruzioni difficili, ma un filato tubolare lineare e guide video passo-passo.</p><p>In Italia e nell'Unione Europea il brand è distribuito e gestito da Gugoltex Group S.r.l. da Salò (BS), con spedizioni rapide 24/48h e assistenza diretta in lingua italiana e inglese.</p>"
+    },
+    {
+      "type": "text",
+      "id": "signature",
+      "label": "t:settings.sf_signature",
+      "default": "Selfiko Italia · Gugoltex Group S.r.l., Salò (Lago di Garda)"
+    },
+    {
+      "type": "text",
+      "id": "primary_cta_label",
+      "label": "t:settings.primary_cta_label",
+      "default": "Scopri chi siamo"
+    },
+    {
+      "type": "url",
+      "id": "primary_cta_link",
+      "label": "t:settings.primary_cta_link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_label",
+      "label": "t:settings.secondary_cta_label",
+      "default": "Contattaci"
+    },
+    {
+      "type": "url",
+      "id": "secondary_cta_link",
+      "label": "t:settings.secondary_cta_link"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "highlight",
+      "name": "t:names.sf_highlight",
+      "settings": [
+        { "type": "text", "id": "label", "label": "t:settings.label" },
+        { "type": "text", "id": "value", "label": "t:settings.value" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_brand_story",
+      "blocks": [
+        { "type": "highlight", "settings": { "label": "Spedizione dall'Italia", "value": "24/48h" } },
+        { "type": "highlight", "settings": { "label": "Garanzia di reso", "value": "15 giorni" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

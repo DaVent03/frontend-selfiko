@@ -1,0 +1,558 @@
+{% comment %}
+  Section contract: Interactive 3-step guide explaining how Selfiko amigurumi
+  kits work (1. Choose character, 2. Everything included with pre-started ring,
+  3. Follow QR video chapters). Uses real Selfiko kit and flat-lay images.
+  @example
+  Place in templates/index.json after the first product carousel.
+{% endcomment %}
+
+<script src="{{ 'sf-interactive.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign step_blocks = section.blocks | where: 'type', 'step'
+  assign total_steps = step_blocks.size
+  assign first_block = step_blocks.first
+  assign initial_caption = first_block.settings.caption | default: first_block.settings.title
+
+  assign cta_url = section.settings.cta_link | strip
+  if cta_url == blank
+    if settings.sf_col_starter != blank
+      assign cta_url = settings.sf_col_starter.url
+    elsif collections['kit-principianti'] != blank
+      assign cta_url = collections['kit-principianti'].url
+    else
+      assign cta_url = routes.all_products_collection_url
+    endif
+  endif
+
+  assign wa_raw = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' ' | remove: '-'
+  assign wa_msg_encoded = 'sf.wa_support_message' | t | url_encode
+  assign wa_url = 'https://wa.me/' | append: wa_raw | append: '?text=' | append: wa_msg_encoded
+%}
+
+<section
+  id="sf-how-kits-work"
+  class="sf-kits-guide spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-kits-guide-heading-{{ section.id }}"
+>
+  <div class="sf-kits-guide__inner">
+    <sf-kit-guide class="sf-kits-guide__layout">
+      <div class="sf-kits-guide__stage" data-sf-reveal>
+        <div class="sf-kits-guide__frame">
+          {%- for block in step_blocks -%}
+            {% liquid
+              case block.settings.bundled_media
+                when 'flatlay-pengu'
+                  assign step_asset = 'sf-flatlay-pengu.jpg'
+                when 'flatlay-kurbik'
+                  assign step_asset = 'sf-flatlay-kurbik.jpg'
+                when 'flatlay-civcive'
+                  assign step_asset = 'sf-flatlay-civcive.jpg'
+                else
+                  case forloop.index
+                    when 2
+                      assign step_asset = 'sf-flatlay-pengu.jpg'
+                    when 3
+                      assign step_asset = 'sf-flatlay-kurbik.jpg'
+                    else
+                      assign step_asset = 'sf-kit-pengu.jpg'
+                  endcase
+              endcase
+
+              assign slide_caption = block.settings.caption | default: block.settings.title
+              assign slide_alt = block.settings.image.alt | default: slide_caption | default: section.settings.heading
+            %}
+            <figure
+              class="sf-kits-guide__slide{% if forloop.first %} is-active{% endif %}"
+              data-sf-kit-slide="{{ forloop.index0 }}"
+              data-sf-kit-caption="{{ slide_caption | escape }}"
+              aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
+            >
+              {%- if block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 1100
+                  | image_tag:
+                    width: block.settings.image.width,
+                    height: block.settings.image.height,
+                    widths: '480, 720, 960, 1100',
+                    sizes: '(min-width: 900px) 44vw, 94vw',
+                    loading: 'lazy',
+                    class: 'sf-kits-guide__img',
+                    alt: slide_alt | escape
+                }}
+              {%- else -%}
+                <img
+                  src="{{ step_asset | asset_url }}"
+                  alt="{{ slide_alt | escape }}"
+                  width="900"
+                  height="900"
+                  loading="lazy"
+                  class="sf-kits-guide__img"
+                >
+              {%- endif -%}
+            </figure>
+          {%- endfor -%}
+        </div>
+
+        {%- if total_steps > 0 -%}
+          <div class="sf-kits-guide__caption-bar">
+            <span class="sf-kits-guide__caption" data-sf-kit-caption>{{ initial_caption | escape }}</span>
+            <span class="sf-kits-guide__counter sf-tabular" data-sf-kit-counter aria-live="polite">
+              01 / {% if total_steps < 10 %}0{% endif %}{{ total_steps }}
+            </span>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="sf-kits-guide__content" data-sf-reveal>
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="sf-kits-guide__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h2 id="sf-kits-guide-heading-{{ section.id }}" class="sf-kits-guide__heading">
+            {{ section.settings.heading | escape }}
+          </h2>
+        {%- endif -%}
+
+        {%- if section.settings.subheading != blank -%}
+          <p class="sf-kits-guide__subheading">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+
+        <div class="sf-kits-guide__steps" role="list">
+          {%- for block in step_blocks -%}
+            <button
+              type="button"
+              class="sf-kits-guide__step{% if forloop.first %} is-active{% endif %}"
+              data-sf-kit-trigger="{{ forloop.index0 }}"
+              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+              role="listitem"
+              {{ block.shopify_attributes }}
+            >
+              <span class="sf-kits-guide__num sf-tabular">0{{ forloop.index }}</span>
+              <span class="sf-kits-guide__step-body">
+                <span class="sf-kits-guide__step-title">{{ block.settings.title | escape }}</span>
+                <span class="sf-kits-guide__step-desc">{{ block.settings.description | escape }}</span>
+              </span>
+            </button>
+          {%- endfor -%}
+        </div>
+
+        <div class="sf-kits-guide__footer">
+          {%- if section.settings.cta_label != blank -%}
+            <a href="{{ cta_url }}" class="sf-kits-guide__cta">
+              <span>{{ section.settings.cta_label | escape }}</span>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.support_label != blank -%}
+            <a href="{{ wa_url }}" target="_blank" rel="noopener noreferrer" class="sf-kits-guide__support">
+              {{ section.settings.support_label | escape }}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </sf-kit-guide>
+  </div>
+</section>
+
+{% stylesheet %}
+  .sf-kits-guide {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    border-block: 1px solid var(--sf-border, #E7DFD8);
+    padding-inline: 24px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-kits-guide {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-kits-guide__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+  }
+
+  .sf-kits-guide__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-kits-guide__layout {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 48px;
+    }
+  }
+
+  .sf-kits-guide__stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .sf-kits-guide__frame {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-lg, 16px);
+    overflow: hidden;
+  }
+
+  .sf-kits-guide__slide {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-kits-guide__slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sf-kits-guide__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+  }
+
+  .sf-kits-guide__caption-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-cream, #FAF7F4);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-kits-guide__counter {
+    font-weight: 500;
+    color: var(--sf-orange-text, #B84D0E);
+    white-space: nowrap;
+  }
+
+  .sf-kits-guide__content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .sf-kits-guide__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-orange-text, #B84D0E);
+  }
+
+  .sf-kits-guide__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.85rem, 3vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-kits-guide__subheading {
+    margin: 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-kits-guide__steps {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-block: 8px;
+  }
+
+  .sf-kits-guide__step {
+    appearance: none;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    width: 100%;
+    padding: 16px 12px;
+    border-radius: 0;
+    border: 0;
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
+    background-color: transparent;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-kits-guide__step:hover {
+    background-color: var(--sf-surface, #FFFFFF);
+  }
+
+  .sf-kits-guide__step.is-active {
+    background-color: var(--sf-surface, #FFFFFF);
+    border-block-start: 2px solid var(--sf-orange-text, #B84D0E);
+  }
+
+  .sf-kits-guide__step:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-kits-guide__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-cream, #FAF7F4);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-kits-guide__step.is-active .sf-kits-guide__num {
+    background-color: var(--sf-orange, #FF914D);
+    border-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-kits-guide__step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sf-kits-guide__step-title {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-kits-guide__step-desc {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-kits-guide__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-block-start: 4px;
+  }
+
+  .sf-kits-guide__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 24px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-ink, #24232A);
+    color: #FFFFFF;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-kits-guide__cta:is(:hover, :focus-visible) {
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-kits-guide__cta:focus-visible,
+  .sf-kits-guide__support:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-kits-guide__support {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-orange-text, #B84D0E);
+    text-underline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-kits-guide__slide,
+    .sf-kits-guide__step,
+    .sf-kits-guide__cta {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_how_kits_work",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:settings.eyebrow",
+      "default": "Come funziona"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Tre passaggi per finire il tuo primo pupazzo"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:settings.subheading",
+      "default": "Senza cercare materiali o decifrare schemi scritti"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:settings.cta_label",
+      "default": "Esplora i kit principianti"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "t:settings.cta_link"
+    },
+    {
+      "type": "text",
+      "id": "support_label",
+      "label": "t:settings.sf_support_link_label",
+      "default": "Incerto su quale scegliere? Scrivici su WhatsApp"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "t:names.sf_step",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:settings.image"
+        },
+        {
+          "type": "select",
+          "id": "bundled_media",
+          "label": "t:settings.sf_bundled_media",
+          "options": [
+            { "value": "kit-pengu", "label": "Kit Pingu" },
+            { "value": "flatlay-pengu", "label": "Flat-lay Pingu" },
+            { "value": "flatlay-kurbik", "label": "Flat-lay Ranocchio" },
+            { "value": "flatlay-civcive", "label": "Flat-lay Pulcino" }
+          ],
+          "default": "flatlay-pengu"
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "t:settings.caption",
+          "default": "Contenuto reale del kit Selfiko pronto per iniziare"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:settings.title",
+          "default": "Scegli un personaggio"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "t:settings.description",
+          "default": "Scegli un kit singolo o componi il Tris con tre personaggi"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_how_kits_work",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "bundled_media": "kit-pengu",
+            "caption": "Personaggi per principianti assoluti con livelli guidati",
+            "title": "Scegli un personaggio",
+            "description": "Scegli un kit singolo o componi il Tris con tre personaggi"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "bundled_media": "flatlay-civcive",
+            "caption": "Filato tubolare, anello già avviato e uncinetto ergonomico 3,5 mm",
+            "title": "Ricevi tutto incluso con inizio già avviato",
+            "description": "Nella busta trovi l'anello magico già lavorato, così salti il passaggio iniziale"
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "bundled_media": "flatlay-kurbik",
+            "caption": "Video suddivisi per capitoli con opzione destrorsi e mancini",
+            "title": "Segui i video QR passo-passo",
+            "description": "Inquadra il cartoncino nella busta o apri il portale video per seguire ogni punto"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

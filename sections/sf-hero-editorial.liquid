@@ -1,0 +1,369 @@
+{% comment %}
+  Section contract: Editorial split Hero section for Selfiko Italia & Europa.
+  Pairs a calm cream/white copy zone on the left (1 primary pill CTA + max 1
+  secondary pill CTA, Plus Jakarta Sans 600 sentence-case heading) with real
+  product/kit photography on the right. Stacks cleanly on mobile.
+  @example
+  Place at the top of templates/index.json.
+{% endcomment %}
+
+{% liquid
+  assign primary_url = section.settings.cta_link | default: routes.all_products_collection_url
+  assign secondary_url = section.settings.secondary_cta_link | default: '#sf-bundle-builder'
+  assign shipping_threshold = settings.free_shipping_threshold | default: 49
+%}
+
+<section
+  id="sf-hero-{{ section.id }}"
+  class="sf-hero spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-hero-heading-{{ section.id }}"
+>
+  <div class="sf-hero__inner">
+    <div class="sf-hero__copy" data-sf-hero-anim data-sf-hero-order="0">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="sf-hero__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+
+      <h1 id="sf-hero-heading-{{ section.id }}" class="sf-hero__heading">
+        {{ section.settings.heading | default: 'Kit amigurumi tutto incluso per iniziare da zero' | escape }}
+      </h1>
+
+      {%- if section.settings.subheading != blank -%}
+        {%- assign hero_subheading = section.settings.subheading | replace: '{shipping_threshold}', shipping_threshold -%}
+        <p class="sf-hero__subheading">
+          {{ hero_subheading | escape }}
+        </p>
+      {%- endif -%}
+
+      <div class="sf-hero__actions">
+        {%- if section.settings.cta_label != blank -%}
+          <a href="{{ primary_url }}" class="sf-hero__btn sf-hero__btn--primary">
+            <span>{{ section.settings.cta_label | escape }}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        {%- endif -%}
+
+        {%- if section.settings.secondary_cta_label != blank -%}
+          <a href="{{ secondary_url }}" class="sf-hero__btn sf-hero__btn--secondary">
+            <span>{{ section.settings.secondary_cta_label | escape }}</span>
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.show_highlights -%}
+        <ul class="sf-hero__points list-unstyled" aria-label="{{ 'sf.hero_highlights_aria' | t }}">
+          <li class="sf-hero__point">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="m3.5 8.5 3 3 6-6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>{{ 'sf.hero_point_yarn' | t }}</span>
+          </li>
+          <li class="sf-hero__point">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="m3.5 8.5 3 3 6-6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>{{ 'sf.hero_point_prestarted' | t }}</span>
+          </li>
+          <li class="sf-hero__point">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="m3.5 8.5 3 3 6-6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>{{ 'sf.hero_point_video' | t }}</span>
+          </li>
+        </ul>
+      {%- endif -%}
+    </div>
+
+    <div class="sf-hero__media" data-sf-hero-anim data-sf-hero-order="1">
+      <div class="sf-hero__frame">
+        {%- if section.settings.image != blank -%}
+          {{
+            section.settings.image
+            | image_url: width: 1400
+            | image_tag:
+              width: section.settings.image.width,
+              height: section.settings.image.height,
+              widths: '540, 750, 1080, 1400',
+              sizes: '(min-width: 960px) 48vw, 94vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              class: 'sf-hero__img',
+              alt: section.settings.image.alt | default: section.settings.heading | escape
+          }}
+        {%- else -%}
+          <img
+            src="{{ 'sf-flatlay-pengu.jpg' | asset_url }}"
+            alt="{{ section.settings.heading | default: 'Kit Selfiko Pingu con filato tubolare, uncinetto e guida QR' | escape }}"
+            width="1200"
+            height="1200"
+            loading="eager"
+            fetchpriority="high"
+            class="sf-hero__img"
+          >
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .sf-hero {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    padding-inline: 24px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-hero {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-hero__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-hero__inner {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 48px;
+    }
+  }
+
+  .sf-hero__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .sf-hero__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-hero__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(2.25rem, 4.4vw, 3.625rem);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    color: var(--sf-ink, #24232A);
+    max-width: 15ch;
+  }
+
+  .sf-hero__subheading {
+    margin: 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: clamp(1rem, 1.4vw, 1.125rem);
+    line-height: 1.55;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+    max-width: 48ch;
+  }
+
+  .sf-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-block-start: 4px;
+  }
+
+  .sf-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: var(--sf-radius-sm, 8px);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-hero__btn:active {
+    transform: scale(0.98);
+  }
+
+  .sf-hero__btn--primary {
+    background-color: var(--sf-orange, #FF914D);
+    border: 1px solid var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-hero__btn--primary:is(:hover, :focus-visible) {
+    background-color: var(--sf-orange-hover, #F27F38);
+    border-color: var(--sf-orange-hover, #F27F38);
+  }
+
+  .sf-hero__btn--secondary {
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-ink, #24232A);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-hero__btn--secondary:is(:hover, :focus-visible) {
+    background-color: var(--sf-tint, #FFF6EE);
+  }
+
+  .sf-hero__btn:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-hero__points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 4px 0 0;
+    padding: 16px 0 0;
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
+    width: 100%;
+  }
+
+  .sf-hero__point {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-hero__point svg {
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+    flex-shrink: 0;
+  }
+
+  .sf-hero__media {
+    min-width: 0;
+  }
+
+  .sf-hero__frame {
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-lg, 16px);
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .sf-hero__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    border-radius: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-hero__btn {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_hero_editorial",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:settings.eyebrow",
+      "default": "Kit amigurumi per principianti"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Impara l'uncinetto da zero, con tutto nella busta"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:settings.subheading",
+      "default": "Filato tubolare che non si sfilaccia, anello magico già avviato e video passo-passo per destrorsi e mancini"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:settings.primary_cta_label",
+      "default": "Scegli il tuo primo kit"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "t:settings.primary_cta_link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_label",
+      "label": "t:settings.secondary_cta_label",
+      "default": "Crea il tuo Tris"
+    },
+    {
+      "type": "url",
+      "id": "secondary_cta_link",
+      "label": "t:settings.secondary_cta_link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_highlights",
+      "label": "t:settings.sf_show_highlights",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_hero_editorial"
+    }
+  ]
+}
+{% endschema %}

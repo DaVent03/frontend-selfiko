@@ -1,0 +1,60 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "contact_main": {
+      "type": "sf-contact",
+      "blocks": {
+        "faq_shipping": {
+          "type": "faq",
+          "settings": {
+            "question": "Quando parte il mio ordine e quando è gratuita la spedizione?",
+            "answer": "<p>Gli ordini ricevuti dal lunedì al venerdì entro le 11:30 partono in giornata da Salò (BS) con consegna tracciata in 24/48 ore in Italia e 3–5 giorni in Europa. La spedizione è gratuita in Italia a partire da {shipping_threshold} €.</p>"
+          }
+        },
+        "faq_qr": {
+          "type": "faq",
+          "settings": {
+            "question": "Ho perso il cartoncino con il QR code del video tutorial?",
+            "answer": "<p>Puoi accedere direttamente ai video dalla pagina Video Tutorial (/pages/inizia) selezionando il tuo personaggio, oppure scriverci su WhatsApp al +39 0365 51 70 97.</p>"
+          }
+        },
+        "faq_returns": {
+          "type": "faq",
+          "settings": {
+            "question": "Come funziona il reso entro 15 giorni?",
+            "answer": "<p>Oltre al diritto di recesso legale UE di 14 giorni, Selfiko offre una garanzia di 15 giorni se non riesci a completare il tuo primo kit dopo aver seguito i video tutorial.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_shipping",
+        "faq_qr",
+        "faq_returns"
+      ],
+      "settings": {
+        "eyebrow": "Assistenza clienti",
+        "heading": "Contatta Selfiko Italia",
+        "subheading": "Supporto diretto su WhatsApp, informazioni sulle spedizioni da Salò e richieste B2B per rivenditori",
+        "wa_title": "Bloccato su un punto o incerto sul kit?",
+        "wa_text": "Scrivici su WhatsApp indicando il nome del kit o il minuto del video tutorial: rispondiamo in italiano e inglese",
+        "hours": "Lun–Ven 09:00–17:30",
+        "email": "info@gugoltex.com",
+        "form_heading": "Scrivici un messaggio",
+        "faq_heading": "Domande su spedizioni, video e resi",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    }
+  },
+  "order": [
+    "contact_main"
+  ]
+}

@@ -1,0 +1,746 @@
+{% comment %}
+  Section contract: Interactive "Crea il tuo Tris" 3-kit bundle builder.
+  Solves selfiko.com defect #3: clicking anywhere on a kit card selects it,
+  character names stay visible below 1:1 photos, live X / 3 counter and 3
+  removable slots update in real time, and submits a single /cart/add.js batch.
+  @example
+  Place in templates/index.json or on a dedicated bundle page.
+{% endcomment %}
+
+<script src="{{ 'sf-bundle-builder.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign source_collection = section.settings.collection
+  assign curated_products = section.settings.products
+  assign source_list = blank
+  assign real_count = 0
+
+  if curated_products != blank and curated_products.size > 0
+    assign source_list = curated_products
+  elsif source_collection != blank and source_collection.products_count > 0
+    assign source_list = source_collection.products
+  elsif collections['kit-principianti'] != blank and collections['kit-principianti'].products_count > 0
+    assign source_list = collections['kit-principianti'].products
+  endif
+
+  if source_list != blank
+    for p in source_list
+      if p.available
+        assign real_count = real_count | plus: 1
+      endif
+    endfor
+  endif
+
+  assign is_demo = false
+  if real_count == 0
+    assign is_demo = true
+  endif
+
+  assign is_italian = false
+  if request.locale.iso_code == 'it' or request.locale.iso_code contains 'it-'
+    assign is_italian = true
+  endif
+
+  assign bundle_price_cents = section.settings.bundle_price_eur | default: 59.90 | times: 100 | round
+  assign bundle_euros = bundle_price_cents | divided_by: 100
+  assign bundle_rem = bundle_price_cents | modulo: 100
+  if bundle_rem < 10
+    assign bundle_rem_str = '0' | append: bundle_rem
+  else
+    assign bundle_rem_str = bundle_rem
+  endif
+  assign bundle_price_formatted = bundle_euros | append: ',' | append: bundle_rem_str | append: ' €'
+
+  assign unit_price_cents = 2490
+  if real_count > 0
+    for p in source_list
+      if p.available
+        assign unit_price_cents = p.selected_or_first_available_variant.price
+        break
+      endif
+    endfor
+  endif
+  assign compare_total_cents = unit_price_cents | times: 3
+  assign compare_euros = compare_total_cents | divided_by: 100
+  assign compare_rem = compare_total_cents | modulo: 100
+  if compare_rem < 10
+    assign compare_rem_str = '0' | append: compare_rem
+  else
+    assign compare_rem_str = compare_rem
+  endif
+  assign compare_price_formatted = compare_euros | append: ',' | append: compare_rem_str | append: ' €'
+%}
+
+<section
+  id="sf-bundle-builder"
+  class="sf-bundle spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-bundle-heading-{{ section.id }}"
+>
+  <div class="sf-bundle__inner">
+    <header class="sf-bundle__header" data-sf-reveal>
+      <div class="sf-bundle__header-copy">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="sf-bundle__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 id="sf-bundle-heading-{{ section.id }}" class="sf-bundle__heading">
+          {{ section.settings.heading | default: 'Crea il tuo Tris: 3 kit a scelta a 59,90 €' | escape }}
+        </h2>
+        {%- if section.settings.subheading != blank -%}
+          <p class="sf-bundle__subheading">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+      </div>
+      <div class="sf-bundle__savings-note sf-tabular">
+        <span>{{ 'sf.bundle_price_label' | t }}</span>
+        <strong>{{ bundle_price_formatted }}</strong>
+        {%- if compare_total_cents > bundle_price_cents -%}
+          <s>{{ compare_price_formatted }}</s>
+        {%- endif -%}
+      </div>
+    </header>
+
+    <sf-bundle-builder
+      class="sf-bundle__builder"
+      data-required-count="3"
+      data-bundle-price-cents="{{ bundle_price_cents }}"
+      data-demo-mode="{{ is_demo }}"
+      data-msg-full="{{ 'sf.bundle_msg_full' | t | escape }}"
+      data-msg-remove="{{ 'sf.bundle_msg_remove' | t | escape }}"
+      data-msg-adding="{{ 'sf.bundle_msg_adding' | t | escape }}"
+      data-msg-added="{{ 'sf.bundle_msg_added' | t | escape }}"
+      data-msg-error="{{ 'sf.bundle_msg_error' | t | escape }}"
+      data-msg-demo="{{ 'sf.bundle_msg_demo' | t | escape }}"
+    >
+      <div class="sf-bundle__grid" role="group" aria-label="{{ 'sf.bundle_grid_aria' | t }}">
+        {%- if real_count > 0 -%}
+          {%- for product in source_list limit: 12 -%}
+            {%- if product.available -%}
+              {%- assign v = product.selected_or_first_available_variant -%}
+              {%- assign img_url = product.featured_media.preview_image | image_url: width: 540 -%}
+              <div
+                class="sf-bundle__card"
+                data-sf-bundle-card
+                data-variant-id="{{ v.id }}"
+                data-title="{{ product.title | escape }}"
+                data-img="{{ img_url }}"
+                data-price-cents="{{ v.price }}"
+                role="button"
+                tabindex="0"
+                aria-pressed="false"
+              >
+                <div class="sf-bundle__thumb-wrap">
+                  <span class="sf-bundle__qty-badge sf-tabular" data-sf-bundle-qty hidden>0</span>
+                  {%- if product.featured_media.preview_image != blank -%}
+                    {{
+                      product.featured_media.preview_image
+                      | image_url: width: 540
+                      | image_tag:
+                        width: product.featured_media.preview_image.width,
+                        height: product.featured_media.preview_image.height,
+                        widths: '240, 360, 540',
+                        sizes: '(min-width: 960px) 16vw, 42vw',
+                        loading: 'lazy',
+                        class: 'sf-bundle__thumb',
+                        alt: product.title | escape
+                    }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'sf-bundle__thumb' }}
+                  {%- endif -%}
+                </div>
+                <div class="sf-bundle__card-info">
+                  <span class="sf-bundle__card-name">{{ product.title | escape }}</span>
+                  <span class="sf-bundle__card-price sf-tabular">{{ v.price | money }}</span>
+                </div>
+                <div class="sf-bundle__stepper" data-sf-bundle-stepper hidden>
+                  <button type="button" class="sf-bundle__step-btn" data-sf-bundle-dec aria-label="{{ 'accessibility.decrease_quantity' | t }}">&minus;</button>
+                  <button type="button" class="sf-bundle__step-btn" data-sf-bundle-inc aria-label="{{ 'accessibility.increase_quantity' | t }}">+</button>
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- assign demo_kits = 'demo-pengu|sf-kit-pengu.jpg|Pingu|Pengu|2490::demo-civcive|sf-kit-civcive.jpg|Pulcino|Chicky|2490::demo-kurbik|sf-kit-kurbik.jpg|Ranocchio|Froggy|2490::demo-bunnyko|sf-kit-bunnyko.jpg|Coniglietto|Bunny|2490::demo-kedoli|sf-kit-kedoli.jpg|Gattino|Kitty|2490::demo-baykus|sf-kit-baykus.jpg|Gufetto|Owly|2490::demo-askolot|sf-kit-askolot.jpg|Axolotl|Axolotl|2490::demo-kapibebek|sf-kit-kapibebek.jpg|Capibara|Capybara|2490' | split: '::' -%}
+          {%- for row in demo_kits -%}
+            {%- assign cols = row | split: '|' -%}
+            {%- assign d_id = cols[0] -%}
+            {%- assign d_img = cols[1] | asset_url -%}
+            {%- assign d_title = cols[2] -%}
+            {%- unless is_italian -%}{%- assign d_title = cols[3] -%}{%- endunless -%}
+            {%- assign d_cents = cols[4] -%}
+            <div
+              class="sf-bundle__card"
+              data-sf-bundle-card
+              data-variant-id="{{ d_id }}"
+              data-title="{{ d_title | escape }}"
+              data-img="{{ d_img }}"
+              data-price-cents="{{ d_cents }}"
+              role="button"
+              tabindex="0"
+              aria-pressed="false"
+            >
+              <div class="sf-bundle__thumb-wrap">
+                <span class="sf-bundle__qty-badge sf-tabular" data-sf-bundle-qty hidden>0</span>
+                <img
+                  src="{{ d_img }}"
+                  alt="{{ d_title | escape }}"
+                  width="540"
+                  height="540"
+                  loading="lazy"
+                  class="sf-bundle__thumb"
+                >
+              </div>
+              <div class="sf-bundle__card-info">
+                <span class="sf-bundle__card-name">{{ d_title | escape }}</span>
+                <span class="sf-bundle__card-price sf-tabular">24,90 €</span>
+              </div>
+              <div class="sf-bundle__stepper" data-sf-bundle-stepper hidden>
+                <button type="button" class="sf-bundle__step-btn" data-sf-bundle-dec aria-label="{{ 'accessibility.decrease_quantity' | t }}">&minus;</button>
+                <button type="button" class="sf-bundle__step-btn" data-sf-bundle-inc aria-label="{{ 'accessibility.increase_quantity' | t }}">+</button>
+              </div>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+
+      <div class="sf-bundle__bar">
+        <div class="sf-bundle__progress-track" aria-hidden="true">
+          <span class="sf-bundle__progress-fill" data-sf-bundle-progress></span>
+        </div>
+
+        <div class="sf-bundle__bar-left">
+          <div class="sf-bundle__counter-wrap">
+            <span class="sf-bundle__counter sf-tabular" data-sf-bundle-counter>0 / 3</span>
+            <span class="sf-bundle__counter-label">{{ 'sf.bundle_selected_label' | t }}</span>
+          </div>
+
+          <div class="sf-bundle__slots">
+            <div class="sf-bundle__slot" data-sf-bundle-slot data-empty-label="{{ 'sf.bundle_slot_1' | t | escape }}"></div>
+            <div class="sf-bundle__slot" data-sf-bundle-slot data-empty-label="{{ 'sf.bundle_slot_2' | t | escape }}"></div>
+            <div class="sf-bundle__slot" data-sf-bundle-slot data-empty-label="{{ 'sf.bundle_slot_3' | t | escape }}"></div>
+          </div>
+        </div>
+
+        <div class="sf-bundle__bar-right">
+          <div class="sf-bundle__totals sf-tabular">
+            <span class="sf-bundle__total" data-sf-bundle-total>0,00 €</span>
+            <s class="sf-bundle__compare" data-sf-bundle-compare hidden>89,70 €</s>
+          </div>
+
+          <button
+            type="button"
+            class="sf-bundle__submit"
+            data-sf-bundle-submit
+            disabled
+          >
+            {{ 'sf.bundle_add_cta' | t }}
+          </button>
+        </div>
+      </div>
+
+      <p class="sf-bundle__status" role="status" aria-live="polite" data-sf-bundle-status></p>
+    </sf-bundle-builder>
+  </div>
+</section>
+
+{% stylesheet %}
+  .sf-bundle {
+    width: 100%;
+    background-color: var(--sf-tint, #FFF6EE);
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    padding-inline: 24px;
+    scroll-margin-top: calc(var(--header-group-height, 110px) + 16px);
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-bundle {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-bundle__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sf-bundle__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+  }
+
+  .sf-bundle__header-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 58ch;
+  }
+
+  .sf-bundle__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-bundle__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+    line-height: 1.15;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-bundle__subheading {
+    margin: 4px 0 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-bundle__savings-note {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    font-size: 0.875rem;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-bundle__savings-note strong {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--sf-orange-text, #B84D0E);
+  }
+
+  .sf-bundle__savings-note s {
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-bundle__builder {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .sf-bundle__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-bundle__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  .sf-bundle__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    border-radius: var(--sf-radius-card, 12px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-surface, #FFFFFF);
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-bundle__card:hover {
+    border-color: rgb(36 35 42 / 0.38);
+  }
+
+  .sf-bundle__card.is-selected {
+    border-color: var(--sf-orange, #FF914D);
+    box-shadow: 0 0 0 1px var(--sf-orange, #FF914D);
+  }
+
+  .sf-bundle__card:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-bundle__thumb-wrap {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 0;
+    border: 0;
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-surface, #FFFFFF);
+    overflow: hidden;
+  }
+
+  .sf-bundle__thumb {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 0;
+  }
+
+  .sf-bundle__qty-badge {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    z-index: 2;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--sf-radius-xs, 6px);
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .sf-bundle__qty-badge[hidden] {
+    display: none;
+  }
+
+  .sf-bundle__card-info {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 16px;
+  }
+
+  .sf-bundle__card-name {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-bundle__card-price {
+    font-size: 0.8125rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+    white-space: nowrap;
+  }
+
+  .sf-bundle__stepper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px 16px;
+  }
+
+  .sf-bundle__stepper[hidden] {
+    display: none;
+  }
+
+  .sf-bundle__step-btn {
+    appearance: none;
+    flex: 1 1 0;
+    height: 32px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-ink, #24232A);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .sf-bundle__step-btn:hover {
+    border-color: var(--sf-ink, #24232A);
+  }
+
+  .sf-bundle__step-btn:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-bundle__bar {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-bundle__progress-track {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 2px;
+    background-color: var(--sf-border, #E7DFD8);
+    pointer-events: none;
+  }
+
+  .sf-bundle__progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: var(--sf-orange, #FF914D);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.22s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-bundle__bar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+    }
+  }
+
+  .sf-bundle__bar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .sf-bundle__counter-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .sf-bundle__counter {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-bundle__counter-label {
+    font-size: 0.875rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-bundle__slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sf-bundle__slot {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 12px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px dashed var(--sf-border, #E7DFD8);
+    background-color: var(--sf-cream, #FAF7F4);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-bundle__slot.is-filled {
+    border-style: solid;
+    border-color: var(--sf-orange, #FF914D);
+    background-color: var(--sf-tint, #FFF6EE);
+    color: var(--sf-ink, #24232A);
+    padding-inline-start: 4px;
+  }
+
+  .sf-bundle__slot-img {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    object-fit: contain;
+    background-color: #FFFFFF;
+  }
+
+  .sf-bundle__slot-name {
+    font-weight: 500;
+    max-width: 14ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sf-bundle__slot-remove {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--sf-ink, #24232A);
+    font-size: 1.125rem;
+    line-height: 1;
+    padding: 4px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .sf-bundle__slot-remove:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-bundle__bar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    justify-content: space-between;
+  }
+
+  .sf-bundle__totals {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .sf-bundle__total {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-bundle__compare {
+    font-size: 0.875rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-bundle__submit {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 0;
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-bundle__submit:hover:not(:disabled) {
+    background-color: var(--sf-orange-hover, #F27F38);
+  }
+
+  .sf-bundle__submit:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-bundle__submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .sf-bundle__status {
+    margin: 0;
+    min-height: 1.25em;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-bundle__status.is-error {
+    color: var(--sf-danger, #C23B2B);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-bundle__card,
+    .sf-bundle__submit,
+    .sf-bundle__progress-fill {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_bundle_builder",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:settings.eyebrow",
+      "default": "Bundle Tris"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Crea il tuo Tris: 3 kit a scelta a 59,90 €"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:settings.subheading",
+      "default": "Tocca i personaggi che preferisci, anche in più copie dello stesso kit"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:settings.collection"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "t:settings.products",
+      "limit": 12
+    },
+    {
+      "type": "text",
+      "id": "bundle_price_eur",
+      "label": "t:settings.sf_bundle_price_eur",
+      "default": "59.90"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_bundle_builder"
+    }
+  ]
+}
+{% endschema %}

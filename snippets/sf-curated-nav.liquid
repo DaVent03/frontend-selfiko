@@ -1,0 +1,316 @@
+{%- doc -%}
+  Renders the curated 5-item Selfiko navigation across desktop header, mobile
+  drawer, and optional mobile quick bar without broken root links.
+
+  @param {string} mode - 'desktop', 'drawer', or 'bar'.
+  @param {object} [block_settings] - Header menu block settings.
+  @param {object} [section] - Header section object.
+  @param {string} [background_color_classes] - Optional color class override.
+{%- enddoc -%}
+
+{% liquid
+  assign root_prefix = ''
+  if routes.root_url != '/'
+    assign root_prefix = routes.root_url | remove_last: '/'
+  endif
+
+  assign col_starter = settings.sf_col_starter
+  if col_starter == blank and collections['kit-principianti'] != blank
+    assign col_starter = collections['kit-principianti']
+  endif
+  assign url_starter = routes.all_products_collection_url
+  if col_starter != blank
+    assign url_starter = col_starter.url
+  endif
+
+  assign col_bundles = settings.sf_col_bundles
+  if col_bundles == blank and collections['bundle'] != blank
+    assign col_bundles = collections['bundle']
+  endif
+  assign url_bundles = routes.root_url | append: '#sf-bundle-builder' | replace: '//#', '/#'
+  if col_bundles != blank
+    assign url_bundles = col_bundles.url
+  endif
+
+  assign col_spongebob = settings.sf_col_spongebob
+  if col_spongebob == blank and collections['spongebob'] != blank
+    assign col_spongebob = collections['spongebob']
+  endif
+  assign url_spongebob = routes.all_products_collection_url
+  if col_spongebob != blank
+    assign url_spongebob = col_spongebob.url
+  endif
+
+  assign col_seasonal = settings.sf_col_seasonal
+  if col_seasonal == blank and collections['stagionali'] != blank
+    assign col_seasonal = collections['stagionali']
+  endif
+  assign url_seasonal = routes.all_products_collection_url
+  if col_seasonal != blank
+    assign url_seasonal = col_seasonal.url
+  endif
+
+  assign col_extras = settings.sf_col_extras
+  if col_extras == blank and collections['velvet-extra'] != blank
+    assign col_extras = collections['velvet-extra']
+  endif
+  assign url_extras = routes.all_products_collection_url
+  if col_extras != blank
+    assign url_extras = col_extras.url
+  endif
+
+  assign url_tutorials = root_prefix | append: '/pages/inizia'
+  if pages['inizia'] != blank
+    assign url_tutorials = pages['inizia'].url
+  endif
+
+  assign url_about = root_prefix | append: '/pages/chi-siamo'
+  if pages['chi-siamo'] != blank
+    assign url_about = pages['chi-siamo'].url
+  elsif pages['about-us'] != blank
+    assign url_about = pages['about-us'].url
+  endif
+
+  assign url_collections = routes.collections_url
+%}
+
+{% case mode %}
+  {% when 'bar' %}
+    <li>
+      <a href="{{ url_starter }}" class="menu-list__item">{{ 'sf.nav_starter_kits' | t }}</a>
+    </li>
+    <li>
+      <a href="{{ url_bundles }}" class="menu-list__item">{{ 'sf.nav_bundles' | t }}</a>
+    </li>
+    <li>
+      <a href="{{ url_collections }}" class="menu-list__item">{{ 'sf.nav_collections' | t }}</a>
+    </li>
+    <li>
+      <a href="{{ url_tutorials }}" class="menu-list__item">{{ 'sf.nav_tutorials' | t }}</a>
+    </li>
+    <li>
+      <a href="{{ url_about }}" class="menu-list__item">{{ 'sf.nav_about' | t }}</a>
+    </li>
+
+  {% when 'drawer' %}
+    <li style="--menu-drawer-animation-index: 1;" class="menu-drawer__list-item--flat">
+      <a href="{{ url_starter }}" class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element">
+        <span class="menu-drawer__menu-item-text wrap-text">{{ 'sf.nav_starter_kits' | t }}</span>
+      </a>
+    </li>
+    <li style="--menu-drawer-animation-index: 2;" class="menu-drawer__list-item--flat">
+      <a href="{{ url_bundles }}" class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element">
+        <span class="menu-drawer__menu-item-text wrap-text">{{ 'sf.nav_bundles' | t }}</span>
+      </a>
+    </li>
+    <li style="--menu-drawer-animation-index: 3;" class="menu-drawer__list-item--flat">
+      <a href="{{ url_collections }}" class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element">
+        <span class="menu-drawer__menu-item-text wrap-text">{{ 'sf.nav_collections' | t }}</span>
+      </a>
+      <ul class="menu-drawer__menu menu-drawer__menu--childlist" role="list">
+        <li class="menu-drawer__list-item" style="--menu-drawer-animation-index: 3;">
+          <a href="{{ url_spongebob }}" class="menu-drawer__menu-item menu-drawer__menu-item--child menu-drawer__animated-element">
+            <span class="menu-drawer__menu-item-text wrap-text">{{ 'sf.nav_col_spongebob' | t }}</span>
+          </a>
+        </li>
+        <li class="menu-drawer__list-item" style="--menu-drawer-animation-index: 4;">
+          <a href="{{ url_seasonal }}" class="menu-drawer__menu-item menu-drawer__menu-item--child menu-drawer__animated-element">
+            <span class="menu-drawer__menu-item-text wrap-text">{{ 'sf.nav_col_seasonal' | t }}</span>
+          </a>
+        </li>
+        <li class="menu-drawer__list-item" style="--menu-drawer-animation-index: 5;">
+          <a href="{{ url_extras }}" class="menu-drawer__menu-item menu-drawer__menu-item--child menu-drawer__animated-element">
+            <span class="menu-drawer__menu-item-text wrap-text">{{ 'sf.nav_col_velvet' | t }}</span>
+          </a>
+        </li>
+        <li class="menu-drawer__list-item" style="--menu-drawer-animation-index: 6;">
+          <a href="{{ routes.all_products_collection_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child menu-drawer__animated-element">
+            <span class="menu-drawer__menu-item-text wrap-text">{{ 'sf.nav_col_all' | t }}</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+    <li style="--menu-drawer-animation-index: 4;" class="menu-drawer__list-item--flat">
+      <a href="{{ url_tutorials }}" class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element">
+        <span class="menu-drawer__menu-item-text wrap-text">{{ 'sf.nav_tutorials' | t }}</span>
+      </a>
+    </li>
+    <li style="--menu-drawer-animation-index: 5;" class="menu-drawer__list-item--flat">
+      <a href="{{ url_about }}" class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element">
+        <span class="menu-drawer__menu-item-text wrap-text">{{ 'sf.nav_about' | t }}</span>
+      </a>
+    </li>
+
+  {% else %}
+    <li
+      class="menu-list__list-item"
+      on:blur="/deactivate"
+      on:pointerenter="/activate"
+      on:pointerleave="/deactivate"
+    >
+      <a
+        href="{{ url_starter }}"
+        data-skip-node-update="true"
+        class="menu-list__link{% if request.path == url_starter %} menu-list__link--active{% endif %}"
+        ref="menuitem"
+      >
+        <span class="menu-list__link-title">{{ 'sf.nav_starter_kits' | t }}</span>
+      </a>
+    </li>
+
+    <li
+      class="menu-list__list-item"
+      on:blur="/deactivate"
+      on:pointerenter="/activate"
+      on:pointerleave="/deactivate"
+    >
+      <a
+        href="{{ url_bundles }}"
+        data-skip-node-update="true"
+        class="menu-list__link{% if request.path == url_bundles %} menu-list__link--active{% endif %}"
+        ref="menuitem"
+      >
+        <span class="menu-list__link-title">{{ 'sf.nav_bundles' | t }}</span>
+      </a>
+    </li>
+
+    <li
+      class="menu-list__list-item"
+      on:blur="/deactivate"
+      on:pointerenter="/activate"
+      on:pointerleave="/deactivate"
+    >
+      <span class="menu-list__trigger">
+        <a
+          href="{{ url_collections }}"
+          data-skip-node-update="true"
+          class="menu-list__link{% if request.path == url_collections %} menu-list__link--active{% endif %}"
+          ref="menuitem"
+        >
+          <span class="menu-list__link-title">{{ 'sf.nav_collections' | t }}</span>
+        </a>
+        <button
+          type="button"
+          class="menu-list__disclosure button-unstyled"
+          aria-controls="submenu-sf-collections"
+          aria-expanded="false"
+          ref="disclosure[]"
+          data-skip-node-update
+          on:click="/toggle"
+        >
+          <span class="visually-hidden">{{ 'accessibility.show_submenu' | t: title: 'Collezioni' }}</span>
+          <svg
+            class="menu-list__disclosure-icon"
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 10 6"
+          >
+            {%- render 'icon', icon: 'caret' -%}
+          </svg>
+        </button>
+      </span>
+      <div class="menu-list__submenu{{ background_color_classes }}" ref="submenu[]" data-skip-node-update inert>
+        <div
+          id="submenu-sf-collections"
+          class="menu-list__submenu-inner"
+          style="{% render 'submenu-font-styles', settings: block_settings %}"
+        >
+          <div class="mega-menu section section--full-width-margin section--{{ section.settings.section_width }}">
+            <div class="sf-mega-collections" role="list">
+              <a href="{{ url_spongebob }}" class="sf-mega-collections__link" role="listitem">
+                <span class="sf-mega-collections__title">{{ 'sf.nav_col_spongebob' | t }}</span>
+                <span class="sf-mega-collections__desc">{{ 'sf.nav_col_spongebob_desc' | t }}</span>
+              </a>
+              <a href="{{ url_seasonal }}" class="sf-mega-collections__link" role="listitem">
+                <span class="sf-mega-collections__title">{{ 'sf.nav_col_seasonal' | t }}</span>
+                <span class="sf-mega-collections__desc">{{ 'sf.nav_col_seasonal_desc' | t }}</span>
+              </a>
+              <a href="{{ url_extras }}" class="sf-mega-collections__link" role="listitem">
+                <span class="sf-mega-collections__title">{{ 'sf.nav_col_velvet' | t }}</span>
+                <span class="sf-mega-collections__desc">{{ 'sf.nav_col_velvet_desc' | t }}</span>
+              </a>
+              <a href="{{ routes.all_products_collection_url }}" class="sf-mega-collections__link" role="listitem">
+                <span class="sf-mega-collections__title">{{ 'sf.nav_col_all' | t }}</span>
+                <span class="sf-mega-collections__desc">{{ 'sf.nav_col_all_desc' | t }}</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li
+      class="menu-list__list-item"
+      on:blur="/deactivate"
+      on:pointerenter="/activate"
+      on:pointerleave="/deactivate"
+    >
+      <a
+        href="{{ url_tutorials }}"
+        data-skip-node-update="true"
+        class="menu-list__link{% if request.path == url_tutorials %} menu-list__link--active{% endif %}"
+        ref="menuitem"
+      >
+        <span class="menu-list__link-title">{{ 'sf.nav_tutorials' | t }}</span>
+      </a>
+    </li>
+
+    <li
+      class="menu-list__list-item"
+      on:blur="/deactivate"
+      on:pointerenter="/activate"
+      on:pointerleave="/deactivate"
+    >
+      <a
+        href="{{ url_about }}"
+        data-skip-node-update="true"
+        class="menu-list__link{% if request.path == url_about %} menu-list__link--active{% endif %}"
+        ref="menuitem"
+      >
+        <span class="menu-list__link-title">{{ 'sf.nav_about' | t }}</span>
+      </a>
+    </li>
+{% endcase %}
+
+{% stylesheet %}
+  .sf-mega-collections {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+    padding-block: 8px;
+  }
+
+  .sf-mega-collections__link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-surface, #FFFFFF);
+    text-decoration: none;
+    transition:
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-mega-collections__link:is(:hover, :focus-visible) {
+    border-color: var(--sf-ink, #24232A);
+    background-color: var(--sf-tint, #FFF6EE);
+  }
+
+  .sf-mega-collections__title {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-mega-collections__desc {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+{% endstylesheet %}

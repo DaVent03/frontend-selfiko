@@ -1,0 +1,753 @@
+{% comment %}
+  Section contract: Interactive Selfiko video tutorial portal (/pages/inizia)
+  supporting ?kit=<slug> QR deep links, optional brochure code unlock,
+  Right-handed / Left-handed YouTube switch, clickable chapter seeking,
+  and pre-filled WhatsApp support CTA.
+  @example
+  Assign to templates/page.inizia.json.
+{% endcomment %}
+
+<script src="{{ 'sf-tutorial-portal.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign kit_blocks = section.blocks | where: 'type', 'kit'
+  assign wa_raw = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' ' | remove: '-'
+  assign wa_msg = 'sf.tutorial_wa_message' | t | url_encode
+  assign wa_url = 'https://wa.me/' | append: wa_raw | append: '?text=' | append: wa_msg
+%}
+
+<section
+  id="sf-tutorial-portal-{{ section.id }}"
+  class="sf-portal spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-portal-heading-{{ section.id }}"
+>
+  <div class="sf-portal__inner">
+    <header class="sf-portal__header">
+      <span class="sf-portal__eyebrow">{{ section.settings.eyebrow | default: 'Portale video tutorial' | escape }}</span>
+      <h1 id="sf-portal-heading-{{ section.id }}" class="sf-portal__heading">
+        {{ section.settings.heading | default: 'Inizia il tuo kit passo-passo' | escape }}
+      </h1>
+      <p class="sf-portal__subheading">
+        {{ section.settings.subheading | default: 'Seleziona il personaggio dalla lista o dal QR nella busta, scegli la mano con cui lavori e segui i capitoli in ordine.' | escape }}
+      </p>
+    </header>
+
+    <sf-tutorial-portal
+      class="sf-portal__app"
+      data-require-code="{{ section.settings.require_access_code }}"
+      data-access-code="{{ section.settings.access_code | escape }}"
+    >
+      <div class="sf-portal__gate" data-sf-gate hidden>
+        <h2 class="sf-portal__gate-title">{{ 'sf.tutorial_gate_title' | t }}</h2>
+        <p class="sf-portal__gate-text">{{ 'sf.tutorial_gate_text' | t }}</p>
+        <form class="sf-portal__gate-form" data-sf-code-form>
+          <label for="sf-tutorial-code-{{ section.id }}" class="visually-hidden">{{ 'sf.tutorial_code_label' | t }}</label>
+          <input
+            id="sf-tutorial-code-{{ section.id }}"
+            type="text"
+            class="sf-portal__gate-input"
+            data-sf-code-input
+            placeholder="{{ 'sf.tutorial_code_placeholder' | t | escape }}"
+            required
+          >
+          <button type="submit" class="sf-portal__gate-btn">{{ 'sf.tutorial_code_submit' | t }}</button>
+        </form>
+        <p class="sf-portal__gate-error" data-sf-code-error role="alert" hidden>{{ 'sf.tutorial_code_error' | t }}</p>
+      </div>
+
+      <div class="sf-portal__workspace" data-sf-workspace>
+        <div class="sf-portal__kits" role="group" aria-label="{{ 'sf.tutorial_kits_aria' | t }}">
+          {%- for block in kit_blocks -%}
+            {% liquid
+              case block.settings.bundled_thumb
+                when 'civcive'
+                  assign thumb_asset = 'sf-kit-civcive.jpg'
+                when 'kurbik'
+                  assign thumb_asset = 'sf-kit-kurbik.jpg'
+                when 'bunnyko'
+                  assign thumb_asset = 'sf-kit-bunnyko.jpg'
+                when 'kedoli'
+                  assign thumb_asset = 'sf-kit-kedoli.jpg'
+                when 'santa'
+                  assign thumb_asset = 'sf-kit-santa.jpg'
+                when 'witchy'
+                  assign thumb_asset = 'sf-kit-witchy.jpg'
+                else
+                  assign thumb_asset = 'sf-kit-pengu.jpg'
+              endcase
+            %}
+            <button
+              type="button"
+              class="sf-portal__kit-btn{% if forloop.first %} is-active{% endif %}"
+              data-sf-kit-btn
+              data-slug="{{ block.settings.slug | escape }}"
+              data-title="{{ block.settings.title | escape }}"
+              data-level="{{ block.settings.level | escape }}"
+              data-yt-right="{{ block.settings.youtube_id_right | escape }}"
+              data-yt-left="{{ block.settings.youtube_id_left | escape }}"
+              data-chapters="{{ block.settings.chapters | escape }}"
+              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {%- if block.settings.image != blank -%}
+                {{ block.settings.image | image_url: width: 120 | image_tag: width: 44, height: 44, loading: 'lazy', class: 'sf-portal__kit-thumb', alt: '' }}
+              {%- else -%}
+                <img src="{{ thumb_asset | asset_url }}" alt="" width="44" height="44" loading="lazy" class="sf-portal__kit-thumb">
+              {%- endif -%}
+              <span class="sf-portal__kit-name">{{ block.settings.title | escape }}</span>
+            </button>
+          {%- endfor -%}
+        </div>
+
+        <div class="sf-portal__stage">
+          <div class="sf-portal__player-col">
+            <div class="sf-portal__toolbar">
+              <div class="sf-portal__active-meta">
+                <h2 class="sf-portal__active-title" data-sf-active-title></h2>
+                <span class="sf-portal__active-level" data-sf-active-level></span>
+              </div>
+
+              <div class="sf-portal__hand-toggle" role="group" aria-label="{{ 'sf.tutorial_hand_aria' | t }}">
+                <button type="button" class="sf-portal__hand-btn is-active" data-sf-hand="right" aria-pressed="true">
+                  {{ 'sf.tutorial_right_handed' | t }}
+                </button>
+                <button type="button" class="sf-portal__hand-btn" data-sf-hand="left" aria-pressed="false">
+                  {{ 'sf.tutorial_left_handed' | t }}
+                </button>
+              </div>
+            </div>
+
+            <div class="sf-portal__video-box">
+              <iframe
+                class="sf-portal__iframe"
+                data-sf-iframe
+                title="{{ 'sf.tutorial_player_title' | t }}"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                hidden
+              ></iframe>
+
+              <div class="sf-portal__video-empty" data-sf-video-empty>
+                <p class="sf-portal__video-empty-title">{{ 'sf.tutorial_video_pending_title' | t }}</p>
+                <p class="sf-portal__video-empty-desc">{{ 'sf.tutorial_video_pending_desc' | t }}</p>
+                <a
+                  href="https://www.youtube.com/@selfikolar"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="sf-portal__yt-link"
+                >
+                  {{ 'sf.tutorial_yt_playlist_cta' | t }}
+                </a>
+              </div>
+            </div>
+
+            <p class="sf-portal__hand-note" data-sf-hand-note hidden>
+              {{ 'sf.tutorial_left_fallback_note' | t }}
+            </p>
+          </div>
+
+          <aside class="sf-portal__chapters-col" aria-label="{{ 'sf.tutorial_chapters_aria' | t }}">
+            <h3 class="sf-portal__chapters-heading">{{ 'sf.tutorial_chapters_heading' | t }}</h3>
+            <div class="sf-portal__chapters" data-sf-chapters></div>
+          </aside>
+        </div>
+
+        <div class="sf-portal__support">
+          <div class="sf-portal__support-copy">
+            <h3 class="sf-portal__support-title">{{ 'sf.tutorial_help_title' | t }}</h3>
+            <p class="sf-portal__support-text">{{ 'sf.tutorial_help_text' | t }}</p>
+          </div>
+          <a href="{{ wa_url }}" target="_blank" rel="noopener noreferrer" class="sf-portal__wa-btn">
+            {{ 'sf.tutorial_help_cta' | t }}
+          </a>
+        </div>
+      </div>
+    </sf-tutorial-portal>
+  </div>
+</section>
+
+{% stylesheet %}
+  .sf-portal {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    padding-block: 40px 64px;
+    padding-inline: 24px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-portal {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-portal__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sf-portal__header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 62ch;
+  }
+
+  .sf-portal__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-portal__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    line-height: 1.12;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-portal__subheading {
+    margin: 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-portal__gate {
+    max-width: 520px;
+    padding: 24px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sf-portal__gate-title {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  .sf-portal__gate-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-portal__gate-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sf-portal__gate-input {
+    flex: 1 1 200px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-portal__gate-input:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-portal__gate-btn {
+    appearance: none;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 0;
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .sf-portal__gate-btn:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-portal__gate-error {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--sf-danger, #C23B2B);
+  }
+
+  .sf-portal__workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sf-portal__kits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sf-portal__kit-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-surface, #FFFFFF);
+    color: var(--sf-ink, #24232A);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-portal__kit-btn:hover {
+    border-color: var(--sf-ink, #24232A);
+    background-color: var(--sf-tint, #FFF6EE);
+  }
+
+  .sf-portal__kit-btn:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-portal__kit-btn.is-active {
+    background-color: var(--sf-ink, #24232A);
+    border-color: var(--sf-ink, #24232A);
+    color: #FFFFFF;
+  }
+
+  .sf-portal__kit-thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    object-fit: contain;
+    background-color: #FFFFFF;
+  }
+
+  .sf-portal__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 20px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-portal__stage {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.75fr);
+      padding: 24px;
+    }
+  }
+
+  .sf-portal__player-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .sf-portal__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .sf-portal__active-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .sf-portal__active-title {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  .sf-portal__active-level {
+    font-size: 0.8125rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-portal__hand-toggle {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-cream, #FAF7F4);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    gap: 4px;
+  }
+
+  .sf-portal__hand-btn {
+    appearance: none;
+    border: 0;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 4px;
+    background-color: transparent;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-portal__hand-btn:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-portal__hand-btn.is-active {
+    background-color: var(--sf-surface, #FFFFFF);
+    color: var(--sf-ink, #24232A);
+    box-shadow: var(--sf-shadow-sm, 0 1px 2px rgb(36 35 42 / 0.05));
+  }
+
+  .sf-portal__video-box {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--sf-radius-sm, 8px);
+    overflow: hidden;
+    background-color: var(--sf-cream, #FAF7F4);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-portal__iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .sf-portal__video-empty {
+    height: 100%;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .sf-portal__video-empty[hidden] {
+    display: none;
+  }
+
+  .sf-portal__video-empty-title {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 500;
+    font-size: 1.0625rem;
+  }
+
+  .sf-portal__video-empty-desc {
+    margin: 0;
+    max-width: 44ch;
+    font-size: 0.875rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-portal__yt-link {
+    margin-block-start: 8px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 20px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .sf-portal__yt-link:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-portal__hand-note {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-portal__chapters-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sf-portal__chapters-heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .sf-portal__chapters {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sf-portal__chapter {
+    appearance: none;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 12px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-cream, #FAF7F4);
+    text-align: start;
+    cursor: pointer;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-portal__chapter:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-portal__chapter.is-active {
+    background-color: var(--sf-tint, #FFF6EE);
+    border-color: var(--sf-orange, #FF914D);
+    font-weight: 500;
+  }
+
+  .sf-portal__chapter-num {
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+    font-size: 0.75rem;
+  }
+
+  .sf-portal__chapter-time {
+    font-size: 0.75rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-portal__support {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-tint, #FFF6EE);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-portal__support-title {
+    margin: 0 0 4px;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+
+  .sf-portal__support-text {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-portal__wa-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-ink, #24232A);
+    color: #FFFFFF;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .sf-portal__wa-btn:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-portal__kit-btn,
+    .sf-portal__hand-btn {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_tutorial_portal",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:settings.eyebrow",
+      "default": "Portale video tutorial"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Inizia il tuo kit passo-passo"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "t:settings.subheading",
+      "default": "Seleziona il personaggio dalla lista o dal QR nella busta, scegli la mano con cui lavori e segui i capitoli in ordine."
+    },
+    {
+      "type": "checkbox",
+      "id": "require_access_code",
+      "label": "t:settings.sf_require_access_code",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "access_code",
+      "label": "t:settings.sf_access_code",
+      "default": "SELFIKO2026"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "kit",
+      "name": "t:names.sf_tutorial_kit",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "t:settings.image" },
+        {
+          "type": "select",
+          "id": "bundled_thumb",
+          "label": "t:settings.sf_bundled_media",
+          "options": [
+            { "value": "pengu", "label": "Pingu" },
+            { "value": "civcive", "label": "Pulcino" },
+            { "value": "kurbik", "label": "Ranocchio" },
+            { "value": "bunnyko", "label": "Coniglietto" },
+            { "value": "kedoli", "label": "Gattino" },
+            { "value": "santa", "label": "Babbo Natale" },
+            { "value": "witchy", "label": "Streghetta" }
+          ],
+          "default": "pengu"
+        },
+        { "type": "text", "id": "slug", "label": "t:settings.sf_kit_slug", "default": "pingu" },
+        { "type": "text", "id": "title", "label": "t:settings.title", "default": "Pingu" },
+        { "type": "text", "id": "level", "label": "t:settings.sf_fallback_level", "default": "Principiante assoluto" },
+        { "type": "text", "id": "youtube_id_right", "label": "t:settings.sf_youtube_right" },
+        { "type": "text", "id": "youtube_id_left", "label": "t:settings.sf_youtube_left" },
+        {
+          "type": "textarea",
+          "id": "chapters",
+          "label": "t:settings.sf_chapters",
+          "default": "Punto catenella|0;Punto basso|120;Aumenti e diminuzioni|280;Assemblaggio e occhi|460"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_tutorial_portal",
+      "blocks": [
+        {
+          "type": "kit",
+          "settings": {
+            "bundled_thumb": "pengu",
+            "slug": "pingu",
+            "title": "Pingu",
+            "level": "Principiante assoluto"
+          }
+        },
+        {
+          "type": "kit",
+          "settings": {
+            "bundled_thumb": "civcive",
+            "slug": "pulcino",
+            "title": "Pulcino",
+            "level": "Principiante assoluto"
+          }
+        },
+        {
+          "type": "kit",
+          "settings": {
+            "bundled_thumb": "kurbik",
+            "slug": "ranocchio",
+            "title": "Ranocchio",
+            "level": "Principiante assoluto"
+          }
+        },
+        {
+          "type": "kit",
+          "settings": {
+            "bundled_thumb": "bunnyko",
+            "slug": "coniglietto",
+            "title": "Coniglietto",
+            "level": "Principiante assoluto"
+          }
+        },
+        {
+          "type": "kit",
+          "settings": {
+            "bundled_thumb": "kedoli",
+            "slug": "gattino",
+            "title": "Gattino",
+            "level": "Principiante assoluto"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,693 @@
+{% comment %}
+  Section contract: 4-column desktop / 2-column mobile product carousel with
+  unified 1:1 product cards (#FFFFFF, 1px #E7DFD8, 12px radius, tabular-nums),
+  real discount badges only when compare_at_price > price, and localized
+  Selfiko catalog preview cards when store products are not yet populated.
+  @example
+  Add to templates/index.json for featured kits and starter characters.
+{% endcomment %}
+
+<script src="{{ 'sf-carousel.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign curated_products = section.settings.products
+  assign section_collection = section.settings.collection
+  assign products_limit = section.settings.products_limit | default: 8
+  assign view_all_url = section.settings.view_all_url | strip
+
+  if curated_products != blank and curated_products.size > 0
+    assign source_products = curated_products
+    if view_all_url == blank
+      if section_collection != blank
+        assign view_all_url = section_collection.url
+      else
+        assign view_all_url = routes.all_products_collection_url
+      endif
+    endif
+  elsif section_collection != blank and section_collection.products_count > 0
+    assign source_products = section_collection.products
+    if view_all_url == blank
+      assign view_all_url = section_collection.url
+    endif
+  else
+    assign source_products = collections['all'].products
+    if view_all_url == blank
+      assign view_all_url = routes.all_products_collection_url
+    endif
+  endif
+
+  assign real_count = 0
+  for p in source_products
+    if p != blank
+      assign real_count = real_count | plus: 1
+    endif
+  endfor
+
+  assign is_italian = false
+  if request.locale.iso_code == 'it' or request.locale.iso_code contains 'it-'
+    assign is_italian = true
+  endif
+%}
+
+<section
+  id="sf-carousel-{{ section.id }}"
+  class="sf-carousel-section spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-carousel-heading-{{ section.id }}"
+>
+  <div class="sf-carousel-section__inner">
+    <div class="sf-carousel-section__header" data-sf-reveal>
+      <div class="sf-carousel-section__titles">
+        {%- if section.settings.index_label != blank -%}
+          <span class="sf-carousel-section__eyebrow">{{ section.settings.index_label | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 id="sf-carousel-heading-{{ section.id }}" class="sf-carousel-section__heading">
+            {{ section.settings.heading | escape }}
+          </h2>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.view_all_label != blank -%}
+        <a href="{{ view_all_url }}" class="sf-carousel-section__viewall">
+          <span>{{ section.settings.view_all_label | escape }}</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      {%- endif -%}
+    </div>
+
+    <sf-product-carousel class="sf-carousel">
+      <div class="sf-carousel__viewport">
+        <div
+          class="sf-carousel__track"
+          data-sf-carousel-track
+          tabindex="0"
+          role="region"
+          aria-label="{{ section.settings.heading | default: 'Prodotti Selfiko' | escape }}"
+        >
+          {%- if real_count > 0 -%}
+            {%- assign rendered = 0 -%}
+            {%- for product in source_products -%}
+              {%- if rendered >= products_limit -%}{%- break -%}{%- endif -%}
+              {%- assign rendered = rendered | plus: 1 -%}
+              {% liquid
+                assign primary_media = product.featured_media.preview_image
+                assign primary_alt = product.featured_media.alt | default: product.title
+                assign badge_text = blank
+                if product.available == false
+                  assign badge_text = 'sf.badge_sold_out' | t
+                elsif section.settings.show_discount_badge and product.compare_at_price > product.price
+                  assign savings = product.compare_at_price | minus: product.price
+                  assign pct = savings | times: 100 | divided_by: product.compare_at_price
+                  assign badge_text = '-' | append: pct | append: '%'
+                elsif product.selected_or_first_available_variant.inventory_management != blank and product.selected_or_first_available_variant.inventory_quantity > 0 and product.selected_or_first_available_variant.inventory_quantity <= 5
+                  assign qty_left = product.selected_or_first_available_variant.inventory_quantity
+                  assign badge_text = 'sf.badge_low_stock' | t: count: qty_left
+                endif
+
+                assign level_meta = product.metafields.custom.livello.value | default: product.metafields.custom.livello
+                assign time_meta = product.metafields.custom.tempo_stimato.value | default: product.metafields.custom.tempo_stimato
+              %}
+              <product-card class="sf-card" data-product-id="{{ product.id }}" data-sf-carousel-card>
+                <div class="sf-card__inner">
+                  <a href="{{ product.url }}" class="sf-card__media" ref="productCardLink">
+                    {%- if badge_text != blank -%}
+                      <span class="sf-card__badge sf-tabular">{{ badge_text | escape }}</span>
+                    {%- endif -%}
+                    {%- if primary_media != blank -%}
+                      {{
+                        primary_media
+                        | image_url: width: 720
+                        | image_tag:
+                          width: primary_media.width,
+                          height: primary_media.height,
+                          widths: '240, 360, 540, 720',
+                          sizes: '(min-width: 960px) 22vw, 44vw',
+                          loading: 'lazy',
+                          class: 'sf-card__img',
+                          alt: primary_alt | escape
+                      }}
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag: 'sf-card__img' }}
+                    {%- endif -%}
+                  </a>
+
+                  <div class="sf-card__body">
+                    <a href="{{ product.url }}" class="sf-card__title">{{ product.title | escape }}</a>
+                    <p class="sf-card__meta">
+                      {%- if level_meta != blank -%}{{ level_meta | escape }}{%- else -%}{{ 'sf.level_beginner' | t }}{%- endif -%}
+                      {%- if time_meta != blank %} · {{ time_meta | escape }}{%- endif -%}
+                    </p>
+                    <div class="sf-card__footer">
+                      <div class="sf-card__price-row sf-tabular">
+                        <span class="sf-card__price">{{ product.price | money }}</span>
+                        {%- if product.compare_at_price > product.price -%}
+                          <s class="sf-card__compare">{{ product.compare_at_price | money }}</s>
+                        {%- endif -%}
+                      </div>
+                      <div class="sf-card__quickadd">
+                        {% render 'quick-add', product: product, section_id: section.id %}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </product-card>
+            {%- endfor -%}
+          {%- else -%}
+            {%- comment -%}
+              Localized preview catalog using real Selfiko assets until products are imported in Shopify Admin.
+            {%- endcomment -%}
+            {%- liquid
+              if section.settings.preview_set == 'seasonal'
+                assign preview_items = 'sf-kit-santa.jpg|Babbo Natale|Santa Claus|24,90 €|29,90 €|-17%::sf-kit-snowman.jpg|Pupazzo di Neve|Snowman|24,90 €|29,90 €|-17%::sf-kit-witchy.jpg|Streghetta|Witchy|24,90 €|29,90 €|-17%::sf-kit-ghosty.jpg|Fantasmino|Ghosty|24,90 €|29,90 €|-17%::sf-kit-askolot.jpg|Axolotl|Axolotl|24,90 €|29,90 €|-17%::sf-kit-kapibebek.jpg|Capibara|Capybara|24,90 €|29,90 €|-17%::sf-kit-dinoko.jpg|Dinosauro|Dino|24,90 €|29,90 €|-17%::sf-kit-loveko.jpg|Orsetto Cuore|Love Bear|24,90 €|29,90 €|-17%'
+              else
+                assign preview_items = 'sf-kit-pengu.jpg|Kit Pingu|Pengu Kit|24,90 €|29,90 €|-17%::sf-kit-civcive.jpg|Kit Pulcino|Chicky Kit|24,90 €|29,90 €|-17%::sf-kit-kurbik.jpg|Kit Ranocchio|Froggy Kit|24,90 €|29,90 €|-17%::sf-kit-bunnyko.jpg|Kit Coniglietto|Bunny Kit|24,90 €|29,90 €|-17%::sf-kit-kedoli.jpg|Kit Gattino|Kitty Kit|24,90 €|29,90 €|-17%::sf-kit-baykus.jpg|Kit Gufetto|Owly Kit|24,90 €|29,90 €|-17%::sf-kit-askolot.jpg|Kit Axolotl|Axolotl Kit|24,90 €|29,90 €|-17%::sf-kit-kapibebek.jpg|Kit Capibara|Capybara Kit|24,90 €|29,90 €|-17%'
+              endif
+              assign preview_rows = preview_items | split: '::'
+            -%}
+            {%- for row in preview_rows limit: products_limit -%}
+              {%- assign cols = row | split: '|' -%}
+              {%- assign p_img = cols[0] -%}
+              {%- assign p_title = cols[1] -%}
+              {%- unless is_italian -%}
+                {%- assign p_title = cols[2] -%}
+              {%- endunless -%}
+              {%- assign p_price = cols[3] -%}
+              {%- assign p_compare = cols[4] -%}
+              {%- assign p_badge = cols[5] -%}
+              <article class="sf-card" data-sf-carousel-card>
+                <div class="sf-card__inner">
+                  <a href="{{ routes.all_products_collection_url }}" class="sf-card__media">
+                    {%- if section.settings.show_discount_badge and p_badge != blank -%}
+                      <span class="sf-card__badge sf-tabular">{{ p_badge }}</span>
+                    {%- endif -%}
+                    <img
+                      src="{{ p_img | asset_url }}"
+                      alt="{{ p_title | escape }}"
+                      width="720"
+                      height="720"
+                      loading="lazy"
+                      class="sf-card__img"
+                    >
+                  </a>
+
+                  <div class="sf-card__body">
+                    <a href="{{ routes.all_products_collection_url }}" class="sf-card__title">{{ p_title | escape }}</a>
+                    <p class="sf-card__meta">{{ 'sf.level_beginner' | t }} · {% if is_italian %}3–4 ore{% else %}3–4 hrs{% endif %}</p>
+                    <div class="sf-card__footer">
+                      <div class="sf-card__price-row sf-tabular">
+                        <span class="sf-card__price">{{ p_price }}</span>
+                        <s class="sf-card__compare">{{ p_compare }}</s>
+                      </div>
+                      <a href="#sf-bundle-builder" class="sf-card__preview-cta">
+                        {{ 'sf.card_preview_cta' | t }}
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+
+        <div class="sf-carousel__nav">
+          <div class="sf-carousel__progress" aria-hidden="true">
+            <span class="sf-carousel__progress-fill" data-sf-carousel-progress></span>
+          </div>
+          <div class="sf-carousel__arrows">
+            <button
+              type="button"
+              class="sf-carousel__nav-btn"
+              data-sf-carousel-prev
+              aria-label="{{ 'accessibility.slideshow_previous' | t }}"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="sf-carousel__nav-btn"
+              data-sf-carousel-next
+              aria-label="{{ 'accessibility.slideshow_next' | t }}"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </sf-product-carousel>
+  </div>
+</section>
+
+{% render 'quick-add-modal-styles' %}
+{% render 'quantity-selector-styles' %}
+{% render 'add-to-cart-button-styles' %}
+{% render 'fly-to-cart-styles' %}
+
+{% stylesheet %}
+  .sf-carousel-section {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    padding-inline: 24px;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-carousel-section {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-carousel-section__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sf-carousel-section__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  .sf-carousel-section__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sf-carousel-section__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-carousel-section__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.85rem, 3vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-carousel-section__viewall {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 24px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1.5px solid var(--sf-ink, #24232A);
+    background-color: transparent;
+    color: var(--sf-ink, #24232A);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-carousel-section__viewall:is(:hover, :focus-visible) {
+    border-color: var(--sf-ink, #24232A);
+    background-color: var(--sf-ink, #24232A);
+    color: #FFFFFF;
+  }
+
+  .sf-carousel-section__viewall:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-carousel__viewport {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sf-carousel__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 12px) / 2);
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-block: 4px;
+  }
+
+  .sf-carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-carousel__track {
+      grid-auto-columns: calc((100% - 32px) / 3);
+      gap: 16px;
+    }
+  }
+
+  @media screen and (min-width: 1024px) {
+    .sf-carousel__track {
+      grid-auto-columns: calc((100% - 60px) / 4);
+      gap: 20px;
+    }
+  }
+
+  .sf-card {
+    scroll-snap-align: start;
+    min-width: 0;
+    display: flex;
+  }
+
+  .sf-card__inner {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0;
+    gap: 0;
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-card, 12px);
+    overflow: hidden;
+    transition: border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-card:hover .sf-card__inner {
+    border-color: rgb(36 35 42 / 0.32);
+  }
+
+  .sf-card__media {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    border-radius: 0;
+    border: 0;
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-surface, #FFFFFF);
+    overflow: hidden;
+  }
+
+  .sf-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 0;
+  }
+
+  .sf-card__badge {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-start: 12px;
+    z-index: 2;
+    padding: 4px 8px;
+    border-radius: var(--sf-radius-xs, 6px);
+    background-color: var(--sf-orange, #FF914D);
+    border: 0;
+    color: var(--sf-ink, #24232A);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .sf-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 4px;
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .sf-card__title {
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--sf-ink, #24232A);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sf-card__title:hover {
+    color: var(--sf-orange-text, #B84D0E);
+  }
+
+  .sf-card__meta {
+    margin: 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-card__footer {
+    margin-block-start: auto;
+    padding-block-start: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sf-card__price-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sf-card__price {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-card__compare {
+    font-size: 0.8125rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-card__preview-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: var(--sf-radius-sm, 8px);
+    background-color: var(--sf-ink, #24232A);
+    color: #FFFFFF;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-card__preview-cta:hover {
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-card__preview-cta:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-card__quickadd {
+    --quick-add-display: flex;
+    --quick-add-mobile-display: flex;
+  }
+
+  .sf-card__quickadd .quick-add {
+    position: static;
+    inset: auto;
+    pointer-events: auto;
+  }
+
+  .sf-carousel__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .sf-carousel__progress {
+    flex: 1 1 auto;
+    height: 2px;
+    background-color: var(--sf-border, #E7DFD8);
+    overflow: hidden;
+  }
+
+  .sf-carousel__progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: var(--sf-orange, #FF914D);
+    transform-origin: left center;
+    transform: scaleX(0.35);
+    transition: transform 0.2s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-carousel__arrows {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .sf-carousel__nav-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-surface, #FFFFFF);
+    color: var(--sf-ink, #24232A);
+    cursor: pointer;
+    transition:
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-carousel__nav-btn:hover:not(:disabled) {
+    background-color: var(--sf-tint, #FFF6EE);
+    border-color: var(--sf-ink, #24232A);
+  }
+
+  .sf-carousel__nav-btn:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-carousel__nav-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-card__inner,
+    .sf-carousel-section__viewall,
+    .sf-carousel__nav-btn,
+    .sf-carousel__progress-fill,
+    .sf-card__preview-cta {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.sf_product_carousel",
+  "settings": [
+    {
+      "type": "text",
+      "id": "index_label",
+      "label": "t:settings.eyebrow",
+      "default": "I più amati"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Kit principianti pronti per iniziare"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "t:settings.sf_view_all_label",
+      "default": "Vedi tutti"
+    },
+    {
+      "type": "url",
+      "id": "view_all_url",
+      "label": "t:settings.sf_view_all_url"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:settings.collection"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "t:settings.products",
+      "limit": 12
+    },
+    {
+      "type": "select",
+      "id": "preview_set",
+      "label": "t:settings.sf_preview_set",
+      "options": [
+        { "value": "starter", "label": "Starter Kit" },
+        { "value": "seasonal", "label": "Stagionali e Extra" }
+      ],
+      "default": "starter"
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "t:settings.sf_products_limit",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discount_badge",
+      "label": "t:settings.sf_show_discount_badge",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.sf_product_carousel"
+    }
+  ]
+}
+{% endschema %}

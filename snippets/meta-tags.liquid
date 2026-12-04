@@ -1,0 +1,204 @@
+{% doc %}
+  Renders all meta tags for the page including Open Graph, Twitter Cards, and SEO tags.
+
+  @param {object} [product] - The product object, available on product pages for price meta tags.
+{% enddoc %}
+
+<meta charset="utf-8">
+<meta
+  http-equiv="X-UA-Compatible"
+  content="IE=edge"
+>
+<meta
+  name="viewport"
+  content="width=device-width,initial-scale=1,viewport-fit=cover"
+>
+<meta
+  name="theme-color"
+  content="{{ settings.color_palette.background | default: '#faf7f4' }}"
+>
+
+{%- liquid
+  assign fallback_og_title = 'sf.meta_fallback_title' | t
+  assign fallback_og_description = 'sf.meta_fallback_description' | t
+
+  assign use_fallback_title = false
+  if request.page_type == 'password'
+    assign use_fallback_title = true
+  elsif request.page_type == 'index'
+    if page_title == blank or page_title == shop.name
+      assign use_fallback_title = true
+    endif
+  endif
+
+  if use_fallback_title
+    assign og_title = fallback_og_title
+  else
+    assign og_title = page_title | default: fallback_og_title
+  endif
+
+  assign og_url = canonical_url | default: request.origin
+  assign og_type = 'website'
+  assign og_description = page_description | default: shop.description | default: fallback_og_description
+
+  if request.page_type == 'product'
+    assign og_type = 'product'
+  elsif request.page_type == 'article'
+    assign og_type = 'article'
+  elsif request.page_type == 'password'
+    assign og_url = request.origin
+  endif
+%}
+
+<meta
+  property="og:site_name"
+  content="{{ shop.name }}"
+>
+<meta
+  property="og:url"
+  content="{{ og_url }}"
+>
+<meta
+  property="og:title"
+  content="{{ og_title | escape }}"
+>
+<meta
+  property="og:type"
+  content="{{ og_type }}"
+>
+<meta
+  property="og:description"
+  content="{{ og_description | escape }}"
+>
+
+{%- if page_image -%}
+  {%- liquid
+    assign og_image_url = page_image | image_url: width: 1200
+    unless og_image_url contains '://'
+      assign og_image_url = og_image_url | prepend: 'https:'
+    endunless
+    assign og_image_width = page_image.width | at_most: 1200
+    if page_image.width > 1200
+      assign og_image_height = page_image.height | times: 1200 | divided_by: page_image.width
+    else
+      assign og_image_height = page_image.height
+    endif
+  -%}
+  <meta
+    property="og:image"
+    content="{{ og_image_url }}"
+  >
+  <meta
+    property="og:image:secure_url"
+    content="{{ og_image_url }}"
+  >
+  <meta
+    property="og:image:width"
+    content="{{ og_image_width }}"
+  >
+  <meta
+    property="og:image:height"
+    content="{{ og_image_height }}"
+  >
+  <meta
+    property="og:image:alt"
+    content="{{ page_image.alt | default: og_title | escape }}"
+  >
+  <meta
+    name="twitter:image"
+    content="{{ og_image_url }}"
+  >
+{%- else -%}
+  {%- liquid
+    assign fallback_og_image_url = 'sf-og-share.jpg' | asset_url
+    unless fallback_og_image_url contains '://'
+      assign fallback_og_image_url = fallback_og_image_url | prepend: 'https:'
+    endunless
+  -%}
+  <meta
+    property="og:image"
+    content="{{ fallback_og_image_url }}"
+  >
+  <meta
+    property="og:image:secure_url"
+    content="{{ fallback_og_image_url }}"
+  >
+  <meta
+    property="og:image:type"
+    content="image/jpeg"
+  >
+  <meta
+    property="og:image:width"
+    content="1200"
+  >
+  <meta
+    property="og:image:height"
+    content="630"
+  >
+  <meta
+    property="og:image:alt"
+    content="{{ og_title | escape }}"
+  >
+  <meta
+    name="twitter:image"
+    content="{{ fallback_og_image_url }}"
+  >
+{%- endif -%}
+
+{%- if request.page_type == 'product' -%}
+  <meta
+    property="og:price:amount"
+    content="{{ product.price | money_without_currency | strip_html }}"
+  >
+  <meta
+    property="og:price:currency"
+    content="{{ cart.currency.iso_code }}"
+  >
+{%- endif -%}
+
+{%- if settings.social_twitter_link != blank -%}
+  <meta
+    name="twitter:site"
+    content="{{ settings.social_twitter_link | split: 'twitter.com/' | last | prepend: '@' }}"
+  >
+{%- endif -%}
+<meta
+  name="twitter:card"
+  content="summary_large_image"
+>
+<meta
+  name="twitter:title"
+  content="{{ og_title | escape }}"
+>
+<meta
+  name="twitter:description"
+  content="{{ og_description | escape }}"
+>
+
+<title>
+  {%- if use_fallback_title -%}
+    {{ og_title | escape }}
+  {%- else -%}
+    {{ page_title }}
+    {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+    {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+    {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  {%- endif -%}
+</title>
+
+<link
+  rel="canonical"
+  href="{{ canonical_url }}"
+>
+
+{%- if page_description != blank -%}
+  <meta
+    name="description"
+    content="{{ page_description | escape }}"
+  >
+{%- elsif og_description != blank -%}
+  <meta
+    name="description"
+    content="{{ og_description | escape }}"
+  >
+{%- endif -%}

@@ -1,0 +1,549 @@
+{%- doc -%}
+  Renders the Selfiko GDPR cookie consent banner and granular preferences dialog
+  connected to Shopify's Customer Privacy API via sf-privacy.js.
+
+  @example
+  {% render 'sf-cookie-banner' %}
+{%- enddoc -%}
+
+{% liquid
+  assign root_prefix = ''
+  if routes.root_url != '/'
+    assign root_prefix = routes.root_url | remove_last: '/'
+  endif
+
+  assign banner_enabled = true
+  if settings.sf_cookie_banner_enabled == false
+    assign banner_enabled = false
+  endif
+
+  assign privacy_url = settings.sf_privacy_policy_url
+  if privacy_url == blank
+    if pages['privacy-policy'] != blank
+      assign privacy_url = pages['privacy-policy'].url
+    elsif shop.privacy_policy != blank
+      assign privacy_url = shop.privacy_policy.url
+    else
+      assign privacy_url = root_prefix | append: '/policies/privacy-policy'
+    endif
+  endif
+
+  assign cookie_url = settings.sf_cookie_policy_url
+  if cookie_url == blank
+    if pages['cookie-policy'] != blank
+      assign cookie_url = pages['cookie-policy'].url
+    elsif shop.privacy_policy != blank
+      assign cookie_url = shop.privacy_policy.url
+    else
+      assign cookie_url = root_prefix | append: '/policies/privacy-policy'
+    endif
+  endif
+
+  assign banner_heading = settings.sf_cookie_banner_heading
+  if banner_heading == blank
+    assign banner_heading = 'sf.cookie_banner_heading' | t
+  endif
+
+  assign banner_text = settings.sf_cookie_banner_text
+  if banner_text == blank
+    assign banner_text = 'sf.cookie_banner_body' | t
+  endif
+%}
+
+<script src="{{ 'sf-privacy.js' | asset_url }}" type="module" defer></script>
+
+<sf-cookie-consent
+  data-banner-enabled="{{ banner_enabled }}"
+  data-saved-message="{{ 'sf.cookie_saved_status' | t | escape }}"
+>
+  <p class="visually-hidden" role="status" aria-live="polite" data-sf-cookie-status></p>
+
+  <section
+    class="sf-cookie-banner"
+    data-sf-cookie-banner
+    role="region"
+    aria-labelledby="sf-cookie-banner-title"
+    hidden
+  >
+    <div class="sf-cookie-banner__card">
+      <div class="sf-cookie-banner__top">
+        <span class="sf-cookie-banner__eyebrow">{{ 'sf.cookie_banner_eyebrow' | t }}</span>
+        <div class="sf-cookie-banner__links">
+          <a href="{{ privacy_url }}" class="sf-cookie-banner__legal-link">{{ 'sf.privacy_policy_label' | t }}</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="{{ cookie_url }}" class="sf-cookie-banner__legal-link">{{ 'sf.cookie_policy_label' | t }}</a>
+        </div>
+      </div>
+
+      <h2 id="sf-cookie-banner-title" class="sf-cookie-banner__heading">
+        {{ banner_heading | escape }}
+      </h2>
+
+      <p class="sf-cookie-banner__body">
+        {{ banner_text | escape }}
+      </p>
+
+      <div class="sf-cookie-banner__actions">
+        <button
+          type="button"
+          class="sf-cookie-banner__btn sf-cookie-banner__btn--primary"
+          data-sf-cookie-accept
+        >
+          {{ 'sf.cookie_accept_all' | t }}
+        </button>
+        <button
+          type="button"
+          class="sf-cookie-banner__btn sf-cookie-banner__btn--secondary"
+          data-sf-cookie-reject
+        >
+          {{ 'sf.cookie_reject_optional' | t }}
+        </button>
+        <button
+          type="button"
+          class="sf-cookie-banner__customize"
+          data-sf-cookie-customize
+        >
+          {{ 'sf.cookie_customize' | t }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <dialog
+    class="sf-cookie-dialog"
+    data-sf-cookie-dialog
+    aria-labelledby="sf-cookie-dialog-title"
+  >
+    <div class="sf-cookie-dialog__panel">
+      <header class="sf-cookie-dialog__header">
+        <div>
+          <span class="sf-cookie-banner__eyebrow">{{ 'sf.cookie_dialog_eyebrow' | t }}</span>
+          <h2 id="sf-cookie-dialog-title" class="sf-cookie-dialog__title">
+            {{ 'sf.cookie_modal_title' | t }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="sf-cookie-dialog__close"
+          data-sf-cookie-close
+          aria-label="{{ 'actions.close' | t }}"
+        >
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+
+      <p class="sf-cookie-dialog__intro">
+        {{ 'sf.cookie_modal_intro' | t }}
+        <a href="{{ privacy_url }}">{{ 'sf.privacy_policy_label' | t }}</a>
+        &middot;
+        <a href="{{ cookie_url }}">{{ 'sf.cookie_policy_label' | t }}</a>.
+      </p>
+
+      <div class="sf-cookie-dialog__list">
+        <div class="sf-cookie-dialog__item">
+          <div class="sf-cookie-dialog__item-head">
+            <span class="sf-cookie-dialog__item-title">{{ 'sf.cookie_cat_necessary' | t }}</span>
+            <span class="sf-cookie-dialog__always">{{ 'sf.cookie_always_active' | t }}</span>
+          </div>
+          <p class="sf-cookie-dialog__item-desc">{{ 'sf.cookie_cat_necessary_desc' | t }}</p>
+        </div>
+
+        <label class="sf-cookie-dialog__item sf-cookie-dialog__item--toggle" for="sf-consent-preferences">
+          <span class="sf-cookie-dialog__item-head">
+            <span class="sf-cookie-dialog__item-title">{{ 'sf.cookie_cat_preferences' | t }}</span>
+            <input
+              id="sf-consent-preferences"
+              type="checkbox"
+              class="sf-cookie-dialog__checkbox"
+              data-sf-consent-toggle="preferences"
+              checked
+            >
+          </span>
+          <span class="sf-cookie-dialog__item-desc">{{ 'sf.cookie_cat_preferences_desc' | t }}</span>
+        </label>
+
+        <label class="sf-cookie-dialog__item sf-cookie-dialog__item--toggle" for="sf-consent-analytics">
+          <span class="sf-cookie-dialog__item-head">
+            <span class="sf-cookie-dialog__item-title">{{ 'sf.cookie_cat_analytics' | t }}</span>
+            <input
+              id="sf-consent-analytics"
+              type="checkbox"
+              class="sf-cookie-dialog__checkbox"
+              data-sf-consent-toggle="analytics"
+            >
+          </span>
+          <span class="sf-cookie-dialog__item-desc">{{ 'sf.cookie_cat_analytics_desc' | t }}</span>
+        </label>
+
+        <label class="sf-cookie-dialog__item sf-cookie-dialog__item--toggle" for="sf-consent-marketing">
+          <span class="sf-cookie-dialog__item-head">
+            <span class="sf-cookie-dialog__item-title">{{ 'sf.cookie_cat_marketing' | t }}</span>
+            <input
+              id="sf-consent-marketing"
+              type="checkbox"
+              class="sf-cookie-dialog__checkbox"
+              data-sf-consent-toggle="marketing"
+            >
+          </span>
+          <span class="sf-cookie-dialog__item-desc">{{ 'sf.cookie_cat_marketing_desc' | t }}</span>
+        </label>
+      </div>
+
+      <footer class="sf-cookie-dialog__footer">
+        <button
+          type="button"
+          class="sf-cookie-banner__btn sf-cookie-banner__btn--secondary"
+          data-sf-cookie-reject
+        >
+          {{ 'sf.cookie_reject_optional' | t }}
+        </button>
+        <button
+          type="button"
+          class="sf-cookie-banner__btn sf-cookie-banner__btn--outline"
+          data-sf-cookie-save
+        >
+          {{ 'sf.cookie_save_prefs' | t }}
+        </button>
+        <button
+          type="button"
+          class="sf-cookie-banner__btn sf-cookie-banner__btn--primary"
+          data-sf-cookie-accept
+        >
+          {{ 'sf.cookie_accept_all' | t }}
+        </button>
+      </footer>
+    </div>
+  </dialog>
+</sf-cookie-consent>
+
+{% stylesheet %}
+  .sf-cookie-banner {
+    position: fixed;
+    inset-block-end: max(16px, env(safe-area-inset-bottom));
+    inset-inline-start: 16px;
+    inset-inline-end: 16px;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+    transition:
+      opacity 0.24s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 0.24s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  @media screen and (min-width: 640px) {
+    .sf-cookie-banner {
+      inset-inline-start: 24px;
+      inset-inline-end: auto;
+      max-width: 520px;
+      width: calc(100vw - 48px);
+    }
+  }
+
+  .sf-cookie-banner.is-open {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .sf-cookie-banner__card {
+    pointer-events: auto;
+    background-color: var(--sf-surface, #FFFFFF);
+    color: var(--sf-ink, #24232A);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-card, 12px);
+    box-shadow: var(--sf-shadow-float);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sf-cookie-banner__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .sf-cookie-banner__eyebrow {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-cookie-banner__links {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: var(--sf-ink-muted, rgb(36 35 42 / 0.62));
+  }
+
+  .sf-cookie-banner__legal-link {
+    color: var(--sf-ink, #24232A);
+    font-weight: 500;
+    text-underline-offset: 2px;
+  }
+
+  .sf-cookie-banner__legal-link:hover {
+    color: var(--sf-orange-text, #B84D0E);
+  }
+
+  .sf-cookie-banner__heading {
+    margin: 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1.25;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-cookie-banner__body {
+    margin: 0;
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-cookie-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 4px;
+  }
+
+  .sf-cookie-banner__btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: var(--sf-radius-sm, 8px);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-cookie-banner__btn--primary {
+    background-color: var(--sf-orange, #FF914D);
+    border: 1px solid var(--sf-orange, #FF914D);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-cookie-banner__btn--primary:hover {
+    background-color: var(--sf-orange-hover, #F27F38);
+    border-color: var(--sf-orange-hover, #F27F38);
+  }
+
+  .sf-cookie-banner__btn--secondary {
+    background-color: var(--sf-tint, #FFF6EE);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-sm, 8px);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-cookie-banner__btn--secondary:hover {
+    border-color: var(--sf-ink, #24232A);
+  }
+
+  .sf-cookie-banner__btn--outline {
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    border-radius: var(--sf-radius-sm, 8px);
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-cookie-banner__btn--outline:hover {
+    border-color: var(--sf-ink, #24232A);
+  }
+
+  .sf-cookie-banner__customize {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 8px 4px;
+    color: var(--sf-orange-text, #B84D0E);
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    margin-inline-start: auto;
+  }
+
+  .sf-cookie-banner__btn:focus-visible,
+  .sf-cookie-banner__customize:focus-visible,
+  .sf-cookie-dialog__close:focus-visible,
+  .sf-cookie-dialog__checkbox:focus-visible {
+    outline: 2px solid var(--sf-ink, #24232A);
+    outline-offset: 2px;
+  }
+
+  .sf-cookie-dialog {
+    padding: 0;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-ink, #24232A);
+    max-width: min(620px, calc(100vw - 24px));
+    width: 100%;
+    max-height: min(88svh, 760px);
+    box-shadow: var(--sf-shadow-float);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-cookie-dialog::backdrop {
+    background: rgb(36 35 42 / 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .sf-cookie-dialog__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+  }
+
+  .sf-cookie-dialog__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .sf-cookie-dialog__title {
+    margin: 4px 0 0;
+    font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    line-height: 1.15;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-cookie-dialog__close {
+    appearance: none;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--sf-radius-sm, 8px);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-surface, #FFFFFF);
+    color: var(--sf-ink, #24232A);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sf-cookie-dialog__close:hover {
+    background-color: var(--sf-tint, #FFF6EE);
+    border-color: var(--sf-ink, #24232A);
+  }
+
+  .sf-cookie-dialog__intro {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-cookie-dialog__intro a {
+    color: var(--sf-orange-text, #B84D0E);
+    font-weight: 500;
+  }
+
+  .sf-cookie-dialog__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sf-cookie-dialog__item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    border-radius: var(--sf-radius-card, 12px);
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-cookie-dialog__item--toggle {
+    cursor: pointer;
+    transition: border-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .sf-cookie-dialog__item--toggle:hover {
+    border-color: var(--sf-ink, #24232A);
+  }
+
+  .sf-cookie-dialog__item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .sf-cookie-dialog__item-title {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--sf-ink, #24232A);
+  }
+
+  .sf-cookie-dialog__always {
+    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: var(--sf-radius-xs, 6px);
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+    white-space: nowrap;
+  }
+
+  .sf-cookie-dialog__checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--sf-ink, #24232A);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .sf-cookie-dialog__item-desc {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
+  }
+
+  .sf-cookie-dialog__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-block-start: 12px;
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-cookie-banner,
+    .sf-cookie-banner__btn,
+    .sf-cookie-dialog__item--toggle {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

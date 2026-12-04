@@ -1,0 +1,26 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "retailers_main": {
+      "type": "sf-retailers",
+      "settings": {
+        "eyebrow": "Rivenditori e B2B",
+        "heading": "Punti vendita e forniture B2B Italia ed Europa",
+        "subheading": "I kit Selfiko sono distribuiti ufficialmente in Italia ed Europa da Gugoltex Group S.r.l. per cartolibrerie, negozi di giochi creativi, concept store e mercerie",
+        "padding-block-start": 48,
+        "padding-block-end": 64
+      }
+    }
+  },
+  "order": [
+    "retailers_main"
+  ]
+}

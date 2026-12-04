@@ -1,0 +1,138 @@
+{% doc %}
+  Renders the animated Davide Venturelli portfolio logo link for the footer.
+
+  @param {string} [id_suffix] - Optional unique suffix appended to the SVG mask ID
+
+  @example
+  {% render 'dv-footer-logo', id_suffix: block.id %}
+{% enddoc %}
+
+{% liquid
+  assign mask_id = 'dv-brush-mask-footer'
+  if id_suffix != blank
+    assign mask_id = mask_id | append: '-' | append: id_suffix
+  endif
+%}
+
+<a
+  href="https://davideventurelli.it"
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Davide Venturelli — Portfolio"
+  title="Davide Venturelli"
+  class="dv-footer-logo"
+>
+  <span class="dv-logo-wrapper">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 144 112"
+      class="dv-logo-svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <mask id="{{ mask_id }}">
+          <path
+            class="dv-logo-brush"
+            d="M 74 8 L 74 58 C 66 42 54 42 42.5 42 C 22 42 16 54 16 68.5 C 16 84 25 96 42.5 96 C 58 96 70 86 73 78 L 86.9 96 L 132 42"
+            stroke="white"
+            stroke-width="50"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+            pathLength="1000"
+          />
+        </mask>
+      </defs>
+      <g fill="currentColor">
+        <path
+          d="M67.40 12.01 L66.64 12.37 L66.17 13.37 L66.26 40.37 L67.11 42.37 L80.77 58.37 L81.40 59.01 L81.90 58.37 L81.92 57.37 L81.71 12.37 L80.40 12.00 Z"
+          fill-rule="evenodd"
+        />
+        <path
+          d="M37.40 38.29 L31.40 39.95 L27.40 41.89 L24.40 43.90 L20.55 47.37 L17.99 50.37 L14.08 57.37 L12.16 65.37 L12.01 69.37 L12.46 73.37 L13.04 76.37 L14.93 81.37 L17.13 85.37 L19.40 88.23 L21.40 90.43 L25.40 93.76 L30.40 96.59 L37.40 98.81 L44.40 99.33 L50.40 98.65 L54.40 97.53 L58.40 95.77 L64.72 91.37 L67.68 88.37 L70.49 84.37 L68.64 81.37 L60.40 70.84 L59.40 70.33 L57.70 75.37 L56.47 77.37 L53.40 80.64 L50.40 82.54 L46.40 83.76 L40.40 83.73 L37.40 82.80 L33.40 80.37 L30.40 77.01 L28.93 74.37 L27.98 71.37 L27.90 66.37 L28.99 62.37 L30.07 60.37 L32.40 57.37 L35.40 55.11 L38.40 53.88 L43.40 52.96 L46.40 53.08 L50.24 54.37 L53.40 56.31 L55.44 58.37 L63.26 68.37 L86.40 98.31 L87.40 98.27 L131.75 44.37 L131.40 43.92 L112.40 43.83 L108.05 48.37 L87.40 73.12 L86.40 72.76 L66.46 47.37 L61.40 42.94 L56.40 40.03 L50.40 38.11 L43.40 37.71 Z"
+          fill-rule="evenodd"
+        />
+      </g>
+      <g class="dv-logo-painted" mask="url(#{{ mask_id }})" fill="#a87ffb">
+        <path
+          d="M67.40 12.01 L66.64 12.37 L66.17 13.37 L66.26 40.37 L67.11 42.37 L80.77 58.37 L81.40 59.01 L81.90 58.37 L81.92 57.37 L81.71 12.37 L80.40 12.00 Z"
+          fill-rule="evenodd"
+        />
+        <path
+          d="M37.40 38.29 L31.40 39.95 L27.40 41.89 L24.40 43.90 L20.55 47.37 L17.99 50.37 L14.08 57.37 L12.16 65.37 L12.01 69.37 L12.46 73.37 L13.04 76.37 L14.93 81.37 L17.13 85.37 L19.40 88.23 L21.40 90.43 L25.40 93.76 L30.40 96.59 L37.40 98.81 L44.40 99.33 L50.40 98.65 L54.40 97.53 L58.40 95.77 L64.72 91.37 L67.68 88.37 L70.49 84.37 L68.64 81.37 L60.40 70.84 L59.40 70.33 L57.70 75.37 L56.47 77.37 L53.40 80.64 L50.40 82.54 L46.40 83.76 L40.40 83.73 L37.40 82.80 L33.40 80.37 L30.40 77.01 L28.93 74.37 L27.98 71.37 L27.90 66.37 L28.99 62.37 L30.07 60.37 L32.40 57.37 L35.40 55.11 L38.40 53.88 L43.40 52.96 L46.40 53.08 L50.24 54.37 L53.40 56.31 L55.44 58.37 L63.26 68.37 L86.40 98.31 L87.40 98.27 L131.75 44.37 L131.40 43.92 L112.40 43.83 L108.05 48.37 L87.40 73.12 L86.40 72.76 L66.46 47.37 L61.40 42.94 L56.40 40.03 L50.40 38.11 L43.40 37.71 Z"
+          fill-rule="evenodd"
+        />
+      </g>
+    </svg>
+  </span>
+</a>
+
+{% stylesheet %}
+  .dv-footer-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    padding: 4px;
+    border-radius: 4px;
+    color: var(--color-utilities, var(--color-foreground-muted));
+    text-decoration: none;
+    user-select: none;
+    transition: color 200ms ease, background-color 200ms ease;
+  }
+
+  .dv-footer-logo:is(:hover, :focus-visible) {
+    color: var(--color-foreground);
+    background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
+  }
+
+  .dv-logo-wrapper {
+    width: 1.55em;
+    height: 1.25em;
+    min-width: 1.55em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .dv-logo-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+
+  .dv-logo-brush {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    transition: stroke-dashoffset 0.6s ease-out;
+  }
+
+  .dv-logo-painted {
+    opacity: 0;
+    filter: drop-shadow(0 0 6px rgba(179, 136, 255, 0.7));
+    transition: opacity 0.3s ease;
+  }
+
+  .dv-footer-logo:is(:hover, :focus-visible) .dv-logo-painted {
+    opacity: 1;
+  }
+
+  .dv-footer-logo:is(:hover, :focus-visible) .dv-logo-brush {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1.6s cubic-bezier(0.25, 1, 0.35, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dv-logo-brush {
+      stroke-dashoffset: 0;
+      transition: none;
+    }
+
+    .dv-logo-painted {
+      transition: opacity 0.2s ease;
+    }
+  }
+{% endstylesheet %}
