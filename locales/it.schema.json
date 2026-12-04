@@ -712,6 +712,8 @@
     "sf_hero_alt_text": "Testo alternativo accessibile",
     "sf_hero_show_overlay": "Mostra testo e pulsanti sopra l'immagine",
     "sf_hero_overlay_position": "Posizione testo sovrapposto",
+    "sf_hero_overlay_tone": "Contrasto testo su desktop",
+    "sf_hero_show_secondary_cta": "Mostra secondo pulsante (Crea il tuo Tris)",
     "sf_surface_style": "Stile superficie"
   },
   "options": {
@@ -997,6 +999,9 @@
     "direction_top_start": "In alto a sinistra",
     "sf_hero_width_full": "A tutta ampiezza",
     "sf_hero_width_contained": "Contenuto incorniciato",
+    "sf_hero_pos_top_center": "In alto al centro",
+    "sf_hero_tone_light": "Testo chiaro su velo scuro",
+    "sf_hero_tone_dark": "Testo scuro su sfondo luminoso",
     "sf_surface_light": "Chiaro crema",
     "sf_surface_dark": "Scuro antracite"
   },

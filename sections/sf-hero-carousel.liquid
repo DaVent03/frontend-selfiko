@@ -1,10 +1,11 @@
 {% comment %}
-  Section contract: Full-width campaign Hero Carousel inspired by selfiko.com
-  and styled with Knit your SELF design tokens (#FAF7F4 cream canvas, #E7DFD8
-  hairline borders, #24232A ink, Plus Jakarta Sans + DM Sans, continuous #FF914D
-  orange progress indicator). Supports art-directed desktop + mobile hero images
-  (with 5 bundled non-SpongeBob Selfiko slides) and optional localized HTML
-  overlays per slide.
+  Section contract: Full-width bilingual (IT/EN) campaign Hero Carousel inspired
+  by selfiko.com and styled with Knit your SELF design tokens (#FAF7F4 cream
+  canvas, #E7DFD8 hairline borders, #24232A ink, Plus Jakarta Sans + DM Sans,
+  continuous #FF914D orange progress indicator). Uses clean text-free Selfiko
+  artwork paired with native translatable HTML headlines and CTAs (desktop
+  negative-space overlay with measured scrim; clean image-over-copy stack on
+  mobile so characters are never covered).
   @example
   Place at the top of templates/index.json with 2-6 slide blocks.
 {% endcomment %}
@@ -17,7 +18,7 @@
   assign autoplay_ms = section.settings.autoplay_speed | default: 5 | times: 1000
   assign has_visible_h1 = false
   for block in slide_blocks
-    if block.settings.show_overlay and block.settings.heading != blank
+    if block.settings.show_overlay
       assign has_visible_h1 = true
       break
     endif
@@ -52,39 +53,103 @@
             <div class="sf-hero-carousel__track" data-sf-hero-track>
               {%- for block in slide_blocks -%}
                 {% liquid
-                  assign desktop_asset = blank
-                  assign mobile_asset = blank
-                  assign default_alt = 'Selfiko kit amigurumi per principianti'
+                  assign slide_asset = blank
+                  assign focal_mobile = 'center center'
+                  assign default_eyebrow = ''
+                  assign default_heading = ''
+                  assign default_subheading = ''
+                  assign default_cta = ''
+                  assign default_alt = ''
 
                   case block.settings.bundled_slide
                     when 'sinco'
-                      assign desktop_asset = 'sf-hero-sinco-desktop.webp'
-                      assign mobile_asset = 'sf-hero-sinco-mobile.webp'
-                      assign default_alt = 'Kit amigurumi Sinco lo scoiattolo Selfiko'
+                      assign slide_asset = 'sf-hero-sinco.jpg'
+                      assign focal_mobile = '78% center'
+                      assign default_eyebrow = 'sf.hero_slide_sinco_eyebrow' | t
+                      assign default_heading = 'sf.hero_slide_sinco_heading' | t
+                      assign default_subheading = 'sf.hero_slide_sinco_subheading' | t
+                      assign default_cta = 'sf.hero_slide_sinco_cta' | t
+                      assign default_alt = 'sf.hero_slide_sinco_alt' | t
                     when 'christmas-packs'
-                      assign desktop_asset = 'sf-hero-christmas-packs-desktop.webp'
-                      assign mobile_asset = 'sf-hero-christmas-packs-mobile.webp'
-                      assign default_alt = 'Collezione Natale Selfiko: Omino di Pan di Zenzero, Pupazzo di Neve e Babbo Natale'
+                      assign slide_asset = 'sf-hero-christmas-packs.jpg'
+                      assign focal_mobile = 'center 75%'
+                      assign default_eyebrow = 'sf.hero_slide_christmas_packs_eyebrow' | t
+                      assign default_heading = 'sf.hero_slide_christmas_packs_heading' | t
+                      assign default_subheading = 'sf.hero_slide_christmas_packs_subheading' | t
+                      assign default_cta = 'sf.hero_slide_christmas_packs_cta' | t
+                      assign default_alt = 'sf.hero_slide_christmas_packs_alt' | t
                     when 'christmas-scene'
-                      assign desktop_asset = 'sf-hero-christmas-scene-desktop.webp'
-                      assign mobile_asset = 'sf-hero-christmas-scene-mobile.webp'
-                      assign default_alt = 'Kit amigurumi natalizi Selfiko nel villaggio innevato'
+                      assign slide_asset = 'sf-hero-christmas-scene.jpg'
+                      assign focal_mobile = 'center 75%'
+                      assign default_eyebrow = 'sf.hero_slide_christmas_scene_eyebrow' | t
+                      assign default_heading = 'sf.hero_slide_christmas_scene_heading' | t
+                      assign default_subheading = 'sf.hero_slide_christmas_scene_subheading' | t
+                      assign default_cta = 'sf.hero_slide_christmas_scene_cta' | t
+                      assign default_alt = 'sf.hero_slide_christmas_scene_alt' | t
                     when 'halloween-packs'
-                      assign desktop_asset = 'sf-hero-halloween-packs-desktop.webp'
-                      assign mobile_asset = 'sf-hero-halloween-packs-mobile.webp'
-                      assign default_alt = 'Collezione Gotica Selfiko: Fantasmino, Streghetta e Pipistrello'
+                      assign slide_asset = 'sf-hero-halloween-packs.jpg'
+                      assign focal_mobile = '78% 62%'
+                      assign default_eyebrow = 'sf.hero_slide_halloween_packs_eyebrow' | t
+                      assign default_heading = 'sf.hero_slide_halloween_packs_heading' | t
+                      assign default_subheading = 'sf.hero_slide_halloween_packs_subheading' | t
+                      assign default_cta = 'sf.hero_slide_halloween_packs_cta' | t
+                      assign default_alt = 'sf.hero_slide_halloween_packs_alt' | t
                     when 'halloween-scene'
-                      assign desktop_asset = 'sf-hero-halloween-scene-desktop.webp'
-                      assign mobile_asset = 'sf-hero-halloween-scene-mobile.webp'
-                      assign default_alt = 'Kit amigurumi Collezione Gotica Selfiko per principianti'
+                      assign slide_asset = 'sf-hero-halloween-scene.jpg'
+                      assign focal_mobile = '76% 65%'
+                      assign default_eyebrow = 'sf.hero_slide_halloween_scene_eyebrow' | t
+                      assign default_heading = 'sf.hero_slide_halloween_scene_heading' | t
+                      assign default_subheading = 'sf.hero_slide_halloween_scene_subheading' | t
+                      assign default_cta = 'sf.hero_slide_halloween_scene_cta' | t
+                      assign default_alt = 'sf.hero_slide_halloween_scene_alt' | t
                     when 'flatlay-pengu'
-                      assign desktop_asset = 'sf-flatlay-pengu.jpg'
-                      assign mobile_asset = 'sf-flatlay-pengu.jpg'
-                      assign default_alt = 'Contenuto della busta kit Selfiko Pingu'
+                      assign slide_asset = 'sf-flatlay-pengu.jpg'
+                      assign focal_mobile = 'center center'
+                      assign default_eyebrow = 'sf.hero_slide_sinco_eyebrow' | t
+                      assign default_heading = 'sf.hero_slide_sinco_heading' | t
+                      assign default_subheading = 'sf.hero_slide_sinco_subheading' | t
+                      assign default_cta = 'sf.hero_slide_sinco_cta' | t
+                      assign default_alt = 'sf.hero_slide_sinco_alt' | t
                   endcase
 
-                  assign slide_alt = block.settings.alt_text | default: block.settings.heading | default: default_alt
+                  assign resolved_eyebrow = block.settings.eyebrow | strip
+                  if resolved_eyebrow == blank
+                    assign resolved_eyebrow = default_eyebrow
+                  endif
+
+                  assign resolved_heading = block.settings.heading | strip
+                  if resolved_heading == blank
+                    assign resolved_heading = default_heading
+                  endif
+
+                  assign resolved_subheading = block.settings.subheading | strip
+                  if resolved_subheading == blank
+                    assign resolved_subheading = default_subheading
+                  endif
+
+                  assign resolved_cta = block.settings.cta_label | strip
+                  if resolved_cta == blank
+                    assign resolved_cta = default_cta
+                  endif
+
+                  assign resolved_secondary_cta = block.settings.secondary_cta_label | strip
+                  if resolved_secondary_cta == blank and block.settings.show_secondary_cta
+                    assign resolved_secondary_cta = 'sf.hero_slide_secondary_tris' | t
+                  endif
+
+                  assign slide_alt = block.settings.alt_text | strip
+                  if slide_alt == blank
+                    assign slide_alt = default_alt | default: resolved_heading
+                  endif
+
                   assign slide_link = block.settings.link | strip
+                  if slide_link == blank
+                    assign slide_link = routes.all_products_collection_url
+                  endif
+
+                  assign overlay_pos = block.settings.overlay_position | default: 'left'
+                  assign overlay_tone = block.settings.overlay_tone | default: 'light'
+
                   assign is_first = forloop.first
                   assign img_loading = 'lazy'
                   assign img_priority = 'auto'
@@ -95,7 +160,8 @@
                 %}
 
                 <div
-                  class="sf-hero-carousel__slide{% if is_first %} is-active{% endif %}{% if block.settings.show_overlay %} has-overlay{% endif %}"
+                  class="sf-hero-carousel__slide{% if is_first %} is-active{% endif %}{% if block.settings.show_overlay %} has-overlay{% endif %} sf-hero-carousel__slide--pos-{{ overlay_pos }} sf-hero-carousel__slide--tone-{{ overlay_tone }}"
+                  style="--sf-hero-focal-mobile: {{ focal_mobile }};"
                   data-sf-hero-slide="{{ forloop.index0 }}"
                   role="group"
                   aria-roledescription="slide"
@@ -103,7 +169,7 @@
                   aria-hidden="{% if is_first %}false{% else %}true{% endif %}"
                   {{ block.shopify_attributes }}
                 >
-                  {%- if slide_link != blank and block.settings.show_overlay == false -%}
+                  {%- if block.settings.show_overlay == false -%}
                     <a
                       href="{{ slide_link }}"
                       class="sf-hero-carousel__slide-link"
@@ -111,89 +177,89 @@
                     >
                   {%- endif -%}
 
-                  <picture class="sf-hero-carousel__picture">
-                    {%- if block.settings.image_mobile != blank -%}
-                      <source
-                        media="(max-width: 749px)"
-                        srcset="{{ block.settings.image_mobile | image_url: width: 540 }} 540w, {{ block.settings.image_mobile | image_url: width: 750 }} 750w, {{ block.settings.image_mobile | image_url: width: 960 }} 960w"
-                        sizes="100vw"
-                      >
-                    {%- elsif mobile_asset != blank -%}
-                      <source
-                        media="(max-width: 749px)"
-                        srcset="{{ mobile_asset | asset_url }}"
-                      >
-                    {%- endif -%}
+                  <div class="sf-hero-carousel__media">
+                    <picture class="sf-hero-carousel__picture">
+                      {%- if block.settings.image_mobile != blank -%}
+                        <source
+                          media="(max-width: 749px)"
+                          srcset="{{ block.settings.image_mobile | image_url: width: 540 }} 540w, {{ block.settings.image_mobile | image_url: width: 750 }} 750w, {{ block.settings.image_mobile | image_url: width: 960 }} 960w"
+                          sizes="100vw"
+                        >
+                      {%- endif -%}
 
-                    {%- if block.settings.image_desktop != blank -%}
-                      {{
-                        block.settings.image_desktop
-                        | image_url: width: 1950
-                        | image_tag:
-                          width: block.settings.image_desktop.width,
-                          height: block.settings.image_desktop.height,
-                          widths: '750, 1080, 1440, 1950',
-                          sizes: '100vw',
-                          loading: img_loading,
-                          fetchpriority: img_priority,
-                          class: 'sf-hero-carousel__img',
-                          alt: block.settings.image_desktop.alt | default: slide_alt | escape
-                      }}
-                    {%- elsif desktop_asset != blank -%}
-                      <img
-                        src="{{ desktop_asset | asset_url }}"
-                        alt="{{ slide_alt | escape }}"
-                        width="1950"
-                        height="876"
-                        loading="{{ img_loading }}"
-                        fetchpriority="{{ img_priority }}"
-                        class="sf-hero-carousel__img"
-                      >
-                    {%- else -%}
-                      {{ 'lifestyle-1' | placeholder_svg_tag: 'sf-hero-carousel__img sf-hero-carousel__placeholder' }}
+                      {%- if block.settings.image_desktop != blank -%}
+                        {{
+                          block.settings.image_desktop
+                          | image_url: width: 1920
+                          | image_tag:
+                            width: block.settings.image_desktop.width,
+                            height: block.settings.image_desktop.height,
+                            widths: '750, 1080, 1440, 1920',
+                            sizes: '100vw',
+                            loading: img_loading,
+                            fetchpriority: img_priority,
+                            class: 'sf-hero-carousel__img',
+                            alt: block.settings.image_desktop.alt | default: slide_alt | escape
+                        }}
+                      {%- elsif slide_asset != blank -%}
+                        <img
+                          src="{{ slide_asset | asset_url }}"
+                          alt="{{ slide_alt | escape }}"
+                          width="1920"
+                          height="1080"
+                          loading="{{ img_loading }}"
+                          fetchpriority="{{ img_priority }}"
+                          class="sf-hero-carousel__img"
+                        >
+                      {%- else -%}
+                        {{ 'lifestyle-1' | placeholder_svg_tag: 'sf-hero-carousel__img sf-hero-carousel__placeholder' }}
+                      {%- endif -%}
+                    </picture>
+
+                    {%- if block.settings.show_overlay -%}
+                      <div class="sf-hero-carousel__scrim" aria-hidden="true"></div>
                     {%- endif -%}
-                  </picture>
+                  </div>
 
                   {%- if block.settings.show_overlay -%}
-                    <div class="sf-hero-carousel__scrim" aria-hidden="true"></div>
-                    <div class="sf-hero-carousel__overlay sf-hero-carousel__overlay--{{ block.settings.overlay_position | default: 'left' }}">
+                    <div class="sf-hero-carousel__overlay">
                       <div class="sf-hero-carousel__overlay-inner">
-                        {%- if block.settings.eyebrow != blank -%}
-                          <span class="sf-hero-carousel__eyebrow">{{ block.settings.eyebrow | escape }}</span>
+                        {%- if resolved_eyebrow != blank -%}
+                          <span class="sf-hero-carousel__eyebrow">{{ resolved_eyebrow | escape }}</span>
                         {%- endif -%}
 
-                        {%- if block.settings.heading != blank -%}
+                        {%- if resolved_heading != blank -%}
                           {%- if is_first -%}
-                            <h1 class="sf-hero-carousel__heading">{{ block.settings.heading | escape }}</h1>
+                            <h1 class="sf-hero-carousel__heading">{{ resolved_heading | escape }}</h1>
                           {%- else -%}
-                            <h2 class="sf-hero-carousel__heading">{{ block.settings.heading | escape }}</h2>
+                            <h2 class="sf-hero-carousel__heading">{{ resolved_heading | escape }}</h2>
                           {%- endif -%}
                         {%- endif -%}
 
-                        {%- if block.settings.subheading != blank -%}
-                          <p class="sf-hero-carousel__subheading">{{ block.settings.subheading | escape }}</p>
+                        {%- if resolved_subheading != blank -%}
+                          <p class="sf-hero-carousel__subheading">{{ resolved_subheading | escape }}</p>
                         {%- endif -%}
 
-                        {%- if block.settings.cta_label != blank or block.settings.secondary_cta_label != blank -%}
+                        {%- if resolved_cta != blank or resolved_secondary_cta != blank -%}
                           <div class="sf-hero-carousel__actions">
-                            {%- if block.settings.cta_label != blank -%}
+                            {%- if resolved_cta != blank -%}
                               <a
-                                href="{{ slide_link | default: routes.all_products_collection_url }}"
+                                href="{{ slide_link }}"
                                 class="sf-hero-carousel__btn sf-hero-carousel__btn--primary"
                               >
-                                <span>{{ block.settings.cta_label | escape }}</span>
+                                <span>{{ resolved_cta | escape }}</span>
                                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                                   <path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
                               </a>
                             {%- endif -%}
 
-                            {%- if block.settings.secondary_cta_label != blank -%}
+                            {%- if resolved_secondary_cta != blank -%}
                               <a
                                 href="{{ block.settings.secondary_cta_link | default: '#sf-bundle-builder' }}"
                                 class="sf-hero-carousel__btn sf-hero-carousel__btn--secondary"
                               >
-                                <span>{{ block.settings.secondary_cta_label | escape }}</span>
+                                <span>{{ resolved_secondary_cta | escape }}</span>
                               </a>
                             {%- endif -%}
                           </div>
@@ -202,7 +268,7 @@
                     </div>
                   {%- endif -%}
 
-                  {%- if slide_link != blank and block.settings.show_overlay == false -%}
+                  {%- if block.settings.show_overlay == false -%}
                     </a>
                   {%- endif -%}
                 </div>
@@ -372,8 +438,10 @@
     position: relative;
     flex: 0 0 100%;
     min-width: 100%;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
-    background-color: var(--sf-cream, #FAF7F4);
+    background-color: var(--sf-surface, #FFFFFF);
   }
 
   .sf-hero-carousel__slide-link {
@@ -389,19 +457,16 @@
     outline-offset: -3px;
   }
 
+  .sf-hero-carousel__media {
+    position: relative;
+    width: 100%;
+  }
+
   .sf-hero-carousel__picture {
     display: block;
     width: 100%;
-    aspect-ratio: 468 / 655;
-    max-height: 78svh;
+    aspect-ratio: 16 / 10;
     overflow: hidden;
-  }
-
-  @media screen and (min-width: 750px) {
-    .sf-hero-carousel__picture {
-      aspect-ratio: 1950 / 876;
-      max-height: min(680px, 78svh);
-    }
   }
 
   .sf-hero-carousel__img {
@@ -409,93 +474,65 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
+    object-position: var(--sf-hero-focal-mobile, center center);
   }
 
   .sf-hero-carousel__placeholder {
     background-color: var(--sf-tint, #FFF6EE);
   }
 
-  /* Optional localized HTML overlay (used when merchant uploads clean photography) */
   .sf-hero-carousel__scrim {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      90deg,
-      rgb(36 35 42 / 0.72) 0%,
-      rgb(36 35 42 / 0.38) 52%,
-      rgb(36 35 42 / 0.08) 100%
-    );
-    pointer-events: none;
+    display: none;
   }
 
+  /* Mobile: clean stacked editorial copy below the image so plushies are never covered */
   .sf-hero-carousel__overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    padding: 24px;
-    z-index: 2;
-  }
-
-  @media screen and (min-width: 960px) {
-    .sf-hero-carousel__overlay {
-      padding: 40px 64px;
-    }
-  }
-
-  .sf-hero-carousel__overlay--center {
-    justify-content: center;
-    text-align: center;
-  }
-
-  .sf-hero-carousel__overlay--right {
-    justify-content: flex-end;
+    padding: 20px 24px 24px;
+    background-color: var(--sf-surface, #FFFFFF);
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
+    color: var(--sf-ink, #24232A);
+    flex: 1 1 auto;
   }
 
   .sf-hero-carousel__overlay-inner {
     max-width: 34rem;
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    color: #FFFFFF;
-  }
-
-  .sf-hero-carousel__overlay--center .sf-hero-carousel__overlay-inner {
-    align-items: center;
+    align-items: flex-start;
+    gap: 10px;
   }
 
   .sf-hero-carousel__eyebrow {
     font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    color: var(--sf-tint, #FFF6EE);
+    color: var(--sf-orange-text, #B84D0E);
   }
 
   .sf-hero-carousel__heading {
     margin: 0;
     font-family: var(--sf-font-display, 'Plus Jakarta Sans', sans-serif);
     font-weight: 600;
-    font-size: clamp(1.75rem, 3.8vw, 3.25rem);
-    line-height: 1.08;
+    font-size: clamp(1.5rem, 6vw, 1.875rem);
+    line-height: 1.12;
     letter-spacing: -0.02em;
-    color: #FFFFFF;
+    color: var(--sf-ink, #24232A);
     text-wrap: balance;
   }
 
   .sf-hero-carousel__subheading {
     margin: 0;
     font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
-    font-size: clamp(0.9375rem, 1.3vw, 1.0625rem);
+    font-size: 0.9375rem;
     line-height: 1.5;
-    color: rgb(250 247 244 / 0.92);
+    color: var(--sf-ink-secondary, rgb(36 35 42 / 0.78));
   }
 
   .sf-hero-carousel__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     margin-block-start: 4px;
   }
 
@@ -505,7 +542,7 @@
     justify-content: center;
     gap: 8px;
     min-height: 44px;
-    padding: 0 24px;
+    padding: 0 22px;
     border-radius: var(--sf-radius-pill, 9999px);
     font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
     font-size: 0.9375rem;
@@ -535,8 +572,8 @@
   }
 
   .sf-hero-carousel__btn--secondary {
-    background-color: rgb(255 255 255 / 0.94);
-    border: 1px solid #FFFFFF;
+    background-color: var(--sf-surface, #FFFFFF);
+    border: 1px solid var(--sf-ink, #24232A);
     color: var(--sf-ink, #24232A);
   }
 
@@ -545,8 +582,158 @@
   }
 
   .sf-hero-carousel__btn:focus-visible {
-    outline: 2px solid #FFFFFF;
+    outline: 2px solid var(--sf-ink, #24232A);
     outline-offset: 2px;
+  }
+
+  /* Desktop (>= 750px): full-bleed widescreen campaign banner with positioned negative-space overlay */
+  @media screen and (min-width: 750px) {
+    .sf-hero-carousel__slide {
+      display: block;
+    }
+
+    .sf-hero-carousel__picture {
+      aspect-ratio: 16 / 9;
+      max-height: min(640px, 78svh);
+    }
+
+    .sf-hero-carousel__img {
+      object-position: center center;
+    }
+
+    .sf-hero-carousel__scrim {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .sf-hero-carousel__slide--pos-left.sf-hero-carousel__slide--tone-light .sf-hero-carousel__scrim {
+      background: linear-gradient(
+        90deg,
+        rgb(20 18 24 / 0.72) 0%,
+        rgb(20 18 24 / 0.42) 44%,
+        rgb(20 18 24 / 0) 70%
+      );
+    }
+
+    .sf-hero-carousel__slide--pos-top-center.sf-hero-carousel__slide--tone-light .sf-hero-carousel__scrim {
+      background: linear-gradient(
+        180deg,
+        rgb(18 16 24 / 0.76) 0%,
+        rgb(18 16 24 / 0.44) 38%,
+        rgb(18 16 24 / 0) 64%
+      );
+    }
+
+    .sf-hero-carousel__slide--pos-right.sf-hero-carousel__slide--tone-light .sf-hero-carousel__scrim {
+      background: linear-gradient(
+        270deg,
+        rgb(20 18 24 / 0.72) 0%,
+        rgb(20 18 24 / 0.42) 44%,
+        rgb(20 18 24 / 0) 70%
+      );
+    }
+
+    .sf-hero-carousel__slide--tone-dark .sf-hero-carousel__scrim {
+      background: none;
+    }
+
+    .sf-hero-carousel__overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      padding: 36px 80px;
+      background-color: transparent;
+      border-block-start: 0;
+    }
+
+    .sf-hero-carousel__slide--pos-left .sf-hero-carousel__overlay {
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .sf-hero-carousel__slide--pos-top-center .sf-hero-carousel__overlay {
+      justify-content: center;
+      align-items: flex-start;
+      padding-block-start: clamp(24px, 4.2vw, 48px);
+      text-align: center;
+    }
+
+    .sf-hero-carousel__slide--pos-top-center .sf-hero-carousel__overlay-inner {
+      align-items: center;
+      max-width: 42rem;
+    }
+
+    .sf-hero-carousel__slide--pos-right .sf-hero-carousel__overlay {
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .sf-hero-carousel__overlay-inner {
+      max-width: 31rem;
+      gap: 12px;
+    }
+
+    .sf-hero-carousel__heading {
+      font-size: clamp(1.85rem, 3.2vw, 2.875rem);
+      line-height: 1.08;
+    }
+
+    .sf-hero-carousel__subheading {
+      font-size: clamp(0.9375rem, 1.25vw, 1.0625rem);
+      max-width: 46ch;
+    }
+
+    /* Light text on dark atmospheric scrim */
+    .sf-hero-carousel__slide--tone-light .sf-hero-carousel__eyebrow {
+      color: var(--sf-orange, #FF914D);
+    }
+
+    .sf-hero-carousel__slide--tone-light .sf-hero-carousel__heading {
+      color: #FFFFFF;
+    }
+
+    .sf-hero-carousel__slide--tone-light .sf-hero-carousel__subheading {
+      color: rgb(250 247 244 / 0.92);
+    }
+
+    .sf-hero-carousel__slide--tone-light .sf-hero-carousel__btn--secondary {
+      background-color: rgb(255 255 255 / 0.94);
+      border-color: #FFFFFF;
+      color: var(--sf-ink, #24232A);
+    }
+
+    .sf-hero-carousel__slide--tone-light .sf-hero-carousel__btn:focus-visible {
+      outline-color: #FFFFFF;
+    }
+
+    /* Dark ink on bright warm backdrops (e.g., orange Halloween sky) */
+    .sf-hero-carousel__slide--tone-dark .sf-hero-carousel__eyebrow {
+      color: var(--sf-ink, #24232A);
+      opacity: 0.8;
+    }
+
+    .sf-hero-carousel__slide--tone-dark .sf-hero-carousel__heading {
+      color: var(--sf-ink, #24232A);
+    }
+
+    .sf-hero-carousel__slide--tone-dark .sf-hero-carousel__subheading {
+      color: rgb(36 35 42 / 0.88);
+    }
+
+    .sf-hero-carousel__slide--tone-dark .sf-hero-carousel__btn--primary {
+      background-color: var(--sf-ink, #24232A);
+      border-color: var(--sf-ink, #24232A);
+      color: #FFFFFF;
+    }
+
+    .sf-hero-carousel__slide--tone-dark .sf-hero-carousel__btn--primary:is(:hover, :focus-visible) {
+      background-color: #141318;
+      border-color: #141318;
+    }
   }
 
   /* Floating Prev/Next arrows on desktop */
@@ -601,6 +788,7 @@
   .sf-hero-carousel__controls {
     width: 100%;
     background-color: var(--sf-cream, #FAF7F4);
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
     padding: 12px 24px;
   }
 
@@ -612,6 +800,7 @@
 
   .sf-hero-carousel--contained .sf-hero-carousel__controls {
     padding-inline: 0;
+    border-block-start: 0;
   }
 
   .sf-hero-carousel__controls-inner {
@@ -673,7 +862,6 @@
     border-radius: 4px;
   }
 
-  /* Signature continuous orange progress track */
   .sf-hero-carousel__progress {
     display: none;
   }
@@ -889,7 +1077,7 @@
           "type": "checkbox",
           "id": "show_overlay",
           "label": "t:settings.sf_hero_show_overlay",
-          "default": false
+          "default": true
         },
         {
           "type": "select",
@@ -897,10 +1085,21 @@
           "label": "t:settings.sf_hero_overlay_position",
           "options": [
             { "value": "left", "label": "t:options.left" },
-            { "value": "center", "label": "t:options.center" },
+            { "value": "top-center", "label": "t:options.sf_hero_pos_top_center" },
             { "value": "right", "label": "t:options.right" }
           ],
           "default": "left",
+          "visible_if": "{{ block.settings.show_overlay }}"
+        },
+        {
+          "type": "select",
+          "id": "overlay_tone",
+          "label": "t:settings.sf_hero_overlay_tone",
+          "options": [
+            { "value": "light", "label": "t:options.sf_hero_tone_light" },
+            { "value": "dark", "label": "t:options.sf_hero_tone_dark" }
+          ],
+          "default": "light",
           "visible_if": "{{ block.settings.show_overlay }}"
         },
         {
@@ -928,6 +1127,13 @@
           "visible_if": "{{ block.settings.show_overlay }}"
         },
         {
+          "type": "checkbox",
+          "id": "show_secondary_cta",
+          "label": "t:settings.sf_hero_show_secondary_cta",
+          "default": false,
+          "visible_if": "{{ block.settings.show_overlay }}"
+        },
+        {
           "type": "text",
           "id": "secondary_cta_label",
           "label": "t:settings.secondary_cta_label",
@@ -950,40 +1156,51 @@
           "type": "slide",
           "settings": {
             "bundled_slide": "sinco",
-            "alt_text": "Kit amigurumi Sinco lo scoiattolo Selfiko",
-            "link": "shopify://collections/all"
+            "link": "shopify://collections/all",
+            "show_overlay": true,
+            "overlay_position": "left",
+            "overlay_tone": "light",
+            "show_secondary_cta": true
           }
         },
         {
           "type": "slide",
           "settings": {
             "bundled_slide": "christmas-packs",
-            "alt_text": "Collezione Natale Selfiko con buste e kit amigurumi",
-            "link": "shopify://collections/all"
+            "link": "shopify://collections/all",
+            "show_overlay": true,
+            "overlay_position": "top-center",
+            "overlay_tone": "light"
           }
         },
         {
           "type": "slide",
           "settings": {
             "bundled_slide": "christmas-scene",
-            "alt_text": "Kit amigurumi natalizi Selfiko per principianti",
-            "link": "shopify://collections/all"
+            "link": "shopify://collections/all",
+            "show_overlay": true,
+            "overlay_position": "top-center",
+            "overlay_tone": "light"
           }
         },
         {
           "type": "slide",
           "settings": {
             "bundled_slide": "halloween-packs",
-            "alt_text": "Collezione Gotica Selfiko con buste e kit amigurumi",
-            "link": "shopify://collections/all"
+            "link": "shopify://collections/all",
+            "show_overlay": true,
+            "overlay_position": "left",
+            "overlay_tone": "light"
           }
         },
         {
           "type": "slide",
           "settings": {
             "bundled_slide": "halloween-scene",
-            "alt_text": "Kit amigurumi Collezione Gotica Selfiko",
-            "link": "shopify://collections/all"
+            "link": "shopify://collections/all",
+            "show_overlay": true,
+            "overlay_position": "left",
+            "overlay_tone": "dark"
           }
         }
       ]

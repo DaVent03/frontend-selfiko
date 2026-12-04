@@ -1,0 +1,12 @@
+{
+  "name": "selfiko-shopify-theme-preview",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node preview-server.mjs",
+    "start": "node preview-server.mjs",
+    "build": "node --check preview-server.mjs && node --check assets/sf-hero-carousel.js",
+    "lint": "node --check preview-server.mjs && node --check assets/sf-hero-carousel.js"
+  }
+}

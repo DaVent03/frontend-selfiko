@@ -6,3 +6,8 @@ products_export_1.csv
 .theme-check.yml
 SELFIKO-FRONTEND-ROADMAP.md
 .git/*
+package.json
+package-lock.json
+node_modules/*
+preview-server.mjs
+

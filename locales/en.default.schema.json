@@ -781,6 +781,9 @@
     "below_media": "Below media",
     "sf_hero_width_full": "Full width",
     "sf_hero_width_contained": "Framed container",
+    "sf_hero_pos_top_center": "Top center",
+    "sf_hero_tone_light": "Light text on dark scrim",
+    "sf_hero_tone_dark": "Dark text on bright scene",
     "sf_surface_light": "Warm light",
     "sf_surface_dark": "Deep charcoal"
   },
@@ -1333,6 +1336,8 @@
     "sf_hero_alt_text": "Accessible alt text",
     "sf_hero_show_overlay": "Show HTML text and buttons over image",
     "sf_hero_overlay_position": "Overlay alignment",
+    "sf_hero_overlay_tone": "Desktop overlay contrast",
+    "sf_hero_show_secondary_cta": "Show secondary button (Build your Trio)",
     "sf_surface_style": "Surface style"
   },
   "text_defaults": {

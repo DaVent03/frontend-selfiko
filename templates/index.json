@@ -16,45 +16,56 @@
           "type": "slide",
           "settings": {
             "bundled_slide": "sinco",
-            "alt_text": "Kit amigurumi Sinco lo scoiattolo Selfiko",
             "link": "shopify://collections/all",
-            "show_overlay": false
+            "show_overlay": true,
+            "overlay_position": "left",
+            "overlay_tone": "light",
+            "show_secondary_cta": true,
+            "secondary_cta_link": "#sf-bundle-builder"
           }
         },
         "slide_christmas_packs": {
           "type": "slide",
           "settings": {
             "bundled_slide": "christmas-packs",
-            "alt_text": "Collezione Natale Selfiko con buste e kit amigurumi",
             "link": "shopify://collections/all",
-            "show_overlay": false
+            "show_overlay": true,
+            "overlay_position": "top-center",
+            "overlay_tone": "light",
+            "show_secondary_cta": false
           }
         },
         "slide_christmas_scene": {
           "type": "slide",
           "settings": {
             "bundled_slide": "christmas-scene",
-            "alt_text": "Kit amigurumi natalizi Selfiko nel villaggio innevato",
             "link": "shopify://collections/all",
-            "show_overlay": false
+            "show_overlay": true,
+            "overlay_position": "top-center",
+            "overlay_tone": "light",
+            "show_secondary_cta": false
           }
         },
         "slide_halloween_packs": {
           "type": "slide",
           "settings": {
             "bundled_slide": "halloween-packs",
-            "alt_text": "Collezione Gotica Selfiko con buste e kit amigurumi",
             "link": "shopify://collections/all",
-            "show_overlay": false
+            "show_overlay": true,
+            "overlay_position": "left",
+            "overlay_tone": "light",
+            "show_secondary_cta": false
           }
         },
         "slide_halloween_scene": {
           "type": "slide",
           "settings": {
             "bundled_slide": "halloween-scene",
-            "alt_text": "Kit amigurumi Collezione Gotica Selfiko per principianti",
             "link": "shopify://collections/all",
-            "show_overlay": false
+            "show_overlay": true,
+            "overlay_position": "left",
+            "overlay_tone": "dark",
+            "show_secondary_cta": false
           }
         }
       },
@@ -86,66 +97,8 @@
         "preview_set": "starter",
         "products_limit": 8,
         "show_discount_badge": true,
-        "padding-block-start": 64,
-        "padding-block-end": 64
-      }
-    },
-    "sf_how_kits_work": {
-      "type": "sf-how-kits-work",
-      "blocks": {
-        "step_1": {
-          "type": "step",
-          "settings": {
-            "bundled_media": "kit-pengu",
-            "caption": "Personaggi per principianti assoluti con livelli guidati",
-            "title": "Scegli un personaggio",
-            "description": "Scegli un kit singolo o componi il Tris con tre personaggi"
-          }
-        },
-        "step_2": {
-          "type": "step",
-          "settings": {
-            "bundled_media": "flatlay-civcive",
-            "caption": "Filato tubolare, anello già avviato e uncinetto ergonomico 3,5 mm",
-            "title": "Ricevi tutto incluso con inizio già avviato",
-            "description": "Nella busta trovi l'anello magico già lavorato, così salti il passaggio iniziale"
-          }
-        },
-        "step_3": {
-          "type": "step",
-          "settings": {
-            "bundled_media": "flatlay-kurbik",
-            "caption": "Video suddivisi per capitoli con opzione destrorsi e mancini",
-            "title": "Segui i video QR passo-passo",
-            "description": "Inquadra il cartoncino nella busta o apri il portale video per seguire ogni punto"
-          }
-        }
-      },
-      "block_order": [
-        "step_1",
-        "step_2",
-        "step_3"
-      ],
-      "settings": {
-        "eyebrow": "Come funziona",
-        "heading": "Tre passaggi per finire il tuo primo pupazzo",
-        "subheading": "Senza cercare materiali o decifrare schemi scritti",
-        "cta_label": "Esplora i kit principianti",
-        "cta_link": "",
-        "support_label": "Incerto su quale scegliere? Scrivici su WhatsApp",
-        "padding-block-start": 64,
-        "padding-block-end": 64
-      }
-    },
-    "sf_bundle_builder": {
-      "type": "sf-bundle-builder",
-      "settings": {
-        "eyebrow": "Bundle Tris",
-        "heading": "Crea il tuo Tris: 3 kit a scelta a 59,90 €",
-        "subheading": "Tocca i personaggi che preferisci, anche in più copie dello stesso kit",
-        "bundle_price_eur": "59.90",
-        "padding-block-start": 64,
-        "padding-block-end": 64
+        "padding-block-start": 56,
+        "padding-block-end": 56
       }
     },
     "sf_reviews": {
@@ -192,204 +145,8 @@
         "show_rating_summary": false,
         "show_verified_badge": false,
         "initial_visible": 3,
-        "padding-block-start": 64,
-        "padding-block-end": 64
-      }
-    },
-    "sf_kit_contents": {
-      "type": "sf-kit-contents",
-      "blocks": {
-        "pt_1": {
-          "type": "point",
-          "settings": {
-            "title": "Filato tubolare Simplestitch anti-sfilacciamento",
-            "text": "Un unico tubolare in cotone compatto: l'uncinetto non si incastra nei capi del filo"
-          }
-        },
-        "pt_2": {
-          "type": "point",
-          "settings": {
-            "title": "Anello magico già avviato",
-            "text": "I primi punti arrivano già montati con il marcapunto, così inizi subito al secondo giro"
-          }
-        },
-        "pt_3": {
-          "type": "point",
-          "settings": {
-            "title": "Uncinetto ergonomico 3,5 mm, imbottitura e accessori",
-            "text": "Include ago da lana, occhi di sicurezza, marcapunti, schema scritto e fili per i dettagli"
-          }
-        },
-        "pt_4": {
-          "type": "point",
-          "settings": {
-            "title": "Video tutorial per destrorsi e mancini",
-            "text": "Capitoli brevi via QR code o sul portale online, con supporto diretto su WhatsApp"
-          }
-        },
-        "pt_5": {
-          "type": "point",
-          "settings": {
-            "title": "Garanzia soddisfatti o rimborsati entro 15 giorni",
-            "text": "Se non riesci a completare il pupazzo nonostante le guide, puoi chiedere il reso entro 15 giorni"
-          }
-        }
-      },
-      "block_order": [
-        "pt_1",
-        "pt_2",
-        "pt_3",
-        "pt_4",
-        "pt_5"
-      ],
-      "settings": {
-        "eyebrow": "Dentro ogni busta",
-        "heading": "Cosa trovi nella busta",
-        "subheading": "Ogni componente è già dosato per completare il personaggio",
-        "cta_label": "Vedi tutti i kit",
-        "cta_link": "shopify://collections/all",
-        "padding-block-start": 64,
-        "padding-block-end": 64
-      }
-    },
-    "sf_starter_carousel": {
-      "type": "sf-product-carousel",
-      "settings": {
-        "index_label": "Stagionali ed extra",
-        "heading": "Edizioni stagionali e idee regalo",
-        "view_all_label": "Vedi catalogo",
-        "view_all_url": "",
-        "preview_set": "seasonal",
-        "products_limit": 8,
-        "show_discount_badge": true,
-        "padding-block-start": 64,
-        "padding-block-end": 64
-      }
-    },
-    "sf_faq": {
-      "type": "sf-faq-accordion",
-      "blocks": {
-        "faq_1": {
-          "type": "faq",
-          "settings": {
-            "question": "In quanto tempo arriva il mio ordine?",
-            "answer": "<p>Gli ordini confermati dal lunedì al venerdì entro le 11:30 partono in giornata dal magazzino di Salò (BS). La consegna avviene in 24/48 ore lavorative in Italia e in 3–5 giorni nel resto dell'Unione Europea.</p>"
-          }
-        },
-        "faq_2": {
-          "type": "faq",
-          "settings": {
-            "question": "Quanto tempo serve per completare un kit?",
-            "answer": "<p>In media servono 3–4 ore complessive, suddivise in più sere grazie ai video a capitoli brevi.</p>"
-          }
-        },
-        "faq_3": {
-          "type": "faq",
-          "settings": {
-            "question": "Cosa succede se sbaglio un punto e devo disfare?",
-            "answer": "<p>Il filato tubolare Simplestitch è realizzato in un unico tubolare liscio che non si apre in più capi. Puoi disfare i punti e riprendere il lavoro senza sfilacciamenti.</p>"
-          }
-        },
-        "faq_4": {
-          "type": "faq",
-          "settings": {
-            "question": "Devo comprare altro oltre al kit?",
-            "answer": "<p>No. La busta contiene filato dosato, anello magico già avviato, uncinetto ergonomico da 3,5 mm, marcapunti, ago da lana, imbottitura, occhi di sicurezza, schema scritto e cartoncino QR. Se hai già un uncinetto da 3,5 mm puoi scegliere la variante senza uncinetto.</p>"
-          }
-        },
-        "faq_5": {
-          "type": "faq",
-          "settings": {
-            "question": "I video tutorial sono adatti anche a chi è mancino?",
-            "answer": "<p>Sì. Nel portale video puoi passare in un clic dalla visuale per destrorsi a quella per mancini, con riprese in prima persona.</p>"
-          }
-        },
-        "faq_6": {
-          "type": "faq",
-          "settings": {
-            "question": "Da che età sono consigliati i kit Selfiko?",
-            "answer": "<p>I kit sono consigliati dai 12 anni in su. I bambini più piccoli possono lavorare con un adulto, tenendo conto che la busta contiene occhi di sicurezza e ago da lana.</p>"
-          }
-        },
-        "faq_7": {
-          "type": "faq",
-          "settings": {
-            "question": "Di che materiale è fatto il filato?",
-            "answer": "<p>I kit principianti usano il filato tubolare liscio Simplestitch in misto cotone e fibra tecnica anti-sfilacciamento, mentre la linea morbida utilizza ciniglia Velvet in micro-poliestere.</p>"
-          }
-        },
-        "faq_8": {
-          "type": "faq",
-          "settings": {
-            "question": "Come funziona la garanzia di reso entro 15 giorni?",
-            "answer": "<p>Se nonostante i video passo-passo e il supporto diretto su WhatsApp non riesci a completare il kit, puoi chiedere il reso entro 15 giorni dalla consegna scrivendoci con il numero d'ordine.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "faq_1",
-        "faq_2",
-        "faq_3",
-        "faq_4",
-        "faq_5",
-        "faq_6",
-        "faq_7",
-        "faq_8"
-      ],
-      "settings": {
-        "eyebrow": "Informazioni utili",
-        "heading": "Domande frequenti prima di iniziare",
-        "subheading": "Risposte pratiche su tempi, filato, video guida e reso",
-        "open_first": true,
-        "padding-block-start": 64,
-        "padding-block-end": 64
-      }
-    },
-    "sf_brand_story": {
-      "type": "sf-brand-story",
-      "blocks": {
-        "hl_1": {
-          "type": "highlight",
-          "settings": {
-            "label": "Spedizione dall'Italia",
-            "value": "24/48h"
-          }
-        },
-        "hl_2": {
-          "type": "highlight",
-          "settings": {
-            "label": "Garanzia di reso",
-            "value": "15 giorni"
-          }
-        }
-      },
-      "block_order": [
-        "hl_1",
-        "hl_2"
-      ],
-      "settings": {
-        "eyebrow": "La nostra storia",
-        "heading": "Dal progetto di cinque cugini alla distribuzione ufficiale in Italia ed Europa",
-        "body": "<p>Selfiko nasce per rendere l'uncinetto accessibile a chi parte da zero: niente gomitoli che si aprono o sigle difficili, ma un filato tubolare compatto e guide video passo-passo.</p><p>In Italia e nell'Unione Europea il brand è distribuito e gestito da Gugoltex Group S.r.l. da Salò (BS), con spedizioni 24/48h e assistenza diretta in italiano e inglese.</p>",
-        "signature": "Selfiko Italia · Gugoltex Group S.r.l., Salò (Lago di Garda)",
-        "primary_cta_label": "Scopri chi siamo",
-        "primary_cta_link": "/pages/chi-siamo",
-        "secondary_cta_label": "Contattaci",
-        "secondary_cta_link": "shopify://pages/contact",
-        "padding-block-start": 0,
-        "padding-block-end": 0
-      }
-    },
-    "sf_newsletter": {
-      "type": "sf-newsletter",
-      "settings": {
-        "heading": "Nuovi personaggi e schemi extra via email",
-        "subheading": "Avvisi sulle nuove uscite stagionali e sugli schemi aggiuntivi",
-        "placeholder": "Email",
-        "button_label": "Iscriviti",
-        "disclaimer": "Disiscrizione in qualsiasi momento",
-        "padding-block-start": 64,
-        "padding-block-end": 64
+        "padding-block-start": 56,
+        "padding-block-end": 56
       }
     },
     "sf_trust_bar": {
@@ -436,8 +193,147 @@
       ],
       "settings": {
         "surface_style": "light",
-        "padding-block-start": 40,
-        "padding-block-end": 40
+        "padding-block-start": 36,
+        "padding-block-end": 36
+      }
+    },
+    "sf_bundle_builder": {
+      "type": "sf-bundle-builder",
+      "settings": {
+        "eyebrow": "Bundle Tris",
+        "heading": "Crea il tuo Tris: 3 kit a scelta a 59,90 €",
+        "subheading": "Tocca i personaggi che preferisci, anche in più copie dello stesso kit",
+        "bundle_price_eur": "59.90",
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
+    },
+    "sf_how_kits_work": {
+      "type": "sf-how-kits-work",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "bundled_media": "kit-pengu",
+            "caption": "Personaggi per principianti assoluti con livelli guidati",
+            "title": "Scegli un personaggio",
+            "description": "Scegli un kit singolo o componi il Tris con tre personaggi"
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "bundled_media": "flatlay-civcive",
+            "caption": "Filato tubolare anti-sfilacciamento, anello già avviato e uncinetto ergonomico 3,5 mm",
+            "title": "Ricevi tutto incluso con inizio già avviato",
+            "description": "Nella busta trovi filato dosato, anello magico già montato, uncinetto 3,5 mm, occhi di sicurezza e imbottitura"
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "bundled_media": "flatlay-kurbik",
+            "caption": "Video suddivisi per capitoli con opzione destrorsi e mancini",
+            "title": "Segui i video QR passo-passo",
+            "description": "Inquadra il cartoncino nella busta o apri il portale video per seguire ogni punto al tuo ritmo"
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3"
+      ],
+      "settings": {
+        "eyebrow": "Come funziona",
+        "heading": "Tre passaggi per finire il tuo primo pupazzo",
+        "subheading": "Tutto dosato nella busta, senza cercare materiali o decifrare schemi scritti",
+        "cta_label": "Esplora i kit principianti",
+        "cta_link": "",
+        "support_label": "Incerto su quale scegliere? Scrivici su WhatsApp",
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
+    },
+    "sf_faq": {
+      "type": "sf-faq-accordion",
+      "blocks": {
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "In quanto tempo arriva il mio ordine?",
+            "answer": "<p>Gli ordini confermati dal lunedì al venerdì entro le 11:30 partono in giornata dal magazzino di Salò (BS). La consegna avviene in 24/48 ore lavorative in Italia e in 3–5 giorni nel resto dell'Unione Europea.</p>"
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "Cosa succede se sbaglio un punto e devo disfare?",
+            "answer": "<p>Il filato tubolare Simplestitch è realizzato in un unico tubolare liscio che non si apre in più capi. Puoi disfare i punti e riprendere il lavoro senza sfilacciamenti.</p>"
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "question": "Devo comprare altro oltre al kit?",
+            "answer": "<p>No. La busta contiene filato dosato, anello magico già avviato, uncinetto ergonomico da 3,5 mm, marcapunti, ago da lana, imbottitura, occhi di sicurezza, schema scritto e cartoncino QR.</p>"
+          }
+        },
+        "faq_4": {
+          "type": "faq",
+          "settings": {
+            "question": "I video tutorial sono adatti anche a chi è mancino?",
+            "answer": "<p>Sì. Nel portale video puoi passare in un clic dalla visuale per destrorsi a quella per mancini, con riprese in prima persona suddivise in capitoli brevi.</p>"
+          }
+        },
+        "faq_5": {
+          "type": "faq",
+          "settings": {
+            "question": "Come funziona la garanzia di reso entro 15 giorni?",
+            "answer": "<p>Se nonostante i video passo-passo e il supporto diretto su WhatsApp non riesci a completare il kit, puoi chiedere il reso entro 15 giorni dalla consegna scrivendoci con il numero d'ordine.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_1",
+        "faq_2",
+        "faq_3",
+        "faq_4",
+        "faq_5"
+      ],
+      "settings": {
+        "eyebrow": "Informazioni utili",
+        "heading": "Domande frequenti prima di iniziare",
+        "subheading": "Risposte pratiche su spedizione, filato, video guida e reso",
+        "open_first": true,
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
+    },
+    "sf_starter_carousel": {
+      "type": "sf-product-carousel",
+      "settings": {
+        "index_label": "Stagionali ed extra",
+        "heading": "Edizioni stagionali e idee regalo",
+        "view_all_label": "Vedi catalogo",
+        "view_all_url": "",
+        "preview_set": "seasonal",
+        "products_limit": 8,
+        "show_discount_badge": true,
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
+    },
+    "sf_newsletter": {
+      "type": "sf-newsletter",
+      "settings": {
+        "heading": "Nuovi personaggi e schemi extra via email",
+        "subheading": "Avvisi sulle nuove uscite stagionali e sugli schemi aggiuntivi",
+        "placeholder": "Email",
+        "button_label": "Iscriviti",
+        "disclaimer": "Disiscrizione in qualsiasi momento",
+        "padding-block-start": 56,
+        "padding-block-end": 56
       }
     }
   },
@@ -448,10 +344,8 @@
     "sf_trust_bar",
     "sf_bundle_builder",
     "sf_how_kits_work",
-    "sf_kit_contents",
     "sf_faq",
     "sf_starter_carousel",
-    "sf_brand_story",
     "sf_newsletter"
   ]
 }
