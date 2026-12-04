@@ -64,7 +64,7 @@
             "link": "shopify://collections/all",
             "show_overlay": true,
             "overlay_position": "left",
-            "overlay_tone": "dark",
+            "overlay_tone": "light",
             "show_secondary_cta": false
           }
         }

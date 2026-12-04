@@ -8,5 +8,8 @@
     "start": "node preview-server.mjs",
     "build": "node --check preview-server.mjs && node --check assets/sf-hero-carousel.js",
     "lint": "node --check preview-server.mjs && node --check assets/sf-hero-carousel.js"
+  },
+  "dependencies": {
+    "liquidjs": "^10.31.0"
   }
 }

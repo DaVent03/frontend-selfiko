@@ -601,10 +601,22 @@ async function renderPage(reqUrl) {
     ${Array.from(collectedStyles).join('\n\n')}
   </style>
   <script src="/assets/sf-motion.js" type="module" defer></script>
+  <script>
+    window.measureHeaderHeights = function () {
+      var ann = document.querySelector('.sf-preview-announcement');
+      var hdr = document.querySelector('.sf-preview-header');
+      var h = (ann ? ann.getBoundingClientRect().height : 0) + (hdr ? hdr.getBoundingClientRect().height : 0);
+      if (h > 0) {
+        document.body.style.setProperty('--header-group-height', Math.round(h) + 'px');
+        document.body.style.setProperty('--header-height', Math.round(hdr ? hdr.getBoundingClientRect().height : h) + 'px');
+      }
+    };
+  </script>
 </head>
 <body>
   ${isAdvertorial ? '' : renderAnnouncementBar(headerGroup, globalSettings)}
   ${isAdvertorial ? '' : renderHeader(isItalian, pathname)}
+  <script>window.measureHeaderHeights(); window.addEventListener('resize', window.measureHeaderHeights);</script>
   <main id="MainContent" role="main">
     ${renderedSections.join('\n')}
   </main>
