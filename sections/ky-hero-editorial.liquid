@@ -1,0 +1,1158 @@
+{% comment %}
+  Section contract: Editorial Tactile Pop full-bleed kinetic hero featuring a
+  full-bleed B&W-to-color wipe video by default (or optional 3-panel desktop
+  triptych / single merchant override), dedicated mobile vertical art direction,
+  accessible pause/play toggle, rotating atelier stamp, dual pill CTAs, and
+  optional frosted 12px shoppable featured product card.
+  @example
+  Place at the top of templates/index.json.
+{% endcomment %}
+
+{% liquid
+  assign featured_item = section.settings.featured_product
+  if featured_item == blank
+    for candidate in collections['all'].products
+      if candidate.available and candidate.featured_media != blank
+        assign featured_item = candidate
+        break
+      endif
+    endfor
+    if featured_item == blank
+      assign featured_item = collections['all'].products.first
+    endif
+  endif
+
+  assign has_merchant_desktop_video = false
+  if section.settings.video != blank or section.settings.video_1 != blank or section.settings.video_2 != blank or section.settings.video_3 != blank
+    assign has_merchant_desktop_video = true
+  endif
+
+  assign has_legacy_desktop_single = false
+  if section.settings.video != blank or section.settings.image != blank
+    assign has_legacy_desktop_single = true
+  endif
+
+  assign has_triptych_media = false
+  if section.settings.video_1 != blank or section.settings.video_2 != blank or section.settings.video_3 != blank or section.settings.image_1 != blank or section.settings.image_2 != blank or section.settings.image_3 != blank
+    assign has_triptych_media = true
+  endif
+
+  assign desktop_hero_layout = section.settings.bundled_hero_layout | default: 'hero-loop'
+
+  assign has_merchant_mobile_video = false
+  if section.settings.video_mobile != blank
+    assign has_merchant_mobile_video = true
+  endif
+
+  assign use_bundled = section.settings.use_bundled_video
+
+  assign desktop_mp4s = ''
+  assign desktop_posters = ''
+  assign mobile_bundled_mp4 = 'ky-hero-mobile.mp4'
+  assign mobile_bundled_poster = 'ky-hero-mobile.jpg'
+
+  for slot in (1..4)
+    case slot
+      when 1
+        assign b_key = section.settings.bundled_video_1 | default: 'social-3'
+      when 2
+        assign b_key = section.settings.bundled_video_2 | default: 'social-5'
+      when 3
+        assign b_key = section.settings.bundled_video_3 | default: 'social-2'
+      else
+        assign b_key = section.settings.bundled_video_mobile | default: 'hero-loop'
+    endcase
+
+    case b_key
+      when 'hero-loop'
+        assign b_mp4 = 'ky-hero-mobile.mp4'
+        assign b_poster = 'ky-hero-mobile.jpg'
+      when 'social-5'
+        assign b_mp4 = 'ky-social-5.mp4'
+        assign b_poster = 'ky-social-5.jpg'
+      when 'social-2'
+        assign b_mp4 = 'ky-social-2.mp4'
+        assign b_poster = 'ky-social-2.jpg'
+      when 'social-4'
+        assign b_mp4 = 'ky-social-4.mp4'
+        assign b_poster = 'ky-social-4.jpg'
+      when 'filati'
+        assign b_mp4 = 'ky-reel-filati.mp4'
+        assign b_poster = 'ky-cat-filati.jpg'
+      when 'fettucce'
+        assign b_mp4 = 'ky-reel-fettucce.mp4'
+        assign b_poster = 'ky-cat-fettucce.jpg'
+      when 'kit'
+        assign b_mp4 = 'ky-reel-kit.mp4'
+        assign b_poster = 'ky-cat-kit.jpg'
+      when 'amigurumi'
+        assign b_mp4 = 'ky-reel-amigurumi.mp4'
+        assign b_poster = 'ky-cat-amigurumi.jpg'
+      else
+        assign b_mp4 = 'ky-social-3.mp4'
+        assign b_poster = 'ky-social-3.jpg'
+    endcase
+
+    if slot <= 3
+      assign desktop_mp4s = desktop_mp4s | append: b_mp4 | append: '|'
+      assign desktop_posters = desktop_posters | append: b_poster | append: '|'
+    else
+      assign mobile_bundled_mp4 = b_mp4
+      assign mobile_bundled_poster = b_poster
+    endif
+  endfor
+
+  assign desktop_mp4_list = desktop_mp4s | split: '|'
+  assign desktop_poster_list = desktop_posters | split: '|'
+%}
+
+<section
+  class="ky-hero-full"
+  data-ky-video-container
+  aria-labelledby="ky-hero-full-heading-{{ section.id }}"
+>
+  <div class="ky-hero-full__media" data-ky-scrub="hero-media" data-ky-scrub-range="42">
+    {%- comment -%} Desktop Media Layer (>= 750px) {%- endcomment -%}
+    <div class="ky-hero-full__layer ky-hero-full__layer--desktop">
+      {%- if has_legacy_desktop_single -%}
+        {%- if section.settings.video != blank -%}
+          {{
+            section.settings.video
+            | video_tag:
+              image_size: '1920x',
+              autoplay: false,
+              loop: true,
+              muted: true,
+              playsinline: true,
+              controls: false,
+              preload: 'none',
+              class: 'ky-hero-full__video',
+              data-ky-autovideo: 'hero'
+          }}
+        {%- elsif section.settings.image != blank -%}
+          {{
+            section.settings.image
+            | image_url: width: 2800
+            | image_tag:
+              width: section.settings.image.width,
+              height: section.settings.image.height,
+              widths: '750, 1100, 1500, 2000, 2800',
+              sizes: '100vw',
+              loading: 'eager',
+              fetchpriority: 'high',
+              class: 'ky-hero-full__image ky-hero-full__image--ambient',
+              alt: section.settings.image.alt | default: section.settings.heading | escape
+          }}
+        {%- endif -%}
+      {%- elsif has_triptych_media or desktop_hero_layout == 'triptych' -%}
+        <div class="ky-hero-full__triptych">
+          {%- for slot in (1..3) -%}
+            {% liquid
+              assign idx = forloop.index0
+              case slot
+                when 1
+                  assign panel_video = section.settings.video_1
+                  assign panel_image = section.settings.image_1
+                when 2
+                  assign panel_video = section.settings.video_2
+                  assign panel_image = section.settings.image_2
+                else
+                  assign panel_video = section.settings.video_3
+                  assign panel_image = section.settings.image_3
+              endcase
+              assign panel_mp4 = desktop_mp4_list[idx]
+              assign panel_poster = desktop_poster_list[idx]
+            %}
+            <div class="ky-hero-full__panel">
+              {%- if panel_video != blank -%}
+                {{
+                  panel_video
+                  | video_tag:
+                    image_size: '1080x',
+                    autoplay: false,
+                    loop: true,
+                    muted: true,
+                    playsinline: true,
+                    controls: false,
+                    preload: 'none',
+                    class: 'ky-hero-full__video',
+                    data-ky-autovideo: 'hero'
+                }}
+              {%- elsif panel_image != blank -%}
+                {{
+                  panel_image
+                  | image_url: width: 1200
+                  | image_tag:
+                    width: panel_image.width,
+                    height: panel_image.height,
+                    widths: '480, 720, 960, 1200',
+                    sizes: '34vw',
+                    loading: 'eager',
+                    fetchpriority: 'high',
+                    class: 'ky-hero-full__image ky-hero-full__image--ambient',
+                    alt: panel_image.alt | default: section.settings.heading | escape
+                }}
+              {%- elsif use_bundled -%}
+                <video
+                  class="ky-hero-full__video"
+                  data-ky-autovideo="hero"
+                  loop
+                  muted
+                  playsinline
+                  preload="none"
+                  poster="{{ panel_poster | asset_url }}"
+                  width="432"
+                  height="540"
+                >
+                  <source src="{{ panel_mp4 | asset_url }}" type="video/mp4">
+                </video>
+              {%- else -%}
+                <img
+                  src="{{ panel_poster | asset_url }}"
+                  width="432"
+                  height="540"
+                  loading="eager"
+                  fetchpriority="high"
+                  class="ky-hero-full__image ky-hero-full__image--ambient"
+                  alt="{{ section.settings.heading | escape }}"
+                >
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- elsif use_bundled -%}
+        <video
+          class="ky-hero-full__video"
+          data-ky-autovideo="hero"
+          loop
+          muted
+          playsinline
+          preload="none"
+          poster="{{ 'ky-hero-desktop-1.jpg' | asset_url }}"
+          width="1920"
+          height="1080"
+        >
+          <source src="{{ 'ky-hero-loop.mp4' | asset_url }}" type="video/mp4">
+        </video>
+      {%- else -%}
+        <img
+          src="{{ 'ky-hero-desktop-1.jpg' | asset_url }}"
+          width="1920"
+          height="1080"
+          loading="eager"
+          fetchpriority="high"
+          class="ky-hero-full__image ky-hero-full__image--ambient"
+          alt="{{ section.settings.heading | escape }}"
+        >
+      {%- endif -%}
+    </div>
+
+    {%- comment -%} Mobile Media Layer (< 750px) {%- endcomment -%}
+    <div class="ky-hero-full__layer ky-hero-full__layer--mobile">
+      {%- if has_merchant_mobile_video -%}
+        {{
+          section.settings.video_mobile
+          | video_tag:
+            image_size: '1080x',
+            autoplay: false,
+            loop: true,
+            muted: true,
+            playsinline: true,
+            controls: false,
+            preload: 'none',
+            class: 'ky-hero-full__video',
+            data-ky-autovideo: 'hero'
+        }}
+      {%- elsif section.settings.image_mobile != blank -%}
+        {{
+          section.settings.image_mobile
+          | image_url: width: 1200
+          | image_tag:
+            width: section.settings.image_mobile.width,
+            height: section.settings.image_mobile.height,
+            widths: '480, 750, 1080',
+            sizes: '100vw',
+            loading: 'eager',
+            fetchpriority: 'high',
+            class: 'ky-hero-full__image ky-hero-full__image--ambient',
+            alt: section.settings.image_mobile.alt | default: section.settings.heading | escape
+        }}
+      {%- elsif section.settings.image != blank -%}
+        {{
+          section.settings.image
+          | image_url: width: 1200
+          | image_tag:
+            width: section.settings.image.width,
+            height: section.settings.image.height,
+            widths: '480, 750, 1080',
+            sizes: '100vw',
+            loading: 'eager',
+            fetchpriority: 'high',
+            class: 'ky-hero-full__image ky-hero-full__image--ambient',
+            alt: section.settings.image.alt | default: section.settings.heading | escape
+        }}
+      {%- elsif use_bundled -%}
+        <video
+          class="ky-hero-full__video"
+          data-ky-autovideo="hero"
+          loop
+          muted
+          playsinline
+          preload="none"
+          poster="{{ mobile_bundled_poster | asset_url }}"
+          width="720"
+          height="1280"
+        >
+          <source src="{{ mobile_bundled_mp4 | asset_url }}" type="video/mp4">
+        </video>
+      {%- else -%}
+        <img
+          src="{{ mobile_bundled_poster | asset_url }}"
+          width="720"
+          height="1280"
+          loading="eager"
+          fetchpriority="high"
+          class="ky-hero-full__image ky-hero-full__image--ambient"
+          alt="{{ section.settings.heading | escape }}"
+        >
+      {%- endif -%}
+    </div>
+
+    <div class="ky-hero-full__scrim" aria-hidden="true"></div>
+  </div>
+
+  {%- if section.settings.show_craft_stamp and section.settings.stamp_text != blank -%}
+    <div class="ky-hero-full__stamp" data-ky-hero-anim data-ky-hero-order="5" aria-hidden="true">
+      <svg viewBox="0 0 100 100" class="ky-hero-full__stamp-svg">
+        <defs>
+          <path
+            id="ky-stamp-circle-{{ section.id }}"
+            d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
+          />
+        </defs>
+        <text class="ky-hero-full__stamp-text">
+          <textPath href="#ky-stamp-circle-{{ section.id }}" startOffset="0%">
+            {{ section.settings.stamp_text | escape }}
+          </textPath>
+        </text>
+      </svg>
+      <span class="ky-hero-full__stamp-core"></span>
+    </div>
+  {%- endif -%}
+
+  {%- if has_merchant_desktop_video or has_merchant_mobile_video or use_bundled -%}
+    <button
+      type="button"
+      class="ky-hero-full__video-toggle"
+      data-ky-video-toggle
+      aria-pressed="false"
+      data-pause-label="{{ 'ky.pause_background_video' | t }}"
+      data-play-label="{{ 'ky.play_background_video' | t }}"
+      aria-label="{{ 'ky.pause_background_video' | t }}"
+    >
+      <span class="ky-hero-full__toggle-icon ky-hero-full__toggle-icon--pause" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor"/>
+          <rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="ky-hero-full__toggle-icon ky-hero-full__toggle-icon--play" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M4.5 3.2L12.5 8l-8 4.8V3.2Z" fill="currentColor"/>
+        </svg>
+      </span>
+    </button>
+  {%- endif -%}
+
+  <div class="ky-hero-full__inner">
+    <div class="ky-hero-full__content">
+      {%- if section.settings.eyebrow != blank -%}
+        <div class="ky-hero-full__eyebrow" data-ky-hero-anim data-ky-hero-order="0">
+          <span>{{ section.settings.eyebrow | escape }}</span>
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h1 id="ky-hero-full-heading-{{ section.id }}" class="ky-hero-full__heading" data-ky-hero-anim data-ky-hero-order="1">
+          {{ section.settings.heading | escape }}
+        </h1>
+      {%- endif -%}
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="ky-hero-full__subheading" data-ky-hero-anim data-ky-hero-order="2">
+          {{ section.settings.subheading | escape }}
+        </p>
+      {%- endif -%}
+
+      {%- if section.settings.cta_label != blank or section.settings.secondary_cta_label != blank -%}
+        <div class="ky-hero-full__actions" data-ky-hero-anim data-ky-hero-order="3">
+          {%- if section.settings.cta_label != blank -%}
+            <a
+              href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}"
+              class="ky-hero-full__cta ky-hero-full__cta--primary"
+              data-ky-magnetic="5"
+            >
+              <span>{{ section.settings.cta_label | escape }}</span>
+              <span class="ky-hero-full__cta-arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          {%- endif -%}
+
+          {%- if section.settings.secondary_cta_label != blank -%}
+            <a
+              href="{{ section.settings.secondary_cta_link | default: '#ky-how-kits-work' }}"
+              class="ky-hero-full__cta ky-hero-full__cta--secondary"
+            >
+              <span>{{ section.settings.secondary_cta_label | escape }}</span>
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_featured_card -%}
+      {%- assign hero_featured_lbl = section.settings.featured_label -%}
+      {%- if hero_featured_lbl == blank -%}
+        {%- assign hero_featured_lbl = 'ky.hero_featured_default' | t -%}
+      {%- endif -%}
+      {%- if featured_item != blank -%}
+        <a
+          href="{{ featured_item.url }}"
+          class="ky-hero-full__featured"
+          data-ky-hero-anim
+          data-ky-hero-order="4"
+          data-ky-magnetic="5"
+          aria-label="{{ featured_item.title | escape }}"
+        >
+          <span class="ky-hero-full__featured-thumb">
+            {%- if featured_item.featured_media != blank -%}
+              {{
+                featured_item.featured_media.preview_image
+                | image_url: width: 160
+                | image_tag:
+                  width: 120,
+                  height: 120,
+                  widths: '80, 120, 160',
+                  sizes: '60px',
+                  loading: 'eager',
+                  class: 'ky-hero-full__featured-img',
+                  alt: featured_item.featured_media.alt | default: featured_item.title | escape
+              }}
+            {%- else -%}
+              <img
+                src="{{ 'ky-cat-kit.jpg' | asset_url }}"
+                width="120"
+                height="120"
+                loading="eager"
+                class="ky-hero-full__featured-img"
+                alt="{{ featured_item.title | escape }}"
+              >
+            {%- endif -%}
+          </span>
+
+          <span class="ky-hero-full__featured-meta">
+            <span class="ky-hero-full__featured-label">
+              {{ hero_featured_lbl | escape }}
+            </span>
+            <span class="ky-hero-full__featured-title">
+              {{ featured_item.title | escape }}
+            </span>
+            <span class="ky-hero-full__featured-price">
+              {{ featured_item.price | money }}
+            </span>
+          </span>
+
+          <span class="ky-hero-full__featured-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      {%- else -%}
+        <a
+          href="{{ routes.all_products_collection_url }}"
+          class="ky-hero-full__featured"
+          data-ky-hero-anim
+          data-ky-hero-order="4"
+          data-ky-magnetic="5"
+          aria-label="{{ 'ky.hero_explore_aria' | t }}"
+        >
+          <span class="ky-hero-full__featured-thumb">
+            <img
+              src="{{ 'ky-cat-kit.jpg' | asset_url }}"
+              width="120"
+              height="120"
+              loading="eager"
+              class="ky-hero-full__featured-img"
+              alt="{{ 'ky.hero_explore_aria' | t }}"
+            >
+          </span>
+          <span class="ky-hero-full__featured-meta">
+            <span class="ky-hero-full__featured-label">
+              {{ hero_featured_lbl | escape }}
+            </span>
+            <span class="ky-hero-full__featured-title">{{ 'ky.nav_yarns' | t }} &amp; {{ 'ky.catalog_kits' | t }}</span>
+            <span class="ky-hero-full__featured-price">{{ 'ky.badge_kit_video' | t }}</span>
+          </span>
+          <span class="ky-hero-full__featured-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .ky-hero-full {
+    position: relative;
+    width: 100%;
+    min-height: clamp(560px, calc(100svh - 110px), 860px);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background-color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-hero-full__media,
+  .ky-hero-full__layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .ky-hero-full__layer--desktop {
+    display: none;
+  }
+
+  .ky-hero-full__layer--mobile {
+    display: block;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ky-hero-full__layer--desktop {
+      display: block;
+    }
+
+    .ky-hero-full__layer--mobile {
+      display: none;
+    }
+  }
+
+  .ky-hero-full__triptych {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+    width: 100%;
+    height: 100%;
+    background-color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-hero-full__panel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-hero-full__image,
+  .ky-hero-full__video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  .ky-hero-full__image--ambient {
+    transform: none;
+  }
+
+  .ky-hero-full__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgb(38 40 82 / 0.36) 0%,
+      rgb(38 40 82 / 0.52) 52%,
+      rgb(38 40 82 / 0.66) 100%
+    );
+    pointer-events: none;
+  }
+
+  .ky-hero-full__stamp {
+    display: none;
+    position: absolute;
+    inset-block-start: 1.75rem;
+    inset-inline-end: clamp(1.25rem, 3.33vw, 3rem);
+    z-index: 2;
+    width: 96px;
+    height: 96px;
+    pointer-events: none;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ky-hero-full__stamp {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .ky-hero-full__stamp-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ky-hero-full__stamp-text {
+    fill: #faf7f4;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 7px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+
+  .ky-hero-full__stamp-core {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background-color: var(--ky-pink, #ff66c4);
+  }
+
+  .ky-hero-full__video-toggle {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 3;
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    border: 1px solid rgb(250 247 244 / 0.36);
+    background-color: rgb(38 40 82 / 0.82);
+    color: #faf7f4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), border-color 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  @media screen and (min-width: 750px) {
+    .ky-hero-full__video-toggle {
+      inset-block-start: auto;
+      inset-inline-start: auto;
+      inset-block-end: clamp(1rem, 2.5vw, 1.75rem);
+      inset-inline-end: clamp(1rem, 3.33vw, 3rem);
+    }
+  }
+
+  .ky-hero-full__video-toggle:hover {
+    background-color: var(--ky-pink, #ff66c4);
+    border-color: var(--ky-pink, #ff66c4);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-hero-full__video-toggle:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  .ky-hero-full__toggle-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ky-hero-full__toggle-icon--play {
+    display: none;
+  }
+
+  .ky-hero-full__video-toggle.is-paused .ky-hero-full__toggle-icon--pause {
+    display: none;
+  }
+
+  .ky-hero-full__video-toggle.is-paused .ky-hero-full__toggle-icon--play {
+    display: inline-flex;
+  }
+
+  .ky-hero-full__inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    min-height: inherit;
+    padding-inline: clamp(1.25rem, 3.33vw, 3rem);
+    padding-block: clamp(3.5rem, 7vw, 5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.25rem;
+  }
+
+  .ky-hero-full__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 800px;
+    min-width: 0;
+  }
+
+  .ky-hero-full__eyebrow {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: rgb(255 255 255 / 0.85);
+    margin-block-end: 16px;
+  }
+
+  .ky-hero-full__heading {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(2.75rem, 2.1rem + 3.4vw, 5rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    text-transform: none;
+    color: #ffffff;
+    text-wrap: balance;
+    text-shadow: 0 2px 16px rgb(38 40 82 / 0.28);
+  }
+
+  @media screen and (max-width: 749px) {
+    .ky-hero-full__heading {
+      font-size: clamp(2.125rem, 8.2vw, 2.75rem);
+      line-height: 1.14;
+    }
+  }
+
+  .ky-hero-full__subheading {
+    margin: 16px 0 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    font-weight: 400;
+    line-height: 1.55;
+    color: rgb(250 247 244 / 0.94);
+    max-width: 50ch;
+    text-wrap: pretty;
+  }
+
+  .ky-hero-full__actions {
+    margin-block-start: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .ky-hero-full__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 24px;
+    border-radius: var(--ky-radius-sm, 8px);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    text-decoration: none;
+    transition:
+      background-color 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .ky-hero-full__cta:active {
+    transform: scale(0.98);
+  }
+
+  .ky-hero-full__cta--primary {
+    background-color: var(--ky-pink, #ff66c4);
+    color: var(--ky-indigo-deep, #262852);
+    border: 1px solid var(--ky-pink, #ff66c4);
+  }
+
+  .ky-hero-full__cta--primary:hover {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-hero-full__cta-arrow {
+    transition: transform 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .ky-hero-full__cta--primary:hover .ky-hero-full__cta-arrow {
+    transform: translateX(3px);
+  }
+
+  .ky-hero-full__cta--secondary {
+    background-color: rgb(38 40 82 / 0.8);
+    color: #faf7f4;
+    border: 1px solid rgb(250 247 244 / 0.65);
+  }
+
+  .ky-hero-full__cta--secondary:hover {
+    background-color: var(--ky-indigo, #353768);
+    border-color: #faf7f4;
+  }
+
+  .ky-hero-full__cta:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  .ky-hero-full__featured {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 320px;
+    padding: 12px;
+    border-radius: var(--ky-radius-md, 12px);
+    background-color: rgb(250 247 244 / 0.96);
+    border: 1px solid rgb(53 55 104 / 0.16);
+    box-shadow: var(--ky-shadow-float);
+    color: var(--ky-indigo, #353768);
+    text-decoration: none;
+    text-align: left;
+    transition: border-color 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  @media screen and (min-width: 900px) {
+    .ky-hero-full__featured {
+      position: absolute;
+      inset-block-end: clamp(1.25rem, 3vw, 2.25rem);
+      inset-inline-end: clamp(1.25rem, 3.33vw, 3rem);
+      z-index: 3;
+    }
+  }
+
+  .ky-hero-full__featured:hover {
+    border-color: var(--ky-pink, #ff66c4);
+  }
+
+  .ky-hero-full__featured:focus-visible {
+    outline: 2px solid var(--ky-pink, #ff66c4);
+    outline-offset: 2px;
+  }
+
+  .ky-hero-full__featured-thumb {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--ky-radius-sm, 8px);
+    background-color: var(--ky-lilac, #f4eff8);
+    overflow: hidden;
+    display: block;
+  }
+
+  .ky-hero-full__featured-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ky-hero-full__featured-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.16rem;
+    min-width: 0;
+  }
+
+  .ky-hero-full__featured-label {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ky-indigo-deep, #262852);
+    background-color: var(--ky-pink, #ff66c4);
+    padding: 2px 7px;
+    border-radius: 9999px;
+    width: fit-content;
+  }
+
+  .ky-hero-full__featured-title {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--ky-indigo, #353768);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ky-hero-full__featured-price {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: rgb(53 55 104 / 0.72);
+  }
+
+  .ky-hero-full__featured-arrow {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background-color: var(--ky-lilac, #f4eff8);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    color: var(--ky-indigo, #353768);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .ky-hero-full__featured:hover .ky-hero-full__featured-arrow {
+    background-color: var(--ky-pink, #ff66c4);
+    color: var(--ky-indigo-deep, #262852);
+    transform: translateX(2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ky-hero-full__stamp-svg,
+    .ky-hero-full__image--ambient {
+      animation: none;
+    }
+
+    .ky-hero-full__cta,
+    .ky-hero-full__cta-arrow,
+    .ky-hero-full__featured,
+    .ky-hero-full__featured-arrow,
+    .ky-hero-full__video-toggle {
+      transition: none;
+    }
+
+    .ky-hero-full__cta:hover,
+    .ky-hero-full__cta--primary:hover .ky-hero-full__cta-arrow,
+    .ky-hero-full__featured:hover,
+    .ky-hero-full__featured:hover .ky-hero-full__featured-arrow {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Hero Video Editoriale KY",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "select",
+      "id": "bundled_hero_layout",
+      "label": "Stile video predefinito Desktop",
+      "options": [
+        { "value": "hero-loop", "label": "Video B&N → Colore a tutto schermo" },
+        { "value": "triptych", "label": "Trittico 3 pannelli video" }
+      ],
+      "default": "hero-loop"
+    },
+    {
+      "type": "video",
+      "id": "video_1",
+      "label": "Video Pannello 1 (Desktop)"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Immagine fallback Pannello 1"
+    },
+    {
+      "type": "select",
+      "id": "bundled_video_1",
+      "label": "Clip studio predefinita Pannello 1",
+      "options": [
+        { "value": "social-3", "label": "Studio & Filati colorati" },
+        { "value": "social-5", "label": "Uncinetto & Cotoni" },
+        { "value": "social-2", "label": "Borsa fatta a mano" },
+        { "value": "filati", "label": "Filati SELF" },
+        { "value": "fettucce", "label": "Fettucce" },
+        { "value": "kit", "label": "Kit completi" },
+        { "value": "amigurumi", "label": "Amigurumi" },
+        { "value": "social-4", "label": "Community reel" }
+      ],
+      "default": "social-3"
+    },
+    {
+      "type": "video",
+      "id": "video_2",
+      "label": "Video Pannello 2 (Desktop)"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Immagine fallback Pannello 2"
+    },
+    {
+      "type": "select",
+      "id": "bundled_video_2",
+      "label": "Clip studio predefinita Pannello 2",
+      "options": [
+        { "value": "social-3", "label": "Studio & Filati colorati" },
+        { "value": "social-5", "label": "Uncinetto & Cotoni" },
+        { "value": "social-2", "label": "Borsa fatta a mano" },
+        { "value": "filati", "label": "Filati SELF" },
+        { "value": "fettucce", "label": "Fettucce" },
+        { "value": "kit", "label": "Kit completi" },
+        { "value": "amigurumi", "label": "Amigurumi" },
+        { "value": "social-4", "label": "Community reel" }
+      ],
+      "default": "social-5"
+    },
+    {
+      "type": "video",
+      "id": "video_3",
+      "label": "Video Pannello 3 (Desktop)"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_3",
+      "label": "Immagine fallback Pannello 3"
+    },
+    {
+      "type": "select",
+      "id": "bundled_video_3",
+      "label": "Clip studio predefinita Pannello 3",
+      "options": [
+        { "value": "social-3", "label": "Studio & Filati colorati" },
+        { "value": "social-5", "label": "Uncinetto & Cotoni" },
+        { "value": "social-2", "label": "Borsa fatta a mano" },
+        { "value": "filati", "label": "Filati SELF" },
+        { "value": "fettucce", "label": "Fettucce" },
+        { "value": "kit", "label": "Kit completi" },
+        { "value": "amigurumi", "label": "Amigurumi" },
+        { "value": "social-4", "label": "Community reel" }
+      ],
+      "default": "social-2"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video singolo Desktop (sostituisce i 3 pannelli se impostato)"
+    },
+    {
+      "type": "video",
+      "id": "video_mobile",
+      "label": "Video Mobile 9:16 (opzionale)"
+    },
+    {
+      "type": "select",
+      "id": "bundled_video_mobile",
+      "label": "Clip studio predefinita Mobile",
+      "options": [
+        { "value": "hero-loop", "label": "Video B&N → Colore Mobile" },
+        { "value": "social-3", "label": "Studio & Filati colorati" },
+        { "value": "social-5", "label": "Uncinetto & Cotoni" },
+        { "value": "social-2", "label": "Borsa fatta a mano" },
+        { "value": "filati", "label": "Filati SELF" },
+        { "value": "fettucce", "label": "Fettucce" },
+        { "value": "kit", "label": "Kit completi" },
+        { "value": "amigurumi", "label": "Amigurumi" },
+        { "value": "social-4", "label": "Community reel" }
+      ],
+      "default": "hero-loop"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_bundled_video",
+      "label": "Usa clip video di studio predefinite se nessun video è caricato",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Immagine Mobile 9:16 (opzionale)"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Merceria creativa · Salò · 43k community"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Filati veri, fatti per creare"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Lane morbide, fettucce per borse e kit completi con video tutorial passo-passo. Ordini profumatissimi spediti in 24/48h."
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:settings.label",
+      "default": "Esplora lo shop"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "t:settings.link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_cta_label",
+      "label": "Etichetta pulsante secondario",
+      "default": "Scopri i kit"
+    },
+    {
+      "type": "url",
+      "id": "secondary_cta_link",
+      "label": "Link pulsante secondario"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_craft_stamp",
+      "label": "Mostra timbro atelier rotante",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "stamp_text",
+      "label": "Testo timbro rotante",
+      "default": "KNIT YOUR SELF · SALÒ · FATTO A MANO · "
+    },
+    {
+      "type": "checkbox",
+      "id": "show_featured_card",
+      "label": "Mostra mini-card prodotto in evidenza",
+      "default": true
+    },
+    {
+      "type": "product",
+      "id": "featured_product",
+      "label": "t:settings.product"
+    },
+    {
+      "type": "text",
+      "id": "featured_label",
+      "label": "Etichetta mini-card",
+      "default": "IN EVIDENZA"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Video Editoriale KY"
+    }
+  ]
+}
+{% endschema %}

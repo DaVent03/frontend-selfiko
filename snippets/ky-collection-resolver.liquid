@@ -1,0 +1,133 @@
+{%- doc -%}
+  Resolves a canonical Knit your SELF collection handle or URL from Theme Settings,
+  known store collection handle candidates, or a keyword scan over global collections.
+
+  @param {string} slot - Logical category slot: 'yarns', 'winter', 'summer', 'bags', 'kits', 'amigurumi', 'accessories', or 'sale'
+  @param {string} [return] - Output format: 'url' (default) or 'handle'
+  @param {boolean} [fallback_all] - When true and return != 'handle', falls back to routes.all_products_collection_url instead of empty string
+
+  @example
+  {% capture accessories_handle %}{% render 'ky-collection-resolver', slot: 'accessories', return: 'handle' %}{% endcapture %}
+  {% capture kits_url %}{% render 'ky-collection-resolver', slot: 'kits', fallback_all: true %}{% endcapture %}
+{%- enddoc -%}
+{%- liquid
+  assign return_mode = return | default: 'url'
+  assign use_all_fallback = fallback_all | default: false, allow_false: true
+  assign resolved_col = blank
+
+  case slot
+    when 'yarns'
+      assign setting_col = settings.ky_col_yarns
+      assign candidates = 'self,filati-self,tutti-i-nostri-filati,filati,tutti-i-filati' | split: ','
+    when 'winter'
+      assign setting_col = settings.ky_col_winter
+      assign candidates = 'filati-invernali,invernali,lane,lana' | split: ','
+    when 'summer'
+      assign setting_col = settings.ky_col_summer
+      assign candidates = 'filati-estivi,estivi,cotoni,cotone' | split: ','
+    when 'bags'
+      assign setting_col = settings.ky_col_bags
+      assign candidates = 'filati-per-borse,fettucce-e-borse,fettucce,fettucce-e-cordini,cordini,borse' | split: ','
+    when 'kits'
+      assign setting_col = settings.ky_col_kits
+      assign candidates = 'kit-borse,kit-completi,kit,kit-e-tutorial,kit-tutorial' | split: ','
+    when 'amigurumi'
+      assign setting_col = settings.ky_col_amigurumi
+      assign candidates = 'kit-amigrumi,kit-amigurumi,amigurumi,amigrumi' | split: ','
+    when 'accessories'
+      assign setting_col = settings.ky_col_accessories
+      assign candidates = 'accessori,accessori-per-borse,uncinetti-e-accessori,accessori-uncinetto' | split: ','
+    when 'sale'
+      assign setting_col = settings.ky_col_sale
+      assign candidates = 'fuori-tutto,offerte,saldi,outlet' | split: ','
+    else
+      assign setting_col = blank
+      assign candidates = '' | split: ','
+  endcase
+
+  if setting_col != blank and setting_col.handle != blank
+    assign resolved_col = setting_col
+  endif
+
+  if resolved_col == blank
+    for cand in candidates
+      assign cand_col = collections[cand]
+      if cand_col != blank and cand_col.handle != blank and cand_col.products_count > 0
+        assign resolved_col = cand_col
+        break
+      endif
+    endfor
+  endif
+
+  if resolved_col == blank
+    for col in collections
+      if col.handle == 'all' or col.handle == 'frontpage' or col.products_count == 0
+        continue
+      endif
+      assign col_key = col.handle | append: ' ' | append: col.title | downcase
+
+      case slot
+        when 'accessories'
+          if col_key contains 'accessor'
+            assign resolved_col = col
+            break
+          endif
+        when 'amigurumi'
+          if col_key contains 'amig'
+            assign resolved_col = col
+            break
+          endif
+        when 'kits'
+          if col_key contains 'kit'
+            unless col_key contains 'amig'
+              assign resolved_col = col
+              break
+            endunless
+          endif
+        when 'bags'
+          if col_key contains 'fettucc' or col_key contains 'cord' or col_key contains 'bors' or col_key contains 'bag' or col_key contains 'ribbon'
+            unless col_key contains 'kit' or col_key contains 'accessor'
+              assign resolved_col = col
+              break
+            endunless
+          endif
+        when 'winter'
+          if col_key contains 'invern' or col_key contains 'winter'
+            assign resolved_col = col
+            break
+          endif
+        when 'summer'
+          if col_key contains 'estiv' or col_key contains 'summer'
+            assign resolved_col = col
+            break
+          endif
+        when 'sale'
+          if col_key contains 'fuori-tutto' or col_key contains 'fuori tutto' or col_key contains 'offert' or col_key contains 'sald' or col_key contains 'sale' or col_key contains 'clearance'
+            assign resolved_col = col
+            break
+          endif
+        when 'yarns'
+          if col.handle == 'self'
+            assign resolved_col = col
+            break
+          elsif col_key contains 'filat' or col_key contains 'yarn'
+            unless col_key contains 'invern' or col_key contains 'estiv' or col_key contains 'bors' or col_key contains 'kit' or col_key contains 'accessor' or col_key contains 'fuori' or col_key contains 'winter' or col_key contains 'summer' or col_key contains 'bag' or col_key contains 'sale' or col_key contains 'clearance'
+              assign resolved_col = col
+              break
+            endunless
+          endif
+      endcase
+    endfor
+  endif
+
+  assign output = ''
+  if resolved_col != blank and resolved_col.handle != blank
+    if return_mode == 'handle'
+      assign output = resolved_col.handle
+    else
+      assign output = resolved_col.url
+    endif
+  elsif use_all_fallback and return_mode != 'handle'
+    assign output = routes.all_products_collection_url
+  endif
+-%}{{- output -}}

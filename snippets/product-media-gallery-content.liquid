@@ -57,11 +57,16 @@
   endif
 
   assign render_mobile_slideshow_controls = false
+  assign slideshow_controls_class = ''
+
+  if block_settings.slideshow_controls_style == 'thumbnails'
+    assign slideshow_controls_class = 'mobile:hidden'
+  endif
 
   if block_settings.slideshow_controls_style != block_settings.slideshow_mobile_controls_style
     assign slideshow_controls_class = 'mobile:hidden'
 
-    if block_settings.slideshow_mobile_controls_style != 'hint'
+    if block_settings.slideshow_mobile_controls_style != 'hint' and block_settings.slideshow_mobile_controls_style != 'thumbnails'
       assign render_mobile_slideshow_controls = true
     endif
   endif
@@ -112,103 +117,456 @@
 
   assign sorted_media = '' | split: ','
   assign is_kit_dual_yarn_gallery = false
+  assign is_kit_builder = false
+  assign kit_sorted_media = '' | split: ','
+  assign kit_captions_str = ''
+  assign kit_opt_positions_csv = ''
+  assign kit_component_slide_map = ''
+  assign kit_matched_count = 0
+  assign kit_src_media_srcs = '|'
+  assign kit_has_hero = false
+  assign kit_yarn_offset = 0
+  assign kit_selected_variant = selected_product.selected_or_first_available_variant
 
-  if selected_product.handle == 'kit-scialle-prova'
-    assign kit_selected_variant = selected_product.selected_or_first_available_variant
-    assign kit_selected_nuv_color = blank
-    assign kit_selected_cry_color = blank
+  assign kit_sizes_entries = selected_product.metafields.custom.kit_sizes.value
+  assign kit_comp_entries = selected_product.metafields.custom.kit_components.value
+  assign kit_meta_list = selected_product.metafields.custom.kit_products.value
+  assign kit_source_mode = blank
+  assign init_size_entry = blank
 
-    for product_option in selected_product.options_with_values
-      assign kit_opt_name_down = product_option.name | strip | downcase
-      assign kit_opt_key = 'option' | append: product_option.position
-      assign kit_opt_val = product_option.selected_value | default: kit_selected_variant[kit_opt_key] | strip
-
-      if kit_opt_name_down == 'nuvoletta - mohair (colore)' or kit_opt_name_down contains 'nuvoletta'
-        assign kit_selected_nuv_color = kit_opt_val
-      elsif kit_opt_name_down == 'crystal (colore)' or kit_opt_name_down contains 'crystal'
-        assign kit_selected_cry_color = kit_opt_val
+  if kit_sizes_entries != blank
+    assign first_valid_size = blank
+    for ks in kit_sizes_entries
+      assign ks_comps = ks.components.value
+      assign ks_has_valid = false
+      if ks_comps != blank
+        for kc in ks_comps
+          if kc.product.value != blank and kc.product.value.variants.size > 0
+            assign ks_has_valid = true
+            break
+          endif
+        endfor
+      endif
+      unless ks_has_valid
+        continue
+      endunless
+      if first_valid_size == blank
+        assign first_valid_size = ks
+      endif
+      assign size_alloc_str = '|'
+      assign size_all_ok = true
+      for kc in ks_comps
+        assign kcp = kc.product.value
+        if kcp == blank or kcp.variants.size == 0
+          continue
+        endif
+        assign kcq = kc.quantity.value | default: 1 | plus: 0
+        if kcq < 1
+          assign kcq = 1
+        endif
+        assign kcv_ok = false
+        for kv in kcp.variants
+          assign kv_used = 0
+          assign kv_needle = '|' | append: kv.id | append: ':'
+          if size_alloc_str contains kv_needle
+            assign kv_parts = size_alloc_str | split: kv_needle
+            for ap in kv_parts offset: 1
+              assign anum = ap | split: '|' | first | plus: 0
+              assign kv_used = kv_used | plus: anum
+            endfor
+          endif
+          assign kv_req = kv_used | plus: kcq
+          assign kv_cur_ok = kv.available
+          if kv_cur_ok and kv.inventory_management == 'shopify' and kv.inventory_policy == 'deny'
+            if kv.inventory_quantity < kv_req
+              assign kv_cur_ok = false
+            endif
+          endif
+          if kv_cur_ok
+            assign kcv_ok = true
+            assign size_alloc_str = size_alloc_str | append: kv.id | append: ':' | append: kcq | append: '|'
+            break
+          endif
+        endfor
+        unless kcv_ok
+          assign size_all_ok = false
+          break
+        endunless
+      endfor
+      if size_all_ok
+        assign init_size_entry = ks
+        break
       endif
     endfor
+    if init_size_entry == blank and first_valid_size != blank
+      assign init_size_entry = first_valid_size
+    endif
+    if init_size_entry != blank
+      assign kit_source_mode = 'sizes'
+      assign is_kit_builder = true
+    endif
+  endif
 
-    assign kit_nuv_product = all_products['nuvoletta-mohair']
-    assign kit_cry_product = all_products['crystal']
-    assign kit_nuv_media_id = blank
-    assign kit_cry_media_id = blank
+  if is_kit_builder == false and kit_comp_entries != blank
+    for ke in kit_comp_entries
+      if ke.product.value != blank and ke.product.value.variants.size > 0
+        assign kit_source_mode = 'components'
+        assign is_kit_builder = true
+        break
+      endif
+    endfor
+  endif
 
-    if kit_nuv_product != blank and kit_nuv_product.variants.size > 0 and kit_selected_nuv_color != blank
-      assign kit_nuv_opt_key = 'option1'
-      for src_opt in kit_nuv_product.options_with_values
-        assign src_opt_down = src_opt.name | strip | downcase
-        if src_opt_down == 'colore'
-          assign kit_nuv_opt_key = 'option' | append: src_opt.position
-          break
-        endif
-      endfor
-
-      assign kit_nuv_target_down = kit_selected_nuv_color | downcase
-      for src_variant in kit_nuv_product.variants
-        assign src_val = src_variant[kit_nuv_opt_key] | strip
-        if src_val == kit_selected_nuv_color and src_variant.featured_media != blank
-          assign kit_nuv_media_id = src_variant.featured_media.id
-          break
-        endif
-      endfor
-      if kit_nuv_media_id == blank
-        for src_variant in kit_nuv_product.variants
-          assign src_val_down = src_variant[kit_nuv_opt_key] | strip | downcase
-          if src_val_down == kit_nuv_target_down and src_variant.featured_media != blank
-            assign kit_nuv_media_id = src_variant.featured_media.id
-            break
-          endif
-        endfor
+  if is_kit_builder == false and kit_meta_list != blank
+    assign kit_meta_count = 0
+    for km in kit_meta_list
+      if km != blank and km.variants.size > 0
+        assign kit_meta_count = kit_meta_count | plus: 1
+      endif
+    endfor
+    if kit_meta_count > 0
+      assign kit_qtys_check = selected_product.metafields.custom.kit_quantities.value | default: '' | strip
+      if selected_product.has_only_default_variant or kit_qtys_check != blank
+        assign kit_source_mode = 'products'
+        assign is_kit_builder = true
       endif
     endif
+  endif
 
-    if kit_cry_product != blank and kit_cry_product.variants.size > 0 and kit_selected_cry_color != blank
-      assign kit_cry_opt_key = 'option1'
-      for src_opt in kit_cry_product.options_with_values
-        assign src_opt_down = src_opt.name | strip | downcase
-        if src_opt_down == 'colore'
-          assign kit_cry_opt_key = 'option' | append: src_opt.position
-          break
+  if is_kit_builder
+    assign kit_iter = kit_meta_list
+    if kit_source_mode == 'sizes'
+      assign kit_iter = init_size_entry.components.value
+    elsif kit_source_mode == 'components'
+      assign kit_iter = kit_comp_entries
+    endif
+    assign kit_qtys_norm = selected_product.metafields.custom.kit_quantities.value | default: '' | strip | replace: ';', ',' | replace: '/', ','
+    assign kit_qtys_arr = kit_qtys_norm | split: ','
+    assign kit_alloc_str = '|'
+    assign row_idx = 0
+
+    for kit_row in kit_iter
+      if kit_source_mode == 'sizes' or kit_source_mode == 'components'
+        assign comp_product = kit_row.product.value
+        assign comp_name = kit_row.name.value | default: '' | strip
+        assign comp_qty = kit_row.quantity.value | default: 1 | plus: 0
+      else
+        assign comp_product = kit_row
+        assign comp_name = ''
+        assign comp_qty = kit_qtys_arr[forloop.index0] | default: '1' | strip | plus: 0
+      endif
+
+      if comp_product == blank or comp_product.variants.size == 0
+        continue
+      endif
+      if comp_name == blank
+        assign comp_name = comp_product.title | strip
+      endif
+      if comp_qty < 1
+        assign comp_qty = 1
+      endif
+
+      for src_m in comp_product.media
+        assign src_m_path = src_m.preview_image.src | default: src_m.src | default: '' | split: '?' | first
+        if src_m_path != blank
+          assign src_m_token = '|' | append: src_m_path | append: '|'
+          unless kit_src_media_srcs contains src_m_token
+            assign kit_src_media_srcs = kit_src_media_srcs | append: src_m_path | append: '|'
+          endunless
         endif
       endfor
 
-      assign kit_cry_target_down = kit_selected_cry_color | downcase
-      for src_variant in kit_cry_product.variants
-        assign src_val = src_variant[kit_cry_opt_key] | strip
-        if src_val == kit_selected_cry_color and src_variant.featured_media != blank
-          assign kit_cry_media_id = src_variant.featured_media.id
+      assign comp_init_variant = blank
+      for v in comp_product.variants
+        assign v_used = 0
+        assign v_needle = '|' | append: v.id | append: ':'
+        if kit_alloc_str contains v_needle
+          assign v_alloc_parts = kit_alloc_str | split: v_needle
+          for alloc_part in v_alloc_parts offset: 1
+            assign alloc_num = alloc_part | split: '|' | first | plus: 0
+            assign v_used = v_used | plus: alloc_num
+          endfor
+        endif
+        assign v_needed_total = v_used | plus: comp_qty
+        assign v_ok_init = v.available
+        if v_ok_init and v.inventory_management == 'shopify' and v.inventory_policy == 'deny'
+          if v.inventory_quantity < v_needed_total
+            assign v_ok_init = false
+          endif
+        endif
+        if v_ok_init
+          assign comp_init_variant = v
           break
         endif
       endfor
-      if kit_cry_media_id == blank
-        for src_variant in kit_cry_product.variants
-          assign src_val_down = src_variant[kit_cry_opt_key] | strip | downcase
-          if src_val_down == kit_cry_target_down and src_variant.featured_media != blank
-            assign kit_cry_media_id = src_variant.featured_media.id
-            break
+      if comp_init_variant != blank
+        assign kit_alloc_str = kit_alloc_str | append: comp_init_variant.id | append: ':' | append: comp_qty | append: '|'
+      else
+        assign comp_init_variant = comp_product.selected_or_first_available_variant | default: comp_product.variants.first
+      endif
+
+      assign comp_media_id = comp_init_variant.featured_media.id | default: comp_product.featured_media.id
+      if comp_media_id != blank
+        assign comp_media_slice = comp_product.media | where: 'id', comp_media_id
+        if comp_media_slice.size > 0
+          assign comp_slide_pos = kit_sorted_media.size
+          assign kit_sorted_media = kit_sorted_media | concat: comp_media_slice
+          assign comp_caption_item = comp_name
+          if kit_source_mode == 'sizes' or kit_source_mode == 'components' or comp_qty > 1
+            assign comp_caption_item = comp_caption_item | append: ' (×' | append: comp_qty | append: ')'
+          endif
+          if comp_product.has_only_default_variant == false and comp_init_variant.title != blank
+            assign comp_caption_item = comp_caption_item | append: ' · ' | append: comp_init_variant.title | strip
+          endif
+
+          assign row_pos_one = row_idx | plus: 1
+          assign comp_map_pair = row_idx | append: ':' | append: comp_slide_pos
+          if kit_matched_count > 0
+            assign kit_captions_str = kit_captions_str | append: '|||' | append: comp_caption_item
+            assign kit_opt_positions_csv = kit_opt_positions_csv | append: ',' | append: row_pos_one
+            assign kit_component_slide_map = kit_component_slide_map | append: ',' | append: comp_map_pair
+          else
+            assign kit_captions_str = comp_caption_item
+            assign kit_opt_positions_csv = row_pos_one | append: ''
+            assign kit_component_slide_map = comp_map_pair
+          endif
+
+          assign kit_matched_count = kit_matched_count | plus: 1
+        endif
+      endif
+
+      assign row_idx = row_idx | plus: 1
+    endfor
+
+    if kit_matched_count >= 1 and kit_sorted_media.size >= 1
+      assign kit_hero_media = '' | split: ','
+      assign kit_extra_media = '' | split: ','
+      for bundle_m in selected_product.media
+        assign bundle_m_path = bundle_m.preview_image.src | default: bundle_m.src | default: '' | split: '?' | first
+        assign is_source_yarn_copy = false
+        if bundle_m_path != blank
+          assign bundle_m_token = '|' | append: bundle_m_path | append: '|'
+          if kit_src_media_srcs contains bundle_m_token
+            assign is_source_yarn_copy = true
+          endif
+        endif
+        unless is_source_yarn_copy
+          assign bundle_m_slice = selected_product.media | where: 'id', bundle_m.id
+          if kit_hero_media.size == 0
+            assign kit_hero_media = kit_hero_media | concat: bundle_m_slice
+          else
+            assign kit_extra_media = kit_extra_media | concat: bundle_m_slice
+          endif
+        endunless
+      endfor
+
+      if kit_hero_media.size > 0
+        assign kit_has_hero = true
+        assign kit_yarn_offset = 1
+        assign sorted_media = kit_hero_media | concat: kit_sorted_media | concat: kit_extra_media
+        assign kit_finished_label = 'ky.kit_finished_piece' | t
+        assign kit_captions_str = kit_finished_label | append: '|||' | append: kit_captions_str
+        assign shifted_map = ''
+        assign map_pairs = kit_component_slide_map | split: ','
+        for mp in map_pairs
+          assign mp_parts = mp | split: ':'
+          assign mp_comp = mp_parts[0]
+          assign mp_slide = mp_parts[1] | plus: 1
+          assign shifted_pair = mp_comp | append: ':' | append: mp_slide
+          if forloop.first
+            assign shifted_map = shifted_pair
+          else
+            assign shifted_map = shifted_map | append: ',' | append: shifted_pair
           endif
         endfor
+        assign kit_component_slide_map = shifted_map
+      else
+        assign sorted_media = kit_sorted_media
+      endif
+
+      if kit_matched_count >= 2 or kit_hero_media.size > 0
+        assign is_kit_dual_yarn_gallery = true
+      endif
+      assign kit_captions = kit_captions_str | split: '|||'
+    elsif selected_product.media.size > 0
+      assign sorted_media = selected_product.media
+    endif
+  else
+  for product_option in selected_product.options_with_values
+    assign kit_option_name = product_option.name | strip
+    assign kit_option_last_char = kit_option_name | slice: -1, 1
+
+    if kit_option_last_char == ')' and kit_option_name contains '('
+      assign kit_name_parts = kit_option_name | split: '('
+      assign kit_inner_opt_raw = kit_name_parts | last
+      assign kit_inner_opt_len = kit_inner_opt_raw | size | minus: 1
+      if kit_inner_opt_len > 0
+        assign kit_inner_opt_down = kit_inner_opt_raw | slice: 0, kit_inner_opt_len | strip | downcase
+      else
+        assign kit_inner_opt_down = ''
+      endif
+
+      assign kit_suffix_len = kit_inner_opt_raw | size | plus: 1
+      assign kit_base_len = kit_option_name | size | minus: kit_suffix_len
+      if kit_base_len > 0
+        assign kit_base_title = kit_option_name | slice: 0, kit_base_len | strip
+      else
+        assign kit_base_title = ''
+      endif
+
+      assign kit_src_product = blank
+      if kit_base_title != blank
+        assign kit_base_title_down = kit_base_title | downcase
+        assign kit_base_handle = kit_base_title | handleize
+
+        if selected_product.metafields.custom.kit_products.value != blank
+          for kit_meta_product in selected_product.metafields.custom.kit_products.value
+            assign kit_meta_title_down = kit_meta_product.title | default: '' | strip | downcase
+            if kit_meta_title_down == kit_base_title_down or kit_meta_product.handle == kit_base_handle
+              assign kit_src_product = kit_meta_product
+              break
+            endif
+          endfor
+        endif
+
+        if kit_src_product == blank and kit_base_handle != blank
+          assign kit_candidate = all_products[kit_base_handle]
+          assign kit_candidate_title_down = kit_candidate.title | default: '' | strip | downcase
+          if kit_candidate != blank and kit_candidate.variants.size > 0 and kit_candidate_title_down == kit_base_title_down
+            assign kit_src_product = kit_candidate
+          else
+            assign kit_alt_handle = kit_base_handle | append: '-2'
+            assign kit_alt_candidate = all_products[kit_alt_handle]
+            assign kit_alt_title_down = kit_alt_candidate.title | default: '' | strip | downcase
+            assign kit_use_alt = false
+            if kit_alt_candidate != blank and kit_alt_candidate.variants.size > 0
+              if kit_candidate == blank or kit_alt_title_down == kit_base_title_down
+                assign kit_use_alt = true
+              endif
+            endif
+            if kit_use_alt
+              assign kit_src_product = kit_alt_candidate
+            elsif kit_candidate != blank and kit_candidate.variants.size > 0
+              assign kit_src_product = kit_candidate
+            endif
+          endif
+        endif
+      endif
+
+      if kit_src_product != blank and kit_src_product.variants.size > 0
+        for src_m in kit_src_product.media
+          assign src_m_path = src_m.preview_image.src | default: src_m.src | default: '' | split: '?' | first
+          if src_m_path != blank
+            assign src_m_token = '|' | append: src_m_path | append: '|'
+            unless kit_src_media_srcs contains src_m_token
+              assign kit_src_media_srcs = kit_src_media_srcs | append: src_m_path | append: '|'
+            endunless
+          endif
+        endfor
+
+        assign kit_src_matched_key = blank
+        assign kit_src_fallback_key = blank
+        for src_opt in kit_src_product.options_with_values
+          assign src_opt_down = src_opt.name | strip | downcase
+          if kit_inner_opt_down != blank and src_opt_down == kit_inner_opt_down
+            assign kit_src_matched_key = 'option' | append: src_opt.position
+            break
+          elsif kit_src_fallback_key == blank
+            if src_opt_down == 'colore' or src_opt_down == 'color' or src_opt_down == 'colour'
+              assign kit_src_fallback_key = 'option' | append: src_opt.position
+            endif
+          endif
+        endfor
+        assign kit_src_opt_key = kit_src_matched_key | default: kit_src_fallback_key | default: 'option1'
+
+        assign kit_opt_key = 'option' | append: product_option.position
+        assign kit_opt_val = product_option.selected_value | default: kit_selected_variant[kit_opt_key] | strip
+        assign kit_opt_val_down = kit_opt_val | downcase
+        assign kit_media_id = blank
+
+        if kit_opt_val != blank
+          for src_variant in kit_src_product.variants
+            assign src_val = src_variant[kit_src_opt_key] | strip
+            if src_val == kit_opt_val and src_variant.featured_media != blank
+              assign kit_media_id = src_variant.featured_media.id
+              break
+            endif
+          endfor
+
+          if kit_media_id == blank
+            for src_variant in kit_src_product.variants
+              assign src_val_down = src_variant[kit_src_opt_key] | strip | downcase
+              if src_val_down == kit_opt_val_down and src_variant.featured_media != blank
+                assign kit_media_id = src_variant.featured_media.id
+                break
+              endif
+            endfor
+          endif
+        endif
+
+        if kit_media_id == blank and kit_src_product.featured_media != blank
+          assign kit_media_id = kit_src_product.featured_media.id
+        endif
+
+        if kit_media_id != blank
+          assign kit_media_slice = kit_src_product.media | where: 'id', kit_media_id
+          if kit_media_slice.size > 0
+            assign kit_sorted_media = kit_sorted_media | concat: kit_media_slice
+            assign kit_caption_item = kit_src_product.title | strip
+            if kit_opt_val != blank
+              assign kit_caption_item = kit_caption_item | append: ' · ' | append: kit_opt_val
+            endif
+
+            if kit_matched_count > 0
+              assign kit_captions_str = kit_captions_str | append: '|||' | append: kit_caption_item
+              assign kit_opt_positions_csv = kit_opt_positions_csv | append: ',' | append: product_option.position
+            else
+              assign kit_captions_str = kit_caption_item
+              assign kit_opt_positions_csv = product_option.position | append: ''
+            endif
+
+            assign kit_matched_count = kit_matched_count | plus: 1
+          endif
+        endif
       endif
     endif
+  endfor
 
-    if kit_nuv_media_id != blank
-      assign kit_nuv_media = kit_nuv_product.media | where: 'id', kit_nuv_media_id
-      assign sorted_media = sorted_media | concat: kit_nuv_media
-    elsif selected_variant_media != blank
-      assign kit_nuv_fallback = selected_product.media | where: 'id', selected_variant_media.id
-      assign sorted_media = sorted_media | concat: kit_nuv_fallback
-    endif
+  if kit_matched_count >= 2 and kit_sorted_media.size >= 2
+    assign kit_hero_media = '' | split: ','
+    assign kit_extra_media = '' | split: ','
+    for bundle_m in selected_product.media
+      assign bundle_m_path = bundle_m.preview_image.src | default: bundle_m.src | default: '' | split: '?' | first
+      assign is_source_yarn_copy = false
+      if bundle_m_path != blank
+        assign bundle_m_token = '|' | append: bundle_m_path | append: '|'
+        if kit_src_media_srcs contains bundle_m_token
+          assign is_source_yarn_copy = true
+        endif
+      endif
+      unless is_source_yarn_copy
+        assign bundle_m_slice = selected_product.media | where: 'id', bundle_m.id
+        if kit_hero_media.size == 0
+          assign kit_hero_media = kit_hero_media | concat: bundle_m_slice
+        else
+          assign kit_extra_media = kit_extra_media | concat: bundle_m_slice
+        endif
+      endunless
+    endfor
 
-    if kit_cry_media_id != blank
-      assign kit_cry_media = kit_cry_product.media | where: 'id', kit_cry_media_id
-      assign sorted_media = sorted_media | concat: kit_cry_media
+    if kit_hero_media.size > 0
+      assign kit_has_hero = true
+      assign kit_yarn_offset = 1
+      assign sorted_media = kit_hero_media | concat: kit_sorted_media | concat: kit_extra_media
+      assign kit_finished_label = 'ky.kit_finished_piece' | t
+      assign kit_captions_str = kit_finished_label | append: '|||' | append: kit_captions_str
+    else
+      assign sorted_media = kit_sorted_media
     endif
-
-    if sorted_media.size == 2
-      assign is_kit_dual_yarn_gallery = true
-    endif
+    assign is_kit_dual_yarn_gallery = true
+    assign kit_captions = kit_captions_str | split: '|||'
+  elsif kit_matched_count == 1 and kit_sorted_media.size == 1 and selected_variant_media == blank
+    assign sorted_media = kit_sorted_media | concat: selected_product.media
   elsif selected_variant_media
     assign sorted_media = sorted_media | concat: selected_product.media | where: 'id', selected_variant_media.id
 
@@ -227,6 +585,7 @@
   else
     assign sorted_media = selected_product.media
   endif
+  endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 
   assign render_slideshow_arrows = false
@@ -239,6 +598,68 @@
     endif
   endif
 
+  assign mobile_shade_cycle = false
+  assign mobile_shade_option = blank
+  assign mobile_shade_fallback_name_option = blank
+  assign mobile_shade_single_option = blank
+  assign mobile_shade_count = 0
+  assign mobile_shade_index = 1
+
+  if is_kit_builder == false and is_kit_dual_yarn_gallery == false and selected_product.has_only_default_variant == false and request.page_type == 'product'
+    for opt in selected_product.options_with_values
+      if opt.values.size <= 1
+        continue
+      endif
+
+      assign opt_swatches = opt.values | map: 'swatch' | compact | size
+      assign opt_var_media = opt.values | map: 'variant' | map: 'featured_media' | compact | size
+      if opt_var_media == 0
+        assign opt_key_check = 'option' | append: opt.position
+        for v_check in selected_product.variants
+          if v_check.featured_media != blank and v_check[opt_key_check] != blank
+            assign opt_var_media = opt_var_media | plus: 1
+            break
+          endif
+        endfor
+      endif
+
+      if mobile_shade_option == blank
+        if opt_swatches > 0 or opt_var_media > 0
+          assign mobile_shade_option = opt
+        endif
+      endif
+
+      assign opt_name_down = opt.name | strip | downcase
+      if mobile_shade_fallback_name_option == blank
+        if opt_name_down contains 'color' or opt_name_down contains 'colore' or opt_name_down contains 'colour' or opt_name_down contains 'tonalit' or opt_name_down contains 'shade' or opt_name_down contains 'tinta' or opt_name_down contains 'fantasia'
+          assign mobile_shade_fallback_name_option = opt
+        endif
+      endif
+
+      if selected_product.options_with_values.size == 1
+        assign mobile_shade_single_option = opt
+      endif
+    endfor
+
+    if mobile_shade_option == blank
+      assign mobile_shade_option = mobile_shade_fallback_name_option
+    endif
+    if mobile_shade_option == blank
+      assign mobile_shade_option = mobile_shade_single_option
+    endif
+
+    if mobile_shade_option != blank and mobile_shade_option.values.size > 1
+      assign mobile_shade_cycle = true
+      assign mobile_shade_count = mobile_shade_option.values.size
+      for shade_val in mobile_shade_option.values
+        if shade_val.selected
+          assign mobile_shade_index = forloop.index
+          break
+        endif
+      endfor
+    endif
+  endif
+
   # Determine if we're in single column mode (carousel or grid with one column)
   assign is_single_column = false
   if media_presentation == 'carousel' or sorted_media.size == 1 or media_presentation == 'grid' and block_settings.media_columns == 'one'
@@ -248,6 +669,8 @@
   # Check if we need both sizes (for large first image in two-column grid)
   assign needs_both_sizes = false
   if media_presentation == 'grid' and block_settings.media_columns == 'two' and block_settings.large_first_image and is_kit_dual_yarn_gallery == false
+    assign needs_both_sizes = true
+  elsif is_kit_dual_yarn_gallery and kit_has_hero
     assign needs_both_sizes = true
   endif
 
@@ -497,7 +920,7 @@
         media-gallery--{{ block_settings.media_columns }}-column
         {% if block_settings.media_columns == "two" and block_settings.large_first_image and is_kit_dual_yarn_gallery == false %}media-gallery--large-first-image{% endif %}
       {% endif %}
-      {% if is_kit_dual_yarn_gallery %}media-gallery--kit-dual{% endif %}
+      {% if is_kit_dual_yarn_gallery %}media-gallery--kit-dual{% if kit_has_hero %} media-gallery--kit-has-hero{% endif %}{% endif %}
       media-gallery--{{ media_presentation }}
       {% if block_settings.slideshow_mobile_controls_style == 'hint' %}
         media-gallery--hint
@@ -511,6 +934,15 @@
     "
     style="{% render 'spacing-style', settings: block_settings %} --thumbnail-width: {{ block_settings.thumbnail_width }}px; --media-radius: {{ block_settings.media_radius }}px;{% if icons_style contains 'large' %} --slideshow-icon-padding: 0px;{% endif %}--image-gap: {{ block_settings.image_gap }}px;{% unless block_settings.aspect_ratio == 'adapt' %} --gallery-aspect-ratio: {{ block_settings.aspect_ratio }};{% endunless %}{% if constrained_gallery_extra_height != blank %} --constrained-gallery-extra-height: calc({{ constrained_gallery_extra_height }});{% endif %}"
     data-presentation="{{ media_presentation }}"
+    {% if mobile_shade_cycle %}
+      data-mobile-shade-cycle="true"
+      data-mobile-shade-option-position="{{ mobile_shade_option.position }}"
+      data-mobile-shade-index="{{ mobile_shade_index }}"
+      data-mobile-shade-total="{{ mobile_shade_count }}"
+    {% endif %}
+    {% if is_kit_builder %}data-kit-builder-gallery="true" data-kit-yarn-offset="{{ kit_yarn_offset }}"{% endif %}
+    {% if kit_component_slide_map != blank %}data-kit-component-slide-map="{{ kit_component_slide_map | escape }}"{% endif %}
+    {% if is_kit_dual_yarn_gallery %}data-kit-option-positions="{{ kit_opt_positions_csv | escape }}" data-kit-yarn-offset="{{ kit_yarn_offset }}"{% endif %}
     {{ block_shopify_attributes }}
   >
     {% capture slides %}
@@ -524,11 +956,7 @@
               endif
               assign kit_slide_caption = ''
               if is_kit_dual_yarn_gallery
-                if forloop.first and kit_selected_nuv_color != blank
-                  assign kit_slide_caption = 'Nuvoletta · ' | append: kit_selected_nuv_color
-                elsif forloop.index == 2 and kit_selected_cry_color != blank
-                  assign kit_slide_caption = 'Crystal · ' | append: kit_selected_cry_color
-                endif
+                assign kit_slide_caption = kit_captions[forloop.index0] | default: ''
               endif
           -%}
           {% if block_settings.aspect_ratio != 'adapt' and block_settings.constrain_to_viewport %}
@@ -540,7 +968,7 @@
             {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
           {% endif %}
           {% if kit_slide_caption != blank %}
-            <span class="sf-kit-slide-badge">{{ kit_slide_caption | escape }}</span>
+            <span class="ky-kit-slide-badge">{{ kit_slide_caption | escape }}</span>
           {% endif %}
         {% endcapture %}
         {% capture class %}
@@ -598,12 +1026,54 @@
       {% endcapture %}
     {% endif %}
 
-    {% if render_slideshow_arrows %}
+    {% if render_slideshow_arrows or mobile_shade_cycle %}
       {% capture slideshow_arrows %}
-        {% render 'slideshow-arrows', class: 'sf-gallery-arrows', icon_style: icons_style, icon_shape: 'circle' %}
-        <span class="sf-gallery-counter" aria-hidden="true">
-          <span ref="current">1</span><span class="sf-gallery-counter__sep">/</span>{{ sorted_media.size }}
-        </span>
+        {% if mobile_shade_cycle %}
+          {%- liquid
+            assign shade_arrow_icon = 'arrow'
+            if icons_style contains 'chevron'
+              assign shade_arrow_icon = 'caret'
+            endif
+          -%}
+          <div class="ky-gallery-arrows ky-gallery-arrows--shades">
+            <button
+              type="button"
+              class="slideshow-control slideshow-control--previous slideshow-control--style-{{ icons_style }} button button-unstyled button-unstyled--transparent flip-x ky-shade-arrow ky-shade-arrow--prev"
+              data-ky-shade-arrow="prev"
+              aria-label="{{ 'ky.previous_shade_aria' | t }}"
+            >
+              <span class="svg-wrapper icon-{{ shade_arrow_icon }}" aria-hidden="true">
+                {%- if shade_arrow_icon == 'caret' -%}
+                  {{- 'icon-caret.svg' | inline_asset_content -}}
+                {%- else -%}
+                  {{- 'icon-arrow.svg' | inline_asset_content -}}
+                {%- endif -%}
+              </span>
+            </button>
+            <button
+              type="button"
+              class="slideshow-control slideshow-control--next slideshow-control--style-{{ icons_style }} button button-unstyled button-unstyled--transparent ky-shade-arrow ky-shade-arrow--next"
+              data-ky-shade-arrow="next"
+              aria-label="{{ 'ky.next_shade_aria' | t }}"
+            >
+              <span class="svg-wrapper icon-{{ shade_arrow_icon }}" aria-hidden="true">
+                {%- if shade_arrow_icon == 'caret' -%}
+                  {{- 'icon-caret.svg' | inline_asset_content -}}
+                {%- else -%}
+                  {{- 'icon-arrow.svg' | inline_asset_content -}}
+                {%- endif -%}
+              </span>
+            </button>
+          </div>
+          <span class="ky-gallery-counter ky-gallery-counter--shades" aria-hidden="true">
+            <span data-ky-shade-current>{{ mobile_shade_index }}</span><span class="ky-gallery-counter__sep">/</span><span data-ky-shade-total>{{ mobile_shade_count }}</span>
+          </span>
+        {% elsif render_slideshow_arrows %}
+          {% render 'slideshow-arrows', class: 'ky-gallery-arrows', icon_style: icons_style, icon_shape: 'none' %}
+          <span class="ky-gallery-counter" aria-hidden="true">
+            <span ref="current">1</span><span class="ky-gallery-counter__sep">/</span>{{ sorted_media.size }}
+          </span>
+        {% endif %}
       {% endcapture %}
     {% endif %}
 
@@ -628,11 +1098,7 @@
           {%- liquid
             assign kit_grid_caption = ''
             if is_kit_dual_yarn_gallery
-              if forloop.first and kit_selected_nuv_color != blank
-                assign kit_grid_caption = 'Nuvoletta · ' | append: kit_selected_nuv_color
-              elsif forloop.index == 2 and kit_selected_cry_color != blank
-                assign kit_grid_caption = 'Crystal · ' | append: kit_selected_cry_color
-              endif
+              assign kit_grid_caption = kit_captions[forloop.index0] | default: ''
             endif
           -%}
           <li
@@ -672,7 +1138,7 @@
               {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first -%}
             {% endif %}
             {% if kit_grid_caption != blank %}
-              <span class="sf-kit-grid-caption">{{ kit_grid_caption | escape }}</span>
+              <span class="ky-kit-grid-caption">{{ kit_grid_caption | escape }}</span>
             {% endif %}
           </li>
         {% endfor %}

@@ -1,0 +1,503 @@
+{%- doc -%}
+  Renders Knit your SELF yarn technical details either as compact header badges
+  ('pills') or as an editorial key/value spec list ('table') inside PDP accordions,
+  reading custom metafields with clean Shopify catalog fallbacks.
+
+  @example
+  {% content_for 'block', type: 'ky-yarn-specs', id: 'yarn_specs', closest.product: product %}
+{%- enddoc -%}
+
+{% liquid
+  assign product = closest.product
+  assign skip_yarn_specs = false
+  if product == blank or product.gift_card?
+    assign skip_yarn_specs = true
+  endif
+
+  assign display_mode = block.settings.display_mode | default: 'pills'
+
+  assign meta_peso = product.metafields.custom.peso.value | default: product.metafields.custom.peso
+  assign meta_metraggio = product.metafields.custom.metraggio.value | default: product.metafields.custom.metraggio
+  assign meta_ferri = product.metafields.custom.ferri.value | default: product.metafields.custom.ferri
+  assign meta_uncinetto = product.metafields.custom.uncinetto.value | default: product.metafields.custom.uncinetto
+  assign meta_composizione = product.metafields.custom.composizione.value | default: product.metafields.custom.composizione
+  assign meta_livello = product.metafields.custom.livello.value | default: product.metafields.custom.livello
+
+  assign first_variant = product.selected_or_first_available_variant
+
+  assign has_tutorial = false
+  for tag in product.tags
+    assign tag_down = tag | downcase
+    if tag_down contains 'tutorial' or tag_down contains 'kit'
+      assign has_tutorial = true
+      break
+    endif
+  endfor
+
+  assign is_kit_builder = false
+  assign kit_source_mode = blank
+  assign init_size_entry = blank
+  assign kit_sizes_labels = ''
+  assign kit_sizes_entries = product.metafields.custom.kit_sizes.value
+  assign kit_comp_entries = product.metafields.custom.kit_components.value
+  assign kit_meta_list = product.metafields.custom.kit_products.value
+
+  if kit_sizes_entries != blank
+    assign first_valid_size = blank
+    for ks in kit_sizes_entries
+      assign ks_comps = ks.components.value
+      assign ks_has_valid = false
+      if ks_comps != blank
+        for kc in ks_comps
+          if kc.product.value != blank and kc.product.value.variants.size > 0
+            assign ks_has_valid = true
+            break
+          endif
+        endfor
+      endif
+      unless ks_has_valid
+        continue
+      endunless
+      assign ks_lbl = ks.label.value | default: '' | strip
+      if ks_lbl == blank
+        assign ks_lbl = forloop.index | prepend: 'Taglia '
+      endif
+      if kit_sizes_labels != blank
+        assign kit_sizes_labels = kit_sizes_labels | append: ', ' | append: ks_lbl
+      else
+        assign kit_sizes_labels = ks_lbl
+      endif
+      if first_valid_size == blank
+        assign first_valid_size = ks
+      endif
+      assign size_alloc_str = '|'
+      assign size_all_ok = true
+      for kc in ks_comps
+        assign kcp = kc.product.value
+        if kcp == blank or kcp.variants.size == 0
+          continue
+        endif
+        assign kcq = kc.quantity.value | default: 1 | plus: 0
+        if kcq < 1
+          assign kcq = 1
+        endif
+        assign kcv_ok = false
+        for kv in kcp.variants
+          assign kv_used = 0
+          assign kv_needle = '|' | append: kv.id | append: ':'
+          if size_alloc_str contains kv_needle
+            assign kv_parts = size_alloc_str | split: kv_needle
+            for ap in kv_parts offset: 1
+              assign anum = ap | split: '|' | first | plus: 0
+              assign kv_used = kv_used | plus: anum
+            endfor
+          endif
+          assign kv_req = kv_used | plus: kcq
+          assign kv_cur_ok = kv.available
+          if kv_cur_ok and kv.inventory_management == 'shopify' and kv.inventory_policy == 'deny'
+            if kv.inventory_quantity < kv_req
+              assign kv_cur_ok = false
+            endif
+          endif
+          if kv_cur_ok
+            assign kcv_ok = true
+            assign size_alloc_str = size_alloc_str | append: kv.id | append: ':' | append: kcq | append: '|'
+            break
+          endif
+        endfor
+        unless kcv_ok
+          assign size_all_ok = false
+          break
+        endunless
+      endfor
+      if init_size_entry == blank and size_all_ok
+        assign init_size_entry = ks
+      endif
+    endfor
+    if init_size_entry == blank and first_valid_size != blank
+      assign init_size_entry = first_valid_size
+    endif
+    if init_size_entry != blank
+      assign kit_source_mode = 'sizes'
+      assign is_kit_builder = true
+    endif
+  endif
+
+  if is_kit_builder == false and kit_comp_entries != blank
+    for ke in kit_comp_entries
+      if ke.product.value != blank and ke.product.value.variants.size > 0
+        assign kit_source_mode = 'components'
+        assign is_kit_builder = true
+        break
+      endif
+    endfor
+  endif
+
+  if is_kit_builder == false and kit_meta_list != blank
+    assign kit_meta_count = 0
+    for km in kit_meta_list
+      if km != blank and km.variants.size > 0
+        assign kit_meta_count = kit_meta_count | plus: 1
+      endif
+    endfor
+    if kit_meta_count > 0
+      assign kit_qtys_check = product.metafields.custom.kit_quantities.value | default: '' | strip
+      if product.has_only_default_variant or kit_qtys_check != blank
+        assign kit_source_mode = 'products'
+        assign is_kit_builder = true
+      endif
+    endif
+  endif
+
+  assign kit_iter = kit_meta_list
+  if kit_source_mode == 'sizes'
+    assign kit_iter = init_size_entry.components.value
+  elsif kit_source_mode == 'components'
+    assign kit_iter = kit_comp_entries
+  endif
+  assign kit_qtys_norm = product.metafields.custom.kit_quantities.value | default: '' | strip | replace: ';', ',' | replace: '/', ','
+  assign kit_qtys_arr = kit_qtys_norm | split: ','
+
+  assign show_variants_badge = false
+  if block.settings.show_variant_count and product.variants.size > 1 and is_kit_builder == false
+    assign show_variants_badge = true
+  endif
+
+  assign has_any_pill = false
+  if meta_peso != blank or meta_metraggio != blank or meta_ferri != blank or meta_uncinetto != blank or meta_composizione != blank or meta_livello != blank or has_tutorial or show_variants_badge or is_kit_builder
+    assign has_any_pill = true
+  endif
+
+  assign has_table_rows = false
+  if has_any_pill or product.vendor != blank or product.type != blank or first_variant.sku != blank or first_variant.weight > 0
+    assign has_table_rows = true
+  endif
+%}
+
+{%- unless skip_yarn_specs -%}
+{%- if display_mode == 'table' -%}
+  {%- if has_table_rows -%}
+    <dl class="ky-yarn-spec-table" {{ block.shopify_attributes }}>
+      {%- if meta_composizione != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_composition' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_composizione | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if meta_peso != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_weight' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_peso | escape }}</dd>
+        </div>
+      {%- elsif first_variant.weight > 0 -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_weight_approx' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ first_variant.weight | weight_with_unit }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if meta_metraggio != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_yardage' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_metraggio | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if meta_ferri != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_needles' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_ferri | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if meta_uncinetto != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_hook' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_uncinetto | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if meta_livello != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_level' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_livello | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if has_tutorial -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_creative_support' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ 'ky.spec_video_tutorial_included' | t }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if is_kit_builder -%}
+        {%- if kit_source_mode == 'sizes' and kit_sizes_labels != blank -%}
+          <div class="ky-yarn-spec-table__row">
+            <dt class="ky-yarn-spec-table__term">{{ 'ky.kit_sizes_summary_label' | t }}</dt>
+            <dd class="ky-yarn-spec-table__val">{{ kit_sizes_labels | escape }}</dd>
+          </div>
+        {%- endif -%}
+        {%- assign spec_row_idx = 0 -%}
+        {%- for kit_row in kit_iter -%}
+          {%- liquid
+            if kit_source_mode == 'sizes' or kit_source_mode == 'components'
+              assign comp_product = kit_row.product.value
+              assign comp_name = kit_row.name.value | default: '' | strip
+              assign comp_qty = kit_row.quantity.value | default: 1 | plus: 0
+            else
+              assign comp_product = kit_row
+              assign comp_name = ''
+              assign comp_qty = kit_qtys_arr[forloop.index0] | default: '1' | strip | plus: 0
+            endif
+            if comp_product == blank or comp_product.variants.size == 0
+              continue
+            endif
+            if comp_name == blank
+              assign comp_name = comp_product.title | strip
+            endif
+            if comp_qty < 1
+              assign comp_qty = 1
+            endif
+            assign comp_name_down = comp_name | downcase
+            assign comp_product_title_down = comp_product.title | strip | downcase
+          -%}
+          <div class="ky-yarn-spec-table__row" data-kit-spec-table-row="{{ spec_row_idx }}">
+            <dt class="ky-yarn-spec-table__term"><span data-kit-spec-qty>{{ comp_qty }}</span>&times;</dt>
+            <dd class="ky-yarn-spec-table__val">
+              <span data-kit-spec-name>{{ comp_name | escape }}</span>{% if comp_name_down != comp_product_title_down %} · {{ comp_product.title | escape }}{% endif %}
+            </dd>
+          </div>
+          {%- assign spec_row_idx = spec_row_idx | plus: 1 -%}
+        {%- endfor -%}
+      {%- endif -%}
+
+    {%- if show_variants_badge -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_shades_available' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ 'ky.shades_count' | t: count: product.variants.size }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if product.type != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_category' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ product.type | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if product.vendor != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_line' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ product.vendor | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if first_variant.sku != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_sku' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ first_variant.sku | escape }}</dd>
+        </div>
+      {%- endif -%}
+    </dl>
+  {%- endif -%}
+{%- elsif has_any_pill -%}
+  <div class="ky-yarn-specs" {{ block.shopify_attributes }}>
+    {%- if meta_peso != blank -%}
+      <span class="ky-yarn-spec">
+        <span class="ky-yarn-spec__label">{{ 'ky.spec_weight_short' | t }}</span>
+        <span>{{ meta_peso | escape }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if meta_metraggio != blank -%}
+      <span class="ky-yarn-spec">
+        <span class="ky-yarn-spec__label">{{ 'ky.spec_yardage' | t }}</span>
+        <span>{{ meta_metraggio | escape }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if meta_ferri != blank -%}
+      <span class="ky-yarn-spec">
+        <span class="ky-yarn-spec__label">{{ 'ky.spec_needles_short' | t }}</span>
+        <span>{{ meta_ferri | escape }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if meta_uncinetto != blank -%}
+      <span class="ky-yarn-spec">
+        <span class="ky-yarn-spec__label">{{ 'ky.spec_hook_short' | t }}</span>
+        <span>{{ meta_uncinetto | escape }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if meta_composizione != blank -%}
+      <span class="ky-yarn-spec">
+        <span class="ky-yarn-spec__label">{{ 'ky.spec_fiber_short' | t }}</span>
+        <span>{{ meta_composizione | escape }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if meta_livello != blank -%}
+      <span class="ky-yarn-spec">
+        <span class="ky-yarn-spec__label">{{ 'ky.spec_level_short' | t }}</span>
+        <span>{{ meta_livello | escape }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if has_tutorial -%}
+      <span class="ky-yarn-spec ky-yarn-spec--highlight">{{ 'ky.spec_video_tutorial_short' | t }}</span>
+    {%- endif -%}
+
+    {%- if is_kit_builder -%}
+      {%- if kit_source_mode == 'sizes' and kit_sizes_labels != blank -%}
+        <span class="ky-yarn-spec">
+          <span class="ky-yarn-spec__label">{{ 'ky.kit_sizes_summary_label' | t }}</span>
+          <span>{{ kit_sizes_labels | escape }}</span>
+        </span>
+      {%- endif -%}
+      {%- assign spec_pill_idx = 0 -%}
+      {%- for kit_row in kit_iter -%}
+        {%- liquid
+          if kit_source_mode == 'sizes' or kit_source_mode == 'components'
+            assign comp_product = kit_row.product.value
+            assign comp_name = kit_row.name.value | default: '' | strip
+            assign comp_qty = kit_row.quantity.value | default: 1 | plus: 0
+          else
+            assign comp_product = kit_row
+            assign comp_name = ''
+            assign comp_qty = kit_qtys_arr[forloop.index0] | default: '1' | strip | plus: 0
+          endif
+          if comp_product == blank or comp_product.variants.size == 0
+            continue
+          endif
+          if comp_name == blank
+            assign comp_name = comp_product.title | strip
+          endif
+          if comp_qty < 1
+            assign comp_qty = 1
+          endif
+          assign comp_name_down = comp_name | downcase
+          assign comp_product_title_down = comp_product.title | strip | downcase
+        -%}
+        <span class="ky-yarn-spec" data-kit-spec-row="{{ spec_pill_idx }}">
+          <span class="ky-yarn-spec__label"><span data-kit-spec-qty>{{ comp_qty }}</span>&times;</span>
+          <span><span data-kit-spec-name>{{ comp_name | escape }}</span>{% if comp_name_down != comp_product_title_down %} · {{ comp_product.title | escape }}{% endif %}</span>
+        </span>
+        {%- assign spec_pill_idx = spec_pill_idx | plus: 1 -%}
+      {%- endfor -%}
+    {%- endif -%}
+
+    {%- if show_variants_badge -%}
+      <span class="ky-yarn-spec">
+        {{ 'ky.shades_count' | t: count: product.variants.size }}
+      </span>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+{%- endunless -%}
+
+{% stylesheet %}
+  .ky-yarn-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 8px 12px;
+  }
+
+  .ky-yarn-spec {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background-color: var(--ky-lilac, #F4EFF8);
+    border: 1px solid var(--ky-border, #E7DFD8);
+    color: var(--ky-indigo, #353768);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+  }
+
+  .ky-yarn-spec__label {
+    color: rgb(53 55 104 / 0.65);
+    font-weight: 400;
+  }
+
+  .ky-yarn-spec--highlight {
+    background-color: rgb(255 102 196 / 0.18);
+    border-color: rgb(201 37 130 / 0.3);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-yarn-spec-table {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .ky-yarn-spec-table__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 8px;
+    border-block-end: 1px solid rgb(231 223 216 / 0.75);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .ky-yarn-spec-table__row:last-child {
+    border-block-end: 0;
+  }
+
+  .ky-yarn-spec-table__term {
+    color: rgb(53 55 104 / 0.7);
+    font-weight: 400;
+  }
+
+  .ky-yarn-spec-table__val {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ky-indigo, #353768);
+    text-align: right;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Specifiche Filato KY",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "display_mode",
+      "label": "Stile visualizzazione",
+      "options": [
+        { "value": "pills", "label": "Badge sintetici" },
+        { "value": "table", "label": "Tabella schede tecniche" }
+      ],
+      "default": "pills"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_count",
+      "label": "Mostra numero tonalità",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Specifiche Filato KY"
+    }
+  ]
+}
+{% endschema %}

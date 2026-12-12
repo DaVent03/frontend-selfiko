@@ -1,0 +1,484 @@
+{%- doc -%}
+  Renders up to 3 compact 1-click dynamic upsells in the cart drawer ("Completa il tuo progetto"):
+  1. Per-product metafield custom.completa_progetto of items currently in the cart
+  2. Shopify Search & Discovery complementary_products of items in the cart
+  3. Smart category-aware fallback (excluding products already in the cart and gift cards)
+
+  @param {string} section_id - Cart section ID passed to quick-add forms
+
+  @example
+  {% render 'ky-cart-upsell', section_id: 'cart-drawer-section' %}
+{%- enddoc -%}
+
+{%- capture accessories_handle -%}{%- render 'ky-collection-resolver', slot: 'accessories', return: 'handle' -%}{%- endcapture -%}
+{%- capture bags_handle -%}{%- render 'ky-collection-resolver', slot: 'bags', return: 'handle' -%}{%- endcapture -%}
+{% liquid
+  assign accessories_handle = accessories_handle | strip
+  assign bags_handle = bags_handle | strip
+  assign in_cart_ids = ','
+  assign cart_has_bag_item = false
+  assign cart_has_non_gift_card = false
+
+  for cart_item in cart.items
+    assign in_cart_ids = in_cart_ids | append: cart_item.product_id | append: ','
+    unless cart_item.product.gift_card?
+      assign cart_has_non_gift_card = true
+    endunless
+    assign ci_text = cart_item.product.title | append: ' ' | append: cart_item.product.type | append: ' ' | append: cart_item.product.tags | downcase
+    if ci_text contains 'bors' or ci_text contains 'fettucc' or ci_text contains 'cord' or ci_text contains 'tracol' or ci_text contains 'pochett' or ci_text contains 'similpell' or ci_text contains 'rafia' or ci_text contains 'raffia' or ci_text contains 'bag' or ci_text contains 'clutch' or ci_text contains 'tote' or ci_text contains 'ribbon' or ci_text contains 'strap'
+      assign cart_has_bag_item = true
+    elsif bags_handle != blank
+      for col in cart_item.product.collections
+        if col.handle == bags_handle
+          assign cart_has_bag_item = true
+          break
+        endif
+      endfor
+    endif
+  endfor
+
+  assign upsell_collection = settings.cart_upsell_collection
+  assign accessories_col = blank
+  if accessories_handle != blank
+    assign accessories_col = collections[accessories_handle]
+  endif
+  assign using_all_fallback = false
+  if upsell_collection != blank and upsell_collection.products_count > 0
+    assign source_products = upsell_collection.products
+  elsif cart_has_bag_item and accessories_col != blank and accessories_col.products_count > 0
+    assign source_products = accessories_col.products
+  else
+    assign using_all_fallback = true
+    assign source_products = collections['all'].products
+  endif
+
+  assign upsell_count = 0
+%}
+
+{%- if cart_has_non_gift_card -%}
+{%- capture upsell_rows -%}
+  {%- for cart_item in cart.items -%}
+    {%- if upsell_count >= 3 -%}
+      {%- break -%}
+    {%- endif -%}
+    {%- assign ci_custom_mf = cart_item.product.metafields.custom.completa_progetto -%}
+    {%- if ci_custom_mf != blank and ci_custom_mf.value != blank -%}
+      {%- if ci_custom_mf.type == 'product_reference' -%}
+        {%- assign item = ci_custom_mf.value -%}
+        {%- assign needle = ',' | append: item.id | append: ',' -%}
+        {%- if item.available and upsell_count < 3 -%}
+          {%- unless in_cart_ids contains needle -%}
+            {%- assign in_cart_ids = in_cart_ids | append: item.id | append: ',' -%}
+            {%- assign upsell_count = upsell_count | plus: 1 -%}
+            <product-card class="ky-cart-upsell__item" data-product-id="{{ item.id }}">
+              <a href="{{ item.url }}" class="ky-cart-upsell__thumb" ref="productCardLink" aria-label="{{ item.title | escape }}">
+                {%- if item.featured_media.preview_image != blank -%}
+                  {{
+                    item.featured_media.preview_image
+                    | image_url: width: 160
+                    | image_tag:
+                      width: item.featured_media.preview_image.width,
+                      height: item.featured_media.preview_image.height,
+                      widths: '80, 160',
+                      sizes: '48px',
+                      loading: 'lazy',
+                      class: 'ky-cart-upsell__img',
+                      alt: item.featured_media.alt | default: item.title | escape
+                  }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'ky-cart-upsell__img' }}
+                {%- endif -%}
+              </a>
+              <div class="ky-cart-upsell__info">
+                <a href="{{ item.url }}" class="ky-cart-upsell__title">{{ item.title | escape }}</a>
+                <span class="ky-cart-upsell__price">{{ item.price | money }}</span>
+              </div>
+              <div class="ky-cart-upsell__action">
+                {% render 'quick-add', product: item, section_id: section_id %}
+              </div>
+            </product-card>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- else -%}
+        {%- for item in ci_custom_mf.value -%}
+          {%- if upsell_count >= 3 -%}
+            {%- break -%}
+          {%- endif -%}
+          {%- assign needle = ',' | append: item.id | append: ',' -%}
+          {%- if item.available -%}
+            {%- unless in_cart_ids contains needle -%}
+              {%- assign in_cart_ids = in_cart_ids | append: item.id | append: ',' -%}
+              {%- assign upsell_count = upsell_count | plus: 1 -%}
+              <product-card class="ky-cart-upsell__item" data-product-id="{{ item.id }}">
+                <a href="{{ item.url }}" class="ky-cart-upsell__thumb" ref="productCardLink" aria-label="{{ item.title | escape }}">
+                  {%- if item.featured_media.preview_image != blank -%}
+                    {{
+                      item.featured_media.preview_image
+                      | image_url: width: 160
+                      | image_tag:
+                        width: item.featured_media.preview_image.width,
+                        height: item.featured_media.preview_image.height,
+                        widths: '80, 160',
+                        sizes: '48px',
+                        loading: 'lazy',
+                        class: 'ky-cart-upsell__img',
+                        alt: item.featured_media.alt | default: item.title | escape
+                    }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'ky-cart-upsell__img' }}
+                  {%- endif -%}
+                </a>
+                <div class="ky-cart-upsell__info">
+                  <a href="{{ item.url }}" class="ky-cart-upsell__title">{{ item.title | escape }}</a>
+                  <span class="ky-cart-upsell__price">{{ item.price | money }}</span>
+                </div>
+                <div class="ky-cart-upsell__action">
+                  {% render 'quick-add', product: item, section_id: section_id %}
+                </div>
+              </product-card>
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- assign ci_comp = cart_item.product.metafields['shopify--discovery--product_recommendation'].complementary_products.value -%}
+    {%- if upsell_count < 3 and ci_comp != blank -%}
+      {%- for item in ci_comp -%}
+        {%- if upsell_count >= 3 -%}
+          {%- break -%}
+        {%- endif -%}
+        {%- assign needle = ',' | append: item.id | append: ',' -%}
+        {%- if item.available -%}
+          {%- unless in_cart_ids contains needle -%}
+            {%- assign in_cart_ids = in_cart_ids | append: item.id | append: ',' -%}
+            {%- assign upsell_count = upsell_count | plus: 1 -%}
+            <product-card class="ky-cart-upsell__item" data-product-id="{{ item.id }}">
+              <a href="{{ item.url }}" class="ky-cart-upsell__thumb" ref="productCardLink" aria-label="{{ item.title | escape }}">
+                {%- if item.featured_media.preview_image != blank -%}
+                  {{
+                    item.featured_media.preview_image
+                    | image_url: width: 160
+                    | image_tag:
+                      width: item.featured_media.preview_image.width,
+                      height: item.featured_media.preview_image.height,
+                      widths: '80, 160',
+                      sizes: '48px',
+                      loading: 'lazy',
+                      class: 'ky-cart-upsell__img',
+                      alt: item.featured_media.alt | default: item.title | escape
+                  }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'ky-cart-upsell__img' }}
+                {%- endif -%}
+              </a>
+              <div class="ky-cart-upsell__info">
+                <a href="{{ item.url }}" class="ky-cart-upsell__title">{{ item.title | escape }}</a>
+                <span class="ky-cart-upsell__price">{{ item.price | money }}</span>
+              </div>
+              <div class="ky-cart-upsell__action">
+                {% render 'quick-add', product: item, section_id: section_id %}
+              </div>
+            </product-card>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if upsell_count < 3 -%}
+  {%- for item in source_products -%}
+    {%- if upsell_count >= 3 -%}
+      {%- break -%}
+    {%- endif -%}
+    {%- if item.gift_card? -%}
+      {%- continue -%}
+    {%- endif -%}
+    {%- assign needle = ',' | append: item.id | append: ',' -%}
+    {%- assign is_acc_match = true -%}
+    {%- if using_all_fallback -%}
+      {%- assign item_text = item.title | append: ' ' | append: item.type | append: ' ' | append: item.tags | downcase -%}
+      {%- if cart_has_bag_item -%}
+        {%- unless item_text contains 'anell' or item_text contains 'base' or item_text contains 'caten' or item_text contains 'moschetton' or item_text contains 'manic' or item_text contains 'fond' or item_text contains 'chiusur' or item_text contains 'foder' or item_text contains 'uncinett' or item_text contains 'aghi' or item_text contains 'ring' or item_text contains 'chain' or item_text contains 'clasp' or item_text contains 'handle' or item_text contains 'lining' or item_text contains 'hook' or item_text contains 'needle' or item_text contains 'strap' -%}
+          {%- assign is_acc_match = false -%}
+        {%- endunless -%}
+      {%- else -%}
+        {%- assign is_acc_match = false -%}
+        {%- if item_text contains 'aghi' or item_text contains 'ago' or item_text contains 'uncinett' or item_text contains 'ferr' or item_text contains 'marcapunt' or item_text contains 'forbic' or item_text contains 'metro' or item_text contains 'contagir' or item_text contains 'accessori' or item_text contains 'hook' or item_text contains 'needle' or item_text contains 'marker' or item_text contains 'scissor' or item_text contains 'accessor' -%}
+          {%- assign is_acc_match = true -%}
+        {%- endif -%}
+        {%- if item_text contains 'anell' or item_text contains 'tracol' or item_text contains 'caten' or item_text contains 'moschetton' or item_text contains 'manic' or item_text contains 'fond' or item_text contains 'chiusur' or item_text contains 'base' or item_text contains 'ring' or item_text contains 'strap' or item_text contains 'chain' or item_text contains 'clasp' or item_text contains 'handle' -%}
+          {%- assign is_acc_match = false -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- if item.available and is_acc_match -%}
+      {%- unless in_cart_ids contains needle -%}
+        {%- assign in_cart_ids = in_cart_ids | append: item.id | append: ',' -%}
+        {%- assign upsell_count = upsell_count | plus: 1 -%}
+        <product-card class="ky-cart-upsell__item" data-product-id="{{ item.id }}">
+          <a href="{{ item.url }}" class="ky-cart-upsell__thumb" ref="productCardLink" aria-label="{{ item.title | escape }}">
+            {%- if item.featured_media.preview_image != blank -%}
+              {{
+                item.featured_media.preview_image
+                | image_url: width: 160
+                | image_tag:
+                  width: item.featured_media.preview_image.width,
+                  height: item.featured_media.preview_image.height,
+                  widths: '80, 160',
+                  sizes: '48px',
+                  loading: 'lazy',
+                  class: 'ky-cart-upsell__img',
+                  alt: item.featured_media.alt | default: item.title | escape
+              }}
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'ky-cart-upsell__img' }}
+            {%- endif -%}
+          </a>
+          <div class="ky-cart-upsell__info">
+            <a href="{{ item.url }}" class="ky-cart-upsell__title">{{ item.title | escape }}</a>
+            <span class="ky-cart-upsell__price">{{ item.price | money }}</span>
+          </div>
+          <div class="ky-cart-upsell__action">
+            {% render 'quick-add', product: item, section_id: section_id %}
+          </div>
+        </product-card>
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+
+  {%- if using_all_fallback and upsell_count < 3 -%}
+    {%- for item in source_products -%}
+      {%- if upsell_count >= 3 -%}
+        {%- break -%}
+      {%- endif -%}
+      {%- if item.gift_card? -%}
+        {%- continue -%}
+      {%- endif -%}
+      {%- assign needle = ',' | append: item.id | append: ',' -%}
+      {%- assign fallback_bag_hardware = false -%}
+      {%- unless cart_has_bag_item -%}
+        {%- assign item_text_fb = item.title | append: ' ' | append: item.type | append: ' ' | append: item.tags | downcase -%}
+        {%- if item_text_fb contains 'anell' or item_text_fb contains 'tracol' or item_text_fb contains 'caten' or item_text_fb contains 'moschetton' or item_text_fb contains 'manic' or item_text_fb contains 'fond' or item_text_fb contains 'chiusur' or item_text_fb contains 'base' or item_text_fb contains 'ring' or item_text_fb contains 'strap' or item_text_fb contains 'chain' or item_text_fb contains 'clasp' or item_text_fb contains 'handle' -%}
+          {%- assign fallback_bag_hardware = true -%}
+        {%- endif -%}
+      {%- endunless -%}
+      {%- if item.available and fallback_bag_hardware == false -%}
+        {%- unless in_cart_ids contains needle -%}
+          {%- assign in_cart_ids = in_cart_ids | append: item.id | append: ',' -%}
+          {%- assign upsell_count = upsell_count | plus: 1 -%}
+          <product-card class="ky-cart-upsell__item" data-product-id="{{ item.id }}">
+            <a href="{{ item.url }}" class="ky-cart-upsell__thumb" ref="productCardLink" aria-label="{{ item.title | escape }}">
+              {%- if item.featured_media.preview_image != blank -%}
+                {{
+                  item.featured_media.preview_image
+                  | image_url: width: 160
+                  | image_tag:
+                    width: item.featured_media.preview_image.width,
+                    height: item.featured_media.preview_image.height,
+                    widths: '80, 160',
+                    sizes: '48px',
+                    loading: 'lazy',
+                    class: 'ky-cart-upsell__img',
+                    alt: item.featured_media.alt | default: item.title | escape
+                }}
+              {%- else -%}
+                {{ 'product-1' | placeholder_svg_tag: 'ky-cart-upsell__img' }}
+              {%- endif -%}
+            </a>
+            <div class="ky-cart-upsell__info">
+              <a href="{{ item.url }}" class="ky-cart-upsell__title">{{ item.title | escape }}</a>
+              <span class="ky-cart-upsell__price">{{ item.price | money }}</span>
+            </div>
+            <div class="ky-cart-upsell__action">
+              {% render 'quick-add', product: item, section_id: section_id %}
+            </div>
+          </product-card>
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if upsell_count > 0 -%}
+  <div class="ky-cart-upsell" aria-label="{{ 'ky.cart_upsell_heading' | t }}">
+    <p class="ky-cart-upsell__heading">{{ 'ky.cart_upsell_heading' | t }}</p>
+    <div class="ky-cart-upsell__list">
+      {{ upsell_rows }}
+    </div>
+  </div>
+{%- endif -%}
+
+{% render 'quick-add-modal-styles' %}
+{% render 'quantity-selector-styles' %}
+{% render 'add-to-cart-button-styles' %}
+{% render 'fly-to-cart-styles' %}
+{%- endif -%}
+
+{% stylesheet %}
+  .ky-cart-upsell {
+    margin-block-start: 1rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 1px solid var(--ky-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .ky-cart-upsell__heading {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-cart-upsell__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .ky-cart-upsell__item {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.45rem;
+    border-radius: var(--ky-radius-card, 12px);
+    background-color: var(--ky-cream, #FAF7F4);
+    border: 1px solid var(--ky-border, #E7DFD8);
+  }
+
+  .ky-cart-upsell__thumb {
+    width: 3rem;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--ky-radius-sm, 8px);
+    overflow: hidden;
+    background-color: #ffffff;
+    border: 1px solid rgb(231 223 216 / 0.65);
+    display: block;
+  }
+
+  .ky-cart-upsell__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 3px;
+    display: block;
+  }
+
+  .ky-cart-upsell__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+
+  .ky-cart-upsell__title {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ky-indigo, #353768);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ky-cart-upsell__title:hover {
+    color: var(--ky-berry, #C92582);
+  }
+
+  .ky-cart-upsell__price {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-cart-upsell__action {
+    --quick-add-display: flex;
+    --quick-add-mobile-display: flex;
+    --quick-add-mobile-opacity: 1;
+    --border-radius: var(--ky-radius-sm, 8px);
+  }
+
+  .ky-cart-upsell__action .quick-add {
+    position: static;
+    inset: auto;
+    pointer-events: auto;
+    width: auto;
+  }
+
+  .ky-cart-upsell__action .quick-add__product-form-component,
+  .ky-cart-upsell__action .quick-add__product-form-component .shopify-product-form,
+  .ky-cart-upsell__action add-to-cart-component {
+    height: auto;
+    width: auto;
+    display: block;
+    container-type: normal;
+  }
+
+  .ky-cart-upsell__action [data-quick-add-button='add'] .quick-add__button--choose,
+  .ky-cart-upsell__action [data-quick-add-button='choose'] add-to-cart-component {
+    display: none;
+  }
+
+  .ky-cart-upsell__action button.quick-add__button {
+    position: static;
+    inset: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    min-width: 84px;
+    max-inline-size: none;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--ky-radius-sm, 8px);
+    border: 0;
+    background: var(--ky-indigo, #353768);
+    color: #ffffff;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    opacity: 1;
+    backdrop-filter: none;
+    white-space: nowrap;
+  }
+
+  .ky-cart-upsell__action button.quick-add__button:hover:not(:disabled),
+  .ky-cart-upsell__action button.quick-add__button:focus-visible:not(:disabled) {
+    width: auto;
+    padding: 0 0.75rem;
+    scale: 1;
+    background: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-cart-upsell__action button.quick-add__button[data-added='true'] {
+    width: auto;
+    background: var(--ky-indigo, #353768);
+    color: transparent;
+  }
+
+  .ky-cart-upsell__action button.quick-add__button[data-added='true'] .add-to-cart__added {
+    color: #ffffff;
+  }
+
+  .ky-cart-upsell__action .quick-add__button > .add-to-cart-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+{% endstylesheet %}

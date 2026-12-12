@@ -15,8 +15,145 @@
         assign product_has_swatches = true
         break
       endif
+
+      assign kit_option_name = product_option.name | strip
+      assign kit_option_last_char = kit_option_name | slice: -1, 1
+      if kit_option_last_char == ')' and kit_option_name contains '('
+        assign kit_name_parts = kit_option_name | split: '('
+        assign kit_inner_opt_raw = kit_name_parts | last
+        assign kit_suffix_len = kit_inner_opt_raw | size | plus: 1
+        assign kit_base_len = kit_option_name | size | minus: kit_suffix_len
+        if kit_base_len > 0
+          assign kit_base_title = kit_option_name | slice: 0, kit_base_len | strip
+        else
+          assign kit_base_title = ''
+        endif
+
+        assign kit_source_product = blank
+        if kit_base_title != blank
+          assign kit_base_title_down = kit_base_title | downcase
+          assign kit_base_handle = kit_base_title | handleize
+
+          if closest.product.metafields.custom.kit_products.value != blank
+            for kit_meta_product in closest.product.metafields.custom.kit_products.value
+              assign kit_meta_title_down = kit_meta_product.title | default: '' | strip | downcase
+              if kit_meta_title_down == kit_base_title_down or kit_meta_product.handle == kit_base_handle
+                assign kit_source_product = kit_meta_product
+                break
+              endif
+            endfor
+          endif
+
+          if kit_source_product == blank and kit_base_handle != blank
+            assign kit_candidate = all_products[kit_base_handle]
+            assign kit_candidate_title_down = kit_candidate.title | default: '' | strip | downcase
+            if kit_candidate != blank and kit_candidate.variants.size > 0 and kit_candidate_title_down == kit_base_title_down
+              assign kit_source_product = kit_candidate
+            else
+              assign kit_alt_handle = kit_base_handle | append: '-2'
+              assign kit_alt_candidate = all_products[kit_alt_handle]
+              assign kit_alt_title_down = kit_alt_candidate.title | default: '' | strip | downcase
+              assign kit_use_alt = false
+              if kit_alt_candidate != blank and kit_alt_candidate.variants.size > 0
+                if kit_candidate == blank or kit_alt_title_down == kit_base_title_down
+                  assign kit_use_alt = true
+                endif
+              endif
+              if kit_use_alt
+                assign kit_source_product = kit_alt_candidate
+              elsif kit_candidate != blank and kit_candidate.variants.size > 0
+                assign kit_source_product = kit_candidate
+              endif
+            endif
+          endif
+        endif
+
+        if kit_source_product != blank and kit_source_product.variants.size > 0
+          assign kit_src_media_count = kit_source_product.variants | map: 'featured_media' | compact | size
+          if kit_src_media_count > 0 or kit_source_product.featured_media != blank
+            assign product_has_swatches = true
+            break
+          endif
+        endif
+      endif
     endif
   endfor
+
+  if product_has_swatches == false and settings.show_variant_image
+    assign is_kit_builder = false
+    assign kit_source_mode = blank
+    assign init_size_entry = blank
+    assign kit_sizes_entries = closest.product.metafields.custom.kit_sizes.value
+    assign kit_comp_entries = closest.product.metafields.custom.kit_components.value
+    assign kit_meta_list = closest.product.metafields.custom.kit_products.value
+
+    if kit_sizes_entries != blank
+      for ks in kit_sizes_entries
+        if ks.components.value != blank
+          for kc in ks.components.value
+            if kc.product.value != blank and kc.product.value.variants.size > 0
+              assign init_size_entry = ks
+              assign kit_source_mode = 'sizes'
+              assign is_kit_builder = true
+              break
+            endif
+          endfor
+        endif
+        if is_kit_builder
+          break
+        endif
+      endfor
+    endif
+
+    if is_kit_builder == false and kit_comp_entries != blank
+      for ke in kit_comp_entries
+        if ke.product.value != blank and ke.product.value.variants.size > 0
+          assign kit_source_mode = 'components'
+          assign is_kit_builder = true
+          break
+        endif
+      endfor
+    endif
+
+    if is_kit_builder == false and kit_meta_list != blank
+      assign kit_meta_count = 0
+      for km in kit_meta_list
+        if km != blank and km.variants.size > 0
+          assign kit_meta_count = kit_meta_count | plus: 1
+        endif
+      endfor
+      if kit_meta_count > 0
+        assign kit_qtys_check = closest.product.metafields.custom.kit_quantities.value | default: '' | strip
+        if closest.product.has_only_default_variant or kit_qtys_check != blank
+          assign kit_source_mode = 'products'
+          assign is_kit_builder = true
+        endif
+      endif
+    endif
+
+    if is_kit_builder
+      assign kit_iter = kit_meta_list
+      if kit_source_mode == 'sizes'
+        assign kit_iter = init_size_entry.components.value
+      elsif kit_source_mode == 'components'
+        assign kit_iter = kit_comp_entries
+      endif
+      for kit_row in kit_iter
+        if kit_source_mode == 'sizes' or kit_source_mode == 'components'
+          assign comp_product = kit_row.product.value
+        else
+          assign comp_product = kit_row
+        endif
+        if comp_product != blank and comp_product.has_only_default_variant == false and comp_product.variants.size > 1
+          assign comp_media_count = comp_product.variants | map: 'featured_media' | compact | size
+          if comp_media_count > 0 or comp_product.featured_media != blank
+            assign product_has_swatches = true
+            break
+          endif
+        endif
+      endfor
+    endif
+  endif
 -%}
 
 {% stylesheet %}

@@ -1,0 +1,584 @@
+{% comment %}
+  Section contract: Editorial Tactile Pop header hero for Collection (/collections/*)
+  and Collection Directory (/collections) pages, featuring DM Sans breadcrumb,
+  live product/collection counter, Plus Jakarta Sans display H1, quick-category
+  and sort pills, and a helpful empty-collection recovery banner.
+  @example
+  Place at the top of templates/collection.json and templates/list-collections.json.
+{% endcomment %}
+
+{%- capture yarns_handle -%}{%- render 'ky-collection-resolver', slot: 'yarns', return: 'handle' -%}{%- endcapture -%}
+{%- capture winter_handle -%}{%- render 'ky-collection-resolver', slot: 'winter', return: 'handle' -%}{%- endcapture -%}
+{%- capture summer_handle -%}{%- render 'ky-collection-resolver', slot: 'summer', return: 'handle' -%}{%- endcapture -%}
+{%- capture bags_handle -%}{%- render 'ky-collection-resolver', slot: 'bags', return: 'handle' -%}{%- endcapture -%}
+{%- capture kits_handle -%}{%- render 'ky-collection-resolver', slot: 'kits', return: 'handle' -%}{%- endcapture -%}
+{%- capture amigurumi_handle -%}{%- render 'ky-collection-resolver', slot: 'amigurumi', return: 'handle' -%}{%- endcapture -%}
+{%- capture accessories_handle -%}{%- render 'ky-collection-resolver', slot: 'accessories', return: 'handle' -%}{%- endcapture -%}
+{%- capture sale_handle -%}{%- render 'ky-collection-resolver', slot: 'sale', return: 'handle' -%}{%- endcapture -%}
+
+{% liquid
+  assign yarns_handle = yarns_handle | strip
+  assign winter_handle = winter_handle | strip
+  assign summer_handle = summer_handle | strip
+  assign bags_handle = bags_handle | strip
+  assign kits_handle = kits_handle | strip
+  assign amigurumi_handle = amigurumi_handle | strip
+  assign accessories_handle = accessories_handle | strip
+  assign sale_handle = sale_handle | strip
+
+  assign current_handle = ''
+  assign current_sort = ''
+  if collection != blank
+    assign current_handle = collection.handle
+    assign current_sort = collection.sort_by | default: collection.default_sort_by
+    assign hero_title = collection.title
+    assign hero_desc = collection.description | strip_html | strip
+    if hero_desc == blank
+      if accessories_handle != blank and current_handle == accessories_handle
+        assign hero_desc = 'ky.catalog_desc_accessories' | t
+      elsif kits_handle != blank and current_handle == kits_handle
+        assign hero_desc = 'ky.catalog_desc_kits' | t
+      elsif amigurumi_handle != blank and current_handle == amigurumi_handle
+        assign hero_desc = 'ky.catalog_desc_amigurumi' | t
+      elsif bags_handle != blank and current_handle == bags_handle
+        assign hero_desc = 'ky.catalog_desc_bags' | t
+      elsif winter_handle != blank and current_handle == winter_handle
+        assign hero_desc = 'ky.catalog_desc_winter' | t
+      elsif summer_handle != blank and current_handle == summer_handle
+        assign hero_desc = 'ky.catalog_desc_summer' | t
+      elsif sale_handle != blank and current_handle == sale_handle
+        assign hero_desc = 'ky.catalog_desc_sale' | t
+      else
+        assign hero_desc = 'ky.catalog_desc_default' | t
+      endif
+    endif
+  else
+    assign hero_title = section.settings.fallback_heading
+    if hero_title == blank
+      assign hero_title = 'ky.catalog_heading_default' | t
+    endif
+    assign hero_desc = section.settings.fallback_description
+    if hero_desc == blank
+      assign hero_desc = 'ky.catalog_desc_default' | t
+    endif
+  endif
+
+  assign is_all_products = false
+  if current_handle == 'all' or current_handle == 'tutti-i-nostri-prodotti'
+    assign is_all_products = true
+  endif
+
+  assign show_yarns_pill = false
+  if yarns_handle != blank and yarns_handle != 'all' and yarns_handle != 'tutti-i-nostri-prodotti' and collections[yarns_handle] != blank
+    if collections[yarns_handle].products_count > 0 or current_handle == yarns_handle
+      assign show_yarns_pill = true
+    endif
+  endif
+
+  assign show_winter_pill = false
+  if winter_handle != blank and winter_handle != 'all' and winter_handle != 'tutti-i-nostri-prodotti' and collections[winter_handle] != blank
+    if collections[winter_handle].products_count > 0 or current_handle == winter_handle
+      assign show_winter_pill = true
+    endif
+  endif
+
+  assign show_summer_pill = false
+  if summer_handle != blank and summer_handle != 'all' and summer_handle != 'tutti-i-nostri-prodotti' and collections[summer_handle] != blank
+    if collections[summer_handle].products_count > 0 or current_handle == summer_handle
+      assign show_summer_pill = true
+    endif
+  endif
+
+  assign show_bags_pill = false
+  if bags_handle != blank and bags_handle != 'all' and bags_handle != 'tutti-i-nostri-prodotti' and bags_handle != yarns_handle and bags_handle != kits_handle and bags_handle != accessories_handle and collections[bags_handle] != blank
+    if collections[bags_handle].products_count > 0 or current_handle == bags_handle
+      assign show_bags_pill = true
+    endif
+  endif
+
+  assign show_kits_pill = false
+  if kits_handle != blank and kits_handle != 'all' and kits_handle != 'tutti-i-nostri-prodotti' and collections[kits_handle] != blank
+    if collections[kits_handle].products_count > 0 or current_handle == kits_handle
+      assign show_kits_pill = true
+    endif
+  endif
+
+  assign show_amigurumi_pill = false
+  if amigurumi_handle != blank and amigurumi_handle != 'all' and amigurumi_handle != 'tutti-i-nostri-prodotti' and amigurumi_handle != kits_handle and collections[amigurumi_handle] != blank
+    if collections[amigurumi_handle].products_count > 0 or current_handle == amigurumi_handle
+      assign show_amigurumi_pill = true
+    endif
+  endif
+
+  assign show_accessories_pill = false
+  if accessories_handle != blank and accessories_handle != 'all' and accessories_handle != 'tutti-i-nostri-prodotti' and collections[accessories_handle] != blank
+    if collections[accessories_handle].products_count > 0 or current_handle == accessories_handle
+      assign show_accessories_pill = true
+    endif
+  endif
+
+  assign show_sale_pill = false
+  if sale_handle != blank and sale_handle != 'all' and sale_handle != 'tutti-i-nostri-prodotti' and collections[sale_handle] != blank
+    if collections[sale_handle].products_count > 0 or current_handle == sale_handle
+      assign show_sale_pill = true
+    endif
+  endif
+%}
+
+<section
+  class="ky-col-hero spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="ky-col-hero-title-{{ section.id }}"
+>
+  <div class="ky-col-hero__inner">
+    <div class="ky-col-hero__top">
+      <nav class="ky-col-hero__breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">{{ 'ky.nav_home' | t }}</a>
+        <span aria-hidden="true">/</span>
+        {%- if collection != blank -%}
+          <a href="{{ routes.collections_url }}">{{ 'ky.nav_collections' | t }}</a>
+          <span aria-hidden="true">/</span>
+          <span>{{ hero_title | escape }}</span>
+        {%- else -%}
+          <span>{{ 'ky.nav_collections' | t }}</span>
+        {%- endif -%}
+      </nav>
+
+      <div class="ky-col-hero__title-row">
+        <div class="ky-col-hero__heading-wrap">
+          {%- assign eyebrow_text = section.settings.eyebrow -%}
+          {%- if eyebrow_text == blank -%}
+            {%- assign eyebrow_text = 'ky.catalog_eyebrow_default' | t -%}
+          {%- endif -%}
+          <span class="ky-col-hero__eyebrow">{{ eyebrow_text | escape }}</span>
+          <h1 id="ky-col-hero-title-{{ section.id }}" class="ky-col-hero__title">
+            {{ hero_title | escape }}
+          </h1>
+        </div>
+
+        {%- unless template.name == 'collection' -%}
+          <span class="ky-col-hero__count">
+            {%- if collection != blank -%}
+              {{ 'ky.catalog_items_count' | t: count: collection.products_count }}
+            {%- else -%}
+              {{ 'ky.catalog_collections_count' | t: count: collections.size }}
+            {%- endif -%}
+          </span>
+        {%- endunless -%}
+      </div>
+
+      {%- if hero_desc != blank -%}
+        <p class="ky-col-hero__desc">{{ hero_desc | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_quick_pills -%}
+      <nav class="ky-col-hero__pills" aria-label="{{ 'ky.catalog_quick_filters' | t }}">
+        <a
+          href="{{ routes.all_products_collection_url }}"
+          class="ky-col-hero__pill{% if is_all_products and current_sort != 'best-selling' and current_sort != 'created-descending' %} is-active{% endif %}"
+        >
+          {{ 'ky.catalog_all' | t }}
+        </a>
+        {%- if show_yarns_pill -%}
+          <a
+            href="{{ collections[yarns_handle].url }}"
+            class="ky-col-hero__pill{% if current_handle == yarns_handle %} is-active{% endif %}"
+          >
+            {{ 'ky.catalog_self_yarns' | t }}
+          </a>
+        {%- endif -%}
+        {%- if show_winter_pill -%}
+          <a
+            href="{{ collections[winter_handle].url }}"
+            class="ky-col-hero__pill{% if current_handle == winter_handle %} is-active{% endif %}"
+          >
+            {{ 'ky.catalog_winter' | t }}
+          </a>
+        {%- endif -%}
+        {%- if show_summer_pill -%}
+          <a
+            href="{{ collections[summer_handle].url }}"
+            class="ky-col-hero__pill{% if current_handle == summer_handle %} is-active{% endif %}"
+          >
+            {{ 'ky.catalog_summer' | t }}
+          </a>
+        {%- endif -%}
+        {%- if show_bags_pill -%}
+          <a
+            href="{{ collections[bags_handle].url }}"
+            class="ky-col-hero__pill{% if current_handle == bags_handle %} is-active{% endif %}"
+          >
+            {{ 'ky.catalog_bags' | t }}
+          </a>
+        {%- endif -%}
+        {%- if show_kits_pill -%}
+          <a
+            href="{{ collections[kits_handle].url }}"
+            class="ky-col-hero__pill{% if current_handle == kits_handle %} is-active{% endif %}"
+          >
+            {{ 'ky.catalog_kits' | t }}
+          </a>
+        {%- endif -%}
+        {%- if show_amigurumi_pill -%}
+          <a
+            href="{{ collections[amigurumi_handle].url }}"
+            class="ky-col-hero__pill{% if current_handle == amigurumi_handle %} is-active{% endif %}"
+          >
+            {{ 'ky.catalog_amigurumi' | t }}
+          </a>
+        {%- endif -%}
+        {%- if show_accessories_pill -%}
+          <a
+            href="{{ collections[accessories_handle].url }}"
+            class="ky-col-hero__pill{% if current_handle == accessories_handle %} is-active{% endif %}"
+          >
+            {{ 'ky.nav_accessories' | t }}
+          </a>
+        {%- endif -%}
+        {%- if show_sale_pill -%}
+          <a
+            href="{{ collections[sale_handle].url }}"
+            class="ky-col-hero__pill{% if current_handle == sale_handle %} is-active{% endif %}"
+          >
+            {{ 'ky.catalog_sale' | t }}
+          </a>
+        {%- endif -%}
+      </nav>
+    {%- endif -%}
+
+    {%- if collection != blank and collection.products_count == 0 -%}
+      <div class="ky-col-hero__empty" role="region" aria-label="{{ 'ky.catalog_empty_heading' | t }}" data-ky-reveal>
+        <div class="ky-col-hero__empty-copy">
+          <span class="ky-col-hero__eyebrow">{{ 'ky.catalog_restocking_eyebrow' | t }}</span>
+          <h2 class="ky-col-hero__empty-title">{{ 'ky.catalog_empty_heading' | t }}</h2>
+          <p class="ky-col-hero__empty-text">{{ 'ky.catalog_empty_text' | t }}</p>
+        </div>
+        <div class="ky-col-hero__empty-actions">
+          <a href="{{ routes.all_products_collection_url }}" class="ky-col-hero__empty-cta" data-ky-magnetic="4">
+            {{ 'ky.catalog_empty_cta' | t }} &rarr;
+          </a>
+          <a href="{{ routes.collections_url }}" class="ky-col-hero__empty-secondary">
+            {{ 'ky.nav_all_collections' | t }}
+          </a>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .ky-col-hero {
+    width: 100%;
+    background-color: var(--ky-cream, #faf7f4);
+    border-block-end: 1px solid var(--ky-border, #e7dfd8);
+    padding-block: clamp(1.75rem, 3.6vw, 3rem) clamp(1.5rem, 3vw, 2.25rem);
+    padding-inline: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    color: var(--ky-indigo, #353768);
+  }
+
+  @media screen and (min-width: 750px) {
+    .ky-col-hero {
+      padding-inline: max(40px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    }
+  }
+
+  .ky-col-hero__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ky-col-hero__top {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ky-col-hero__breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    text-transform: none;
+    color: rgb(53 55 104 / 0.72);
+  }
+
+  .ky-col-hero__breadcrumb a {
+    color: var(--ky-indigo, #353768);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .ky-col-hero__breadcrumb a:hover {
+    color: var(--ky-berry, #c92582);
+  }
+
+  .ky-col-hero__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
+  .ky-col-hero__heading-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .ky-col-hero__eyebrow {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: rgb(53 55 104 / 0.65);
+  }
+
+  .ky-col-hero__title {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(2rem, 3.8vw, 3rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-col-hero__count {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ky-indigo, #353768);
+    white-space: nowrap;
+  }
+
+  .ky-col-hero__desc {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.96875rem;
+    line-height: 1.55;
+    color: rgb(38 40 82 / 0.84);
+    max-width: 62ch;
+  }
+
+  .ky-col-hero__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ky-col-hero__pills {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-block-end: 0.25rem;
+    }
+
+    .ky-col-hero__pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ky-col-hero__pill {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+  }
+
+  .ky-col-hero__pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: var(--ky-radius-sm, 8px);
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    color: var(--ky-indigo, #353768);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .ky-col-hero__pill:hover {
+    border-color: var(--ky-indigo, #353768);
+    background-color: var(--ky-lilac, #f4eff8);
+  }
+
+  .ky-col-hero__pill.is-active {
+    background-color: var(--ky-indigo, #353768);
+    border-color: var(--ky-indigo, #353768);
+    color: #ffffff;
+  }
+
+  .ky-col-hero__pill:focus-visible,
+  .ky-col-hero__empty-cta:focus-visible,
+  .ky-col-hero__empty-secondary:focus-visible {
+    outline: 2px solid var(--ky-berry, #c92582);
+    outline-offset: 2px;
+  }
+
+  .ky-col-hero__empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border-radius: var(--ky-radius-md, 12px);
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    box-shadow: var(--ky-shadow-sm);
+  }
+
+  .ky-col-hero__empty-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 52ch;
+  }
+
+  .ky-col-hero__empty-title {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-col-hero__empty-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: rgb(38 40 82 / 0.84);
+  }
+
+  .ky-col-hero__empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .ky-col-hero__empty-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: var(--ky-radius-sm, 8px);
+    background-color: var(--ky-pink, #ff66c4);
+    border: 1px solid var(--ky-pink, #ff66c4);
+    color: var(--ky-indigo-deep, #262852);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+  }
+
+  .ky-col-hero__empty-cta:hover {
+    background-color: var(--ky-indigo, #353768);
+    border-color: var(--ky-indigo, #353768);
+    color: #ffffff;
+  }
+
+  .ky-col-hero__empty-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: var(--ky-radius-sm, 8px);
+    background-color: var(--ky-cream, #faf7f4);
+    border: 1px solid var(--ky-border, #e7dfd8);
+    color: var(--ky-indigo, #353768);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Hero Catalogo KY",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Etichetta superiore",
+      "default": "Catalogo · Knit your SELF"
+    },
+    {
+      "type": "text",
+      "id": "fallback_heading",
+      "label": "Titolo elenco collezioni",
+      "default": "Le Nostre Collezioni"
+    },
+    {
+      "type": "textarea",
+      "id": "fallback_description",
+      "label": "Descrizione elenco collezioni",
+      "default": "Filati, fettucce, cordini e kit completi con video tutorial."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_pills",
+      "label": "Mostra pillole rapide di categoria",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 64,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Catalogo KY"
+    }
+  ]
+}
+{% endschema %}

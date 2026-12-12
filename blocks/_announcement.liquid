@@ -30,13 +30,7 @@
     aria-hidden="{% if block_index == 0 %}false{% else %}true{% endif %}"
   >
     <p class="announcement-bar__text">
-      {%- liquid
-        assign shipping_val = settings.free_shipping_threshold | default: 49 | append: ' €'
-        assign gift_val = settings.free_gift_threshold | default: 69 | append: ' €'
-        assign gift_name = settings.free_gift_label | default: "Rosa all'uncinetto"
-        assign announcement_rendered = block.settings.text | replace: '{shipping_threshold}', shipping_val | replace: '{gift_threshold}', gift_val | replace: '{gift_label}', gift_name
-      -%}
-      {{ announcement_rendered }}
+      {{ block.settings.text }}
     </p>
 
     {% if block_settings.link != blank %}

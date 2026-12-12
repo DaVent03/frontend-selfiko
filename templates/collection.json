@@ -9,12 +9,12 @@
  */
 {
   "sections": {
-    "sf_collection_hero": {
-      "type": "sf-collection-hero",
+    "ky_collection_hero": {
+      "type": "ky-collection-hero",
       "settings": {
-        "eyebrow": "Catalogo Selfiko",
-        "fallback_heading": "Tutti i kit amigurumi",
-        "fallback_description": "Kit completi per principianti, bundle Tris, collezione SpongeBob ed edizioni stagionali",
+        "eyebrow": "Catalogo · Knit your SELF",
+        "fallback_heading": "Tutti i Prodotti",
+        "fallback_description": "Filati, fettucce per borse e kit completi con video tutorial.",
         "show_quick_pills": true,
         "padding-block-start": 0,
         "padding-block-end": 0
@@ -57,10 +57,10 @@
             "border_opacity": 100,
             "border_color": "#e7dfd8",
             "border_radius": 12,
-            "padding-block-start": 16,
-            "padding-block-end": 16,
-            "padding-inline-start": 16,
-            "padding-inline-end": 16
+            "padding-block-start": 12,
+            "padding-block-end": 14,
+            "padding-inline-start": 12,
+            "padding-inline-end": 12
           },
           "blocks": {
             "card-gallery": {
@@ -92,7 +92,7 @@
               },
               "blocks": {}
             },
-            "product_title_sf": {
+            "product_title_4nY4eT": {
               "type": "product-title",
               "name": "t:names.product_title",
               "settings": {
@@ -117,7 +117,7 @@
               },
               "blocks": {}
             },
-            "price_sf": {
+            "price_EzJzMm": {
               "type": "price",
               "settings": {
                 "show_sale_price_first": true,
@@ -143,8 +143,8 @@
           "block_order": [
             "card-gallery",
             "swatches_card",
-            "product_title_sf",
-            "price_sf"
+            "product_title_4nY4eT",
+            "price_EzJzMm"
           ]
         }
       },
@@ -157,17 +157,17 @@
         "product_grid_width": "centered",
         "full_width_on_mobile": false,
         "columns_gap_horizontal": 20,
-        "columns_gap_vertical": 24,
+        "columns_gap_vertical": 28,
         "padding-inline-start": 0,
         "padding-inline-end": 0,
         "background_color": "#faf7f4",
-        "padding-block-start": 16,
-        "padding-block-end": 64
+        "padding-block-start": 12,
+        "padding-block-end": 72
       }
     }
   },
   "order": [
-    "sf_collection_hero",
+    "ky_collection_hero",
     "main"
   ]
 }

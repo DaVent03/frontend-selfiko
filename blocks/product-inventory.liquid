@@ -2,25 +2,49 @@
 
 {%- liquid
   assign block_settings = block.settings
-  assign variant = closest.product.selected_or_first_available_variant
+  assign current_product = closest.product
+  assign variant = current_product.selected_or_first_available_variant
+  assign inventory_managed = false
   if variant.inventory_management == 'shopify'
     assign inventory_managed = true
   endif
-  assign inventory_quantity = variant.inventory_quantity
+  assign inventory_quantity = variant.inventory_quantity | default: 0
   assign inventory_policy = variant.inventory_policy
-  assign threshold = block_settings.inventory_threshold
+  assign threshold = block_settings.inventory_threshold | default: 10
+  assign show_quantity = false
+  assign quantity_translation_key = blank
+  assign translation_key = blank
+
+  assign is_kit_builder = false
+  if current_product != blank
+    if current_product.metafields.custom.kit_sizes.value != blank or current_product.metafields.custom.kit_components.value != blank
+      assign is_kit_builder = true
+    elsif current_product.metafields.custom.kit_products.value != blank
+      assign kit_qtys_check = current_product.metafields.custom.kit_quantities.value | default: '' | strip
+      if current_product.has_only_default_variant or kit_qtys_check != blank
+        assign is_kit_builder = true
+      endif
+    endif
+  endif
 
   if inventory_managed
     if inventory_quantity > 0
       if inventory_quantity <= threshold
         assign status = 'low'
-        assign show_quantity = block_settings.show_inventory_quantity
-        if show_quantity == false
+        if block_settings.show_inventory_quantity
+          assign show_quantity = true
+          assign quantity_translation_key = 'content.inventory_low_stock_show_count'
+        else
           assign translation_key = 'content.inventory_low_stock'
         endif
       else
         assign status = 'in_stock'
-        assign translation_key = 'content.inventory_in_stock'
+        if block_settings.show_in_stock_quantity
+          assign show_quantity = true
+          assign quantity_translation_key = 'content.inventory_in_stock_show_count'
+        else
+          assign translation_key = 'content.inventory_in_stock'
+        endif
       endif
     else
       if inventory_policy == 'continue'
@@ -32,7 +56,7 @@
       endif
     endif
   else
-    if closest.product.selected_or_first_available_variant != null
+    if variant != null
       assign status = 'in_stock'
       assign translation_key = 'content.inventory_in_stock'
     else
@@ -50,44 +74,49 @@
   {% endstyle %}
 {% endif %}
 
-<product-inventory
-  class="
-    product-inventory product-inventory-{{ block.id }} spacing-style
-    {% if block_settings.type_preset != '' %}{{ block_settings.type_preset }}{% endif%}
-  "
-  style="{% render 'spacing-style', settings: block_settings %}"
-  {{ block.shopify_attributes }}
-  data-product-id="{{ product.id }}"
->
-  <span
-    class="product-inventory__status"
+{%- unless is_kit_builder -%}
+  <product-inventory
+    class="
+      product-inventory product-inventory-{{ block.id }} spacing-style
+      {% if block_settings.type_preset != '' %}{{ block_settings.type_preset }}{% endif %}
+    "
+    style="{% render 'spacing-style', settings: block_settings %}"
+    {{ block.shopify_attributes }}
+    data-product-id="{{ current_product.id | default: product.id }}"
   >
     <span
-      class="svg-wrapper product-inventory__icon product-inventory__icon-{{ status }}"
+      class="product-inventory__status product-inventory__status--{{ status }}"
     >
-      {{ 'icon-inventory.svg' | inline_asset_content }}
+      <span
+        class="svg-wrapper product-inventory__icon product-inventory__icon-{{ status }}"
+        aria-hidden="true"
+      >
+        {{ 'icon-inventory.svg' | inline_asset_content }}
+      </span>
+      <span
+        class="product-inventory__text"
+        id="Inventory-{{ section.id }}"
+        role="status"
+        aria-label="{{ 'accessibility.inventory_status' | t }}"
+      >
+        {%- if show_quantity and quantity_translation_key != blank -%}
+          {{ quantity_translation_key | t: count: inventory_quantity }}
+        {%- else -%}
+          {{- translation_key | t -}}
+        {%- endif -%}
+      </span>
     </span>
-    <span
-      class="product-inventory__text"
-      id="Inventory-{{ section.id }}"
-      role="status"
-      aria-label="{{ 'accessibility.inventory_status' | t }}"
-    >
-      {%- if show_quantity -%}
-        {{ 'content.inventory_low_stock_show_count' | t: count: inventory_quantity }}
-      {%- else -%}
-        {{- translation_key | t -}}
-      {%- endif -%}
-    </span>
-  </span>
-</product-inventory>
+  </product-inventory>
+{%- endunless -%}
 
 {% stylesheet %}
   .product-inventory__status {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    font-size: var(--font-paragraph--size);
-    line-height: var(--font-paragraph--line-height);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
     gap: var(--padding-xs);
   }
 
@@ -95,18 +124,19 @@
   .product-inventory__icon svg {
     width: var(--icon-size-sm);
     height: var(--icon-size-sm);
+    flex-shrink: 0;
   }
 
   .product-inventory__icon-low {
-    color: var(--color-lowstock);
+    color: var(--color-lowstock, #D97706);
   }
 
   .product-inventory__icon-in_stock {
-    color: var(--color-instock);
+    color: var(--color-instock, #16A34A);
   }
 
   .product-inventory__icon-out_of_stock {
-    color: var(--color-outofstock);
+    color: var(--color-outofstock, #DC2626);
   }
 
   .product-inventory__icon circle:first-of-type {
@@ -130,12 +160,18 @@
       "min": 0,
       "max": 100,
       "step": 1,
-      "default": 10
+      "default": 5
     },
     {
       "type": "checkbox",
       "id": "show_inventory_quantity",
       "label": "t:settings.show_inventory_quantity",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_in_stock_quantity",
+      "label": "t:settings.show_in_stock_quantity",
       "default": true
     },
     {

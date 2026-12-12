@@ -58,6 +58,58 @@
     assign render_add = false
     assign render_choose = true
   endif
+
+  assign is_kit_builder = false
+  assign kit_sizes_entries = product.metafields.custom.kit_sizes.value
+  assign kit_comp_entries = product.metafields.custom.kit_components.value
+  assign kit_meta_list = product.metafields.custom.kit_products.value
+
+  if kit_sizes_entries != blank
+    for ks in kit_sizes_entries
+      if ks.components.value != blank
+        for kc in ks.components.value
+          if kc.product.value != blank and kc.product.value.variants.size > 0
+            assign is_kit_builder = true
+            break
+          endif
+        endfor
+      endif
+      if is_kit_builder
+        break
+      endif
+    endfor
+  endif
+
+  if is_kit_builder == false and kit_comp_entries != blank
+    for ke in kit_comp_entries
+      if ke.product.value != blank and ke.product.value.variants.size > 0
+        assign is_kit_builder = true
+        break
+      endif
+    endfor
+  endif
+
+  if is_kit_builder == false and kit_meta_list != blank
+    assign kit_meta_count = 0
+    for km in kit_meta_list
+      if km != blank and km.variants.size > 0
+        assign kit_meta_count = kit_meta_count | plus: 1
+      endif
+    endfor
+    if kit_meta_count > 0
+      assign kit_qtys_check = product.metafields.custom.kit_quantities.value | default: '' | strip
+      if product.has_only_default_variant or kit_qtys_check != blank
+        assign is_kit_builder = true
+      endif
+    endif
+  endif
+
+  if is_kit_builder
+    assign can_add_to_cart = true
+    assign initial_button = 'choose'
+    assign render_add = false
+    assign render_choose = true
+  endif
 %}
 
 {% render 'fly-to-cart-styles' %}

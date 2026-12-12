@@ -1571,60 +1571,31 @@
       {
         "type": "checkbox",
         "id": "enable_free_shipping_bar",
-        "label": "t:settings.sf_enable_free_shipping_bar",
+        "label": "t:settings.ky_enable_free_shipping_bar",
         "default": true
       },
       {
         "type": "number",
         "id": "free_shipping_threshold",
-        "label": "t:settings.sf_free_shipping_threshold",
-        "default": 49
+        "label": "t:settings.ky_free_shipping_threshold",
+        "default": 99
       },
       {
         "type": "checkbox",
-        "id": "enable_free_gift_bar",
-        "label": "t:settings.sf_enable_free_gift_bar",
+        "id": "enable_dye_lot_checkbox",
+        "label": "t:settings.ky_enable_dye_lot_checkbox",
         "default": true
-      },
-      {
-        "type": "number",
-        "id": "free_gift_threshold",
-        "label": "t:settings.sf_free_gift_threshold",
-        "default": 69
-      },
-      {
-        "type": "product",
-        "id": "free_gift_product",
-        "label": "t:settings.sf_free_gift_product"
-      },
-      {
-        "type": "text",
-        "id": "free_gift_label",
-        "label": "t:settings.sf_free_gift_label",
-        "default": "Rosa all'uncinetto"
       },
       {
         "type": "collection",
         "id": "cart_upsell_collection",
-        "label": "t:settings.sf_cart_upsell_collection"
+        "label": "t:settings.ky_cart_upsell_collection"
       },
       {
         "type": "text",
         "id": "whatsapp_number",
-        "label": "t:settings.sf_whatsapp_number",
+        "label": "t:settings.ky_whatsapp_number",
         "default": "390365517097"
-      },
-      {
-        "type": "text",
-        "id": "support_email",
-        "label": "t:settings.sf_support_email",
-        "default": "info@gugoltex.com"
-      },
-      {
-        "type": "checkbox",
-        "id": "enable_whatsapp_float",
-        "label": "t:settings.sf_enable_whatsapp_float",
-        "default": true
       },
       {
         "type": "header",
@@ -2177,65 +2148,80 @@
     ]
   },
   {
-    "name": "t:names.sf_privacy_and_cookies",
+    "name": "t:names.ky_privacy_and_cookies",
     "settings": [
       {
         "type": "checkbox",
-        "id": "sf_cookie_banner_enabled",
-        "label": "t:settings.sf_cookie_banner_enabled",
+        "id": "ky_cookie_banner_enabled",
+        "label": "t:settings.ky_cookie_banner_enabled",
         "default": true
       },
       {
         "type": "url",
-        "id": "sf_privacy_policy_url",
-        "label": "t:settings.sf_privacy_policy_url"
+        "id": "ky_privacy_policy_url",
+        "label": "t:settings.ky_privacy_policy_url"
       },
       {
         "type": "url",
-        "id": "sf_cookie_policy_url",
-        "label": "t:settings.sf_cookie_policy_url"
+        "id": "ky_cookie_policy_url",
+        "label": "t:settings.ky_cookie_policy_url"
       },
       {
         "type": "text",
-        "id": "sf_cookie_banner_heading",
-        "label": "t:settings.sf_cookie_banner_heading",
+        "id": "ky_cookie_banner_heading",
+        "label": "t:settings.ky_cookie_banner_heading",
         "default": "Rispettiamo la tua privacy"
       },
       {
         "type": "textarea",
-        "id": "sf_cookie_banner_text",
-        "label": "t:settings.sf_cookie_banner_text",
-        "default": "Usiamo cookie tecnici necessari per il funzionamento del carrello e, solo con il tuo consenso, cookie di preferenza, analisi e marketing su Selfiko."
+        "id": "ky_cookie_banner_text",
+        "label": "t:settings.ky_cookie_banner_text",
+        "default": "Usiamo cookie tecnici necessari per far funzionare il carrello e, solo con il tuo consenso, cookie di preferenza, analitici e marketing per migliorare la tua esperienza su Knit your SELF."
       }
     ]
   },
   {
-    "name": "t:names.sf_collections_nav",
+    "name": "t:names.ky_collections_nav",
     "settings": [
       {
         "type": "collection",
-        "id": "sf_col_starter",
-        "label": "t:settings.sf_col_starter"
+        "id": "ky_col_yarns",
+        "label": "t:settings.ky_col_yarns"
       },
       {
         "type": "collection",
-        "id": "sf_col_bundles",
-        "label": "t:settings.sf_col_bundles"
+        "id": "ky_col_winter",
+        "label": "t:settings.ky_col_winter"
       },
       {
         "type": "collection",
-        "id": "sf_col_spongebob",
-        "label": "t:settings.sf_col_spongebob"
+        "id": "ky_col_summer",
+        "label": "t:settings.ky_col_summer"
       },
       {
         "type": "collection",
-        "id": "sf_col_seasonal",
-        "label": "t:settings.sf_col_seasonal"
+        "id": "ky_col_bags",
+        "label": "t:settings.ky_col_bags"
       },
       {
         "type": "collection",
-        "id": "sf_col_extras",
-        "label": "t:settings.sf_col_extras"
+        "id": "ky_col_kits",
+        "label": "t:settings.ky_col_kits"
+      },
+      {
+        "type": "collection",
+        "id": "ky_col_amigurumi",
+        "label": "t:settings.ky_col_amigurumi"
+      },
+      {
+        "type": "collection",
+        "id": "ky_col_accessories",
+        "label": "t:settings.ky_col_accessories"
+      },
+      {
+        "type": "collection",
+        "id": "ky_col_sale",
+        "label": "t:settings.ky_col_sale"
       }
     ]
   }

@@ -1,0 +1,382 @@
+{%- doc -%}
+  Renders the Knit your SELF curated footer navigation columns ("Esplora" or
+  "Assistenza & Legale") with live-verified Storefront routes, native Shopify
+  policy URL fallbacks when published in Admin, WhatsApp & B2B links, and a
+  direct Cookie Preferences modal trigger fallback.
+
+  @example
+  Add as a block inside a footer group column with column = 'explore' or 'legal'.
+{%- enddoc -%}
+
+{% liquid
+  assign root_prefix = ''
+  if routes.root_url != '/'
+    assign root_prefix = routes.root_url | remove_last: '/'
+  endif
+
+  assign column_mode = block.settings.column | default: 'legal'
+
+  assign heading = block.settings.heading
+  if heading == blank
+    if column_mode == 'explore'
+      assign heading = 'ky.footer_explore_heading' | t
+    else
+      assign heading = 'ky.footer_support_heading' | t
+    endif
+  endif
+
+  assign contact_url = root_prefix | append: '/pages/contact'
+  if pages['contatti'] != blank
+    assign contact_url = pages['contatti'].url
+  elsif pages['contact'] != blank
+    assign contact_url = pages['contact'].url
+  endif
+%}
+{%- capture yarns_handle -%}{%- render 'ky-collection-resolver', slot: 'yarns', return: 'handle' -%}{%- endcapture -%}
+{%- capture bags_handle -%}{%- render 'ky-collection-resolver', slot: 'bags', return: 'handle' -%}{%- endcapture -%}
+{%- capture kits_handle -%}{%- render 'ky-collection-resolver', slot: 'kits', return: 'handle' -%}{%- endcapture -%}
+{%- capture amigurumi_handle -%}{%- render 'ky-collection-resolver', slot: 'amigurumi', return: 'handle' -%}{%- endcapture -%}
+{%- capture accessories_handle -%}{%- render 'ky-collection-resolver', slot: 'accessories', return: 'handle' -%}{%- endcapture -%}
+{% liquid
+  assign yarns_handle = yarns_handle | strip
+  assign bags_handle = bags_handle | strip
+  assign kits_handle = kits_handle | strip
+  assign amigurumi_handle = amigurumi_handle | strip
+  assign accessories_handle = accessories_handle | strip
+
+  assign has_distinct_yarns = false
+  if yarns_handle != blank and collections[yarns_handle] != blank and collections[yarns_handle].url != routes.all_products_collection_url
+    assign has_distinct_yarns = true
+  endif
+
+  assign has_distinct_bags = false
+  if bags_handle != blank and collections[bags_handle] != blank and bags_handle != yarns_handle and bags_handle != kits_handle and bags_handle != accessories_handle
+    assign has_distinct_bags = true
+  endif
+
+  assign how_kits_url = routes.root_url | append: '#ky-how-kits-work' | replace: '//#', '/#'
+  assign kits_url = how_kits_url
+  if kits_handle != blank and collections[kits_handle] != blank
+    assign kits_url = collections[kits_handle].url
+  elsif amigurumi_handle != blank and collections[amigurumi_handle] != blank
+    assign kits_url = collections[amigurumi_handle].url
+  endif
+
+  assign accessories_url = blank
+  if accessories_handle != blank and collections[accessories_handle] != blank
+    assign accessories_url = collections[accessories_handle].url
+  endif
+
+  assign wa_digits = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' '
+  assign wa_msg_encoded = 'ky.wa_support_message' | t | url_encode
+  assign wa_url = 'https://wa.me/' | append: wa_digits | append: '?text=' | append: wa_msg_encoded
+
+  if shop.shipping_policy != blank
+    assign shipping_url = shop.shipping_policy.url
+  elsif shop.refund_policy != blank
+    assign shipping_url = shop.refund_policy.url
+  else
+    assign shipping_url = contact_url | append: '#spedizioni-e-resi'
+  endif
+
+  assign privacy_url = settings.ky_privacy_policy_url
+  if privacy_url == blank
+    if pages['privacy-policy'] != blank
+      assign privacy_url = pages['privacy-policy'].url
+    elsif shop.privacy_policy != blank
+      assign privacy_url = shop.privacy_policy.url
+    else
+      assign privacy_url = root_prefix | append: '/policies/privacy-policy'
+    endif
+  endif
+
+  assign cookie_url = settings.ky_cookie_policy_url
+  if cookie_url == blank
+    if pages['cookie-policy'] != blank
+      assign cookie_url = pages['cookie-policy'].url
+    else
+      assign cookie_url = ''
+    endif
+  endif
+%}
+
+{%- capture footer_assistenza_accordion -%}
+  <details class="ky-footer-assistenza__details" {{ block.shopify_attributes }}>
+    <summary class="ky-footer-assistenza__summary">
+      {%- if heading != blank -%}
+        <span class="ky-footer-assistenza__heading h5">{{ heading | escape }}</span>
+      {%- endif -%}
+      <span class="ky-footer-assistenza__toggle svg-wrapper icon-caret icon-animated" aria-hidden="true">
+        {{- 'icon-caret.svg' | inline_asset_content -}}
+      </span>
+    </summary>
+
+    <nav class="ky-footer-assistenza__nav details-content" aria-label="{{ heading | escape }}">
+      <ul class="ky-footer-assistenza__list list-unstyled">
+        {%- if column_mode == 'explore' -%}
+          <li class="ky-footer-assistenza__item">
+            <a href="{{ routes.all_products_collection_url }}" class="ky-footer-assistenza__link">
+              {{ 'ky.catalog_all' | t }}
+            </a>
+          </li>
+          {%- if has_distinct_yarns -%}
+            <li class="ky-footer-assistenza__item">
+              <a href="{{ collections[yarns_handle].url }}" class="ky-footer-assistenza__link">
+                {{ 'ky.catalog_self_yarns' | t }}
+              </a>
+            </li>
+          {%- endif -%}
+          {%- if has_distinct_bags -%}
+            <li class="ky-footer-assistenza__item">
+              <a href="{{ collections[bags_handle].url }}" class="ky-footer-assistenza__link">
+                {{ 'ky.nav_bags' | t }}
+              </a>
+            </li>
+          {%- endif -%}
+          <li class="ky-footer-assistenza__item">
+            <a href="{{ kits_url }}" class="ky-footer-assistenza__link">
+              {{ 'ky.nav_kits_tutorial' | t }}
+            </a>
+          </li>
+          {%- if accessories_url != blank -%}
+            <li class="ky-footer-assistenza__item">
+              <a href="{{ accessories_url }}" class="ky-footer-assistenza__link">
+                {{ 'ky.nav_accessories' | t }}
+              </a>
+            </li>
+          {%- endif -%}
+          <li class="ky-footer-assistenza__item">
+            <a href="{{ routes.collections_url }}" class="ky-footer-assistenza__link">
+              {{ 'ky.nav_all_collections' | t }}
+            </a>
+          </li>
+          <li class="ky-footer-assistenza__item">
+            <a href="{{ contact_url }}" class="ky-footer-assistenza__link">{{ 'ky.nav_contact' | t }}</a>
+          </li>
+        {%- else -%}
+          <li class="ky-footer-assistenza__item">
+            <a href="{{ shipping_url }}" class="ky-footer-assistenza__link">
+              {{ 'ky.footer_shipping_returns' | t }}
+            </a>
+          </li>
+          <li class="ky-footer-assistenza__item">
+            <a
+              href="{{ wa_url }}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ky-footer-assistenza__link"
+            >
+              {{ 'ky.footer_whatsapp_support' | t }}
+            </a>
+          </li>
+          <li class="ky-footer-assistenza__item">
+            <a
+              href="https://www.gugoltex.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="ky-footer-assistenza__link"
+            >
+              {{ 'ky.footer_b2b_supplies' | t }}
+            </a>
+          </li>
+          <li class="ky-footer-assistenza__item">
+            <a href="{{ privacy_url }}" class="ky-footer-assistenza__link">
+              {{ 'ky.privacy_policy_label' | t }}
+            </a>
+          </li>
+          <li class="ky-footer-assistenza__item">
+            {%- if shop.terms_of_service != blank -%}
+              <a href="{{ shop.terms_of_service.url }}" class="ky-footer-assistenza__link">
+                {{ 'ky.footer_terms' | t }}
+              </a>
+            {%- elsif cookie_url != blank -%}
+              <a href="{{ cookie_url }}" class="ky-footer-assistenza__link">
+                {{ 'ky.cookie_policy_label' | t }}
+              </a>
+            {%- else -%}
+              <button
+                type="button"
+                class="ky-footer-assistenza__btn button-unstyled"
+                data-ky-open-cookie-prefs
+              >
+                {{ 'ky.cookie_manage_label' | t }}
+              </button>
+            {%- endif -%}
+          </li>
+        {%- endif -%}
+      </ul>
+    </nav>
+  </details>
+{%- endcapture -%}
+
+{% render 'accordion-custom-component',
+  children: footer_assistenza_accordion,
+  class: 'ky-footer-assistenza',
+  disable_on_desktop: true,
+  open_by_default_on_desktop: true,
+  disable_on_mobile: false,
+  open_by_default_on_mobile: false
+%}
+
+{% stylesheet %}
+  .ky-footer-assistenza {
+    display: block;
+    width: 100%;
+    color: var(--color-foreground, currentColor);
+  }
+
+  .ky-footer-assistenza__details {
+    width: 100%;
+  }
+
+  .ky-footer-assistenza__summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .ky-footer-assistenza__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ky-footer-assistenza__heading {
+    margin: 0;
+    font-weight: var(--font-heading--weight);
+    color: inherit;
+  }
+
+  .ky-footer-assistenza__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
+    opacity: 0.8;
+    flex-shrink: 0;
+  }
+
+  .ky-footer-assistenza__nav {
+    margin-block-start: 0.625rem;
+  }
+
+  .ky-footer-assistenza__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ky-footer-assistenza__item {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .ky-footer-assistenza__link,
+  .ky-footer-assistenza__btn {
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    text-decoration: none;
+    text-underline-offset: 0.2em;
+    transition: color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .ky-footer-assistenza__btn {
+    padding: 0;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .ky-footer-assistenza__link:hover,
+  .ky-footer-assistenza__link:focus-visible,
+  .ky-footer-assistenza__btn:hover,
+  .ky-footer-assistenza__btn:focus-visible {
+    text-decoration: underline;
+    color: var(--ky-pink, #ff66c4);
+  }
+
+  .ky-footer-assistenza__link:focus-visible,
+  .ky-footer-assistenza__btn:focus-visible,
+  .ky-footer-assistenza__summary:focus-visible {
+    outline: 2px solid var(--ky-pink, #ff66c4);
+    outline-offset: 2px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ky-footer-assistenza__summary {
+      cursor: default;
+    }
+
+    .ky-footer-assistenza__toggle {
+      display: none;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ky-footer-assistenza__details {
+      background-color: rgb(255 255 255 / 0.06);
+      border-radius: 10px;
+      padding-inline: 16px;
+    }
+
+    .ky-footer-assistenza__summary {
+      padding-block: 13px;
+      min-height: 46px;
+    }
+
+    .ky-footer-assistenza__heading {
+      font-size: 0.9375rem;
+    }
+
+    .ky-footer-assistenza__nav {
+      margin-block-start: 0;
+    }
+
+    .ky-footer-assistenza__details[open] .ky-footer-assistenza__nav {
+      padding-block: 2px 14px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.ky_footer_assistenza",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Assistenza & Legale"
+    },
+    {
+      "type": "select",
+      "id": "column",
+      "label": "t:settings.style",
+      "options": [
+        {
+          "value": "legal",
+          "label": "t:options.default"
+        },
+        {
+          "value": "explore",
+          "label": "t:options.custom"
+        }
+      ],
+      "default": "legal"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.ky_footer_assistenza",
+      "category": "t:categories.footer"
+    }
+  ]
+}
+{% endschema %}

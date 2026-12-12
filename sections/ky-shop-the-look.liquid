@@ -1,0 +1,1190 @@
+{% comment %}
+  Section contract: Interactive Shop the Look editorial hotspot section.
+  Displays an editorial lookbook photo alongside a full visible ingredient list,
+  bidirectional pin-to-row highlighting, and a multi-item "Aggiungi tutto
+  l'occorrente" bundle cart action.
+  @example
+  Configure in templates/index.json with up to 6 hotspot product blocks.
+{% endcomment %}
+
+<script src="{{ 'ky-interactive.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign hotspot_blocks = section.blocks | where: 'type', 'hotspot'
+  assign bundle_count = 0
+  assign bundle_qty_total = 0
+  assign bundle_total_cents = 0
+
+  for block in hotspot_blocks
+    assign hp = block.settings.product
+    if hp != blank
+      assign match_q = block.settings.variant_match | default: '' | strip | downcase
+      assign v = blank
+      if match_q != blank
+        for cand in hp.variants
+          assign c_id = cand.id | append: ''
+          assign c_title = cand.title | downcase | strip
+          assign c_opt1 = cand.option1 | default: '' | downcase | strip
+          assign c_opt2 = cand.option2 | default: '' | downcase | strip
+          assign c_opt3 = cand.option3 | default: '' | downcase | strip
+          assign c_sku = cand.sku | default: '' | downcase | strip
+          if c_id == match_q or c_title == match_q or c_opt1 == match_q or c_opt2 == match_q or c_opt3 == match_q or c_sku == match_q
+            assign v = cand
+            break
+          endif
+        endfor
+        if v == blank
+          for cand in hp.variants
+            assign c_title = cand.title | downcase | strip
+            assign c_sku = cand.sku | default: '' | downcase | strip
+            if c_title contains match_q or c_sku contains match_q
+              assign v = cand
+              break
+            endif
+          endfor
+        endif
+      endif
+      if v == blank
+        assign v = hp.selected_or_first_available_variant
+      endif
+
+      if v != blank and v.available
+        assign q = block.settings.quantity | default: 1
+        assign line_cents = v.price | times: q
+        assign bundle_count = bundle_count | plus: 1
+        assign bundle_qty_total = bundle_qty_total | plus: q
+        assign bundle_total_cents = bundle_total_cents | plus: line_cents
+      endif
+    endif
+  endfor
+%}
+
+<section
+  id="ky-shop-the-look-{{ section.id }}"
+  class="ky-look spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="ky-look-heading-{{ section.id }}"
+>
+  <ky-shop-look class="ky-look__inner" data-section-id="{{ section.id }}">
+    <div class="ky-look__media-col" data-ky-reveal>
+      <div
+        class="ky-look__stage"
+        style="--ky-look-ratio: {{ section.settings.image_ratio | default: '4 / 5' }}; --ky-look-pos: {{ section.settings.image_position | default: '50% 85%' }};"
+      >
+          {%- if section.settings.image != blank -%}
+            {{
+              section.settings.image
+              | image_url: width: 1600
+              | image_tag:
+                width: section.settings.image.width,
+                height: section.settings.image.height,
+                widths: '480, 768, 1080, 1440, 1600',
+                sizes: '(min-width: 1000px) 46vw, 94vw',
+                loading: 'lazy',
+                class: 'ky-look__img',
+                alt: section.settings.image.alt | default: section.settings.heading | escape
+            }}
+          {%- else -%}
+            {%- assign look_fallback_alt = section.settings.heading -%}
+            {%- if look_fallback_alt == blank -%}
+              {%- assign look_fallback_alt = 'ky.look_fallback_alt' | t -%}
+            {%- endif -%}
+            <img
+              src="{{ 'ky-shop-the-bag.jpg' | asset_url }}"
+              alt="{{ look_fallback_alt | escape }}"
+              width="900"
+              height="900"
+              loading="lazy"
+              class="ky-look__img"
+            >
+          {%- endif -%}
+
+        {%- for block in hotspot_blocks -%}
+          {% liquid
+            assign pin_label = block.settings.role_label
+            if pin_label == blank
+              assign pin_label = 'ky.look_item_default' | t
+            endif
+            if block.settings.product != blank
+              assign pin_label = block.settings.product.title
+              if block.settings.variant_match != blank
+                assign pin_label = pin_label | append: ' — ' | append: block.settings.variant_match
+              endif
+            elsif block.settings.fallback_title != blank
+              assign pin_label = block.settings.fallback_title
+            endif
+          %}
+          <button
+            type="button"
+            class="ky-look__pin{% if forloop.first %} is-active{% endif %}"
+            data-ky-hotspot-btn
+            data-ky-hotspot="{{ block.id }}"
+            aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-label="{{ 'ky.look_highlight_aria' | t: label: pin_label | escape }}"
+            style="--pin-x: {{ block.settings.x_pos }}%; --pin-y: {{ block.settings.y_pos }}%;"
+            {{ block.shopify_attributes }}
+          >
+            <span class="ky-look__pin-num">{{ forloop.index }}</span>
+          </button>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.credit != blank -%}
+        <div class="ky-look__credit-bar">
+          <span class="ky-look__credit">{{ section.settings.credit | escape }}</span>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="ky-look__aside" data-ky-reveal style="--ky-delay: 90ms;">
+      <div class="ky-look__top">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="ky-look__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if hotspot_blocks.size > 0 -%}
+          <span class="ky-look__counter" data-ky-look-counter>1 / {{ hotspot_blocks.size }}</span>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.heading != blank -%}
+        <h2 id="ky-look-heading-{{ section.id }}" class="ky-look__heading">
+          {{ section.settings.heading | escape }}
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="ky-look__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      <div class="ky-look__list">
+        {%- for block in hotspot_blocks -%}
+          {% liquid
+            assign hotspot_product = block.settings.product
+            assign item_qty = block.settings.quantity | default: 1
+          %}
+          {%- if hotspot_product != blank -%}
+            {% liquid
+              assign match_query = block.settings.variant_match | default: '' | strip | downcase
+              assign item_variant = blank
+              assign has_specific_variant = false
+
+              if match_query != blank
+                for v in hotspot_product.variants
+                  assign v_id_str = v.id | append: ''
+                  assign v_title_down = v.title | downcase | strip
+                  assign v_opt1 = v.option1 | default: '' | downcase | strip
+                  assign v_opt2 = v.option2 | default: '' | downcase | strip
+                  assign v_opt3 = v.option3 | default: '' | downcase | strip
+                  assign v_sku = v.sku | default: '' | downcase | strip
+                  if v_id_str == match_query or v_title_down == match_query or v_opt1 == match_query or v_opt2 == match_query or v_opt3 == match_query or v_sku == match_query
+                    assign item_variant = v
+                    break
+                  endif
+                endfor
+
+                if item_variant == blank
+                  for v in hotspot_product.variants
+                    assign v_title_down = v.title | downcase | strip
+                    assign v_sku = v.sku | default: '' | downcase | strip
+                    if v_title_down contains match_query or v_sku contains match_query
+                      assign item_variant = v
+                      break
+                    endif
+                  endfor
+                endif
+
+                if item_variant != blank and item_variant.title != 'Default Title'
+                  assign has_specific_variant = true
+                endif
+              endif
+
+              if item_variant == blank
+                assign item_variant = hotspot_product.selected_or_first_available_variant
+              endif
+
+              assign item_url = item_variant.url | default: hotspot_product.url
+              assign item_image = item_variant.featured_media.preview_image | default: item_variant.featured_image | default: hotspot_product.featured_media.preview_image
+              assign item_available = false
+              if item_variant != blank and item_variant.available
+                assign item_available = true
+              endif
+            %}
+            <product-card
+              class="ky-look-item{% if forloop.first %} is-active{% endif %}"
+              data-ky-look-item="{{ block.id }}"
+              data-product-id="{{ hotspot_product.id }}"
+              data-variant-id="{{ item_variant.id }}"
+              data-quantity="{{ item_qty }}"
+              data-available="{{ item_available }}"
+              data-product-title="{{ hotspot_product.title | escape }}"
+            >
+              <div class="ky-look-item__left">
+                <span class="ky-look-item__num">0{{ forloop.index }}</span>
+                <a
+                  href="{{ item_url }}"
+                  class="ky-look-item__thumb-link"
+                  ref="productCardLink"
+                  aria-label="{{ hotspot_product.title | escape }}{% if has_specific_variant %} — {{ item_variant.title | escape }}{% endif %}"
+                >
+                  {%- if item_image != blank -%}
+                    {{
+                      item_image
+                      | image_url: width: 200
+                      | image_tag:
+                        width: item_image.width,
+                        height: item_image.height,
+                        widths: '80, 140, 200',
+                        sizes: '64px',
+                        loading: 'lazy',
+                        class: 'ky-look-item__thumb',
+                        alt: item_image.alt | default: hotspot_product.title | escape
+                    }}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'ky-look-item__thumb' }}
+                  {%- endif -%}
+                </a>
+              </div>
+
+              <div class="ky-look-item__body">
+                {%- if block.settings.role_label != blank -%}
+                  <span class="ky-look-item__role">{{ block.settings.role_label | escape }}</span>
+                {%- endif -%}
+
+                <div class="ky-look-item__head">
+                  <a href="{{ item_url }}" class="ky-look-item__title">
+                    {{ hotspot_product.title | escape }}
+                  </a>
+                  <span class="ky-look-item__price">
+                    {{ item_variant.price | money }}
+                    {%- if item_qty > 1 -%}
+                      <span class="ky-look-item__qty">&times; {{ item_qty }}</span>
+                    {%- endif -%}
+                  </span>
+                </div>
+
+                {%- if has_specific_variant -%}
+                  <div class="ky-look-item__variant-row">
+                    <span class="ky-look-item__variant">{{ item_variant.title | escape }}</span>
+                  </div>
+                {%- endif -%}
+
+                {%- if block.settings.note != blank -%}
+                  <p class="ky-look-item__note">{{ block.settings.note | escape }}</p>
+                {%- endif -%}
+              </div>
+
+              <div class="ky-look-item__action">
+                {%- if has_specific_variant -%}
+                  {%- if item_available -%}
+                    <button
+                      type="button"
+                      class="ky-look-item__add-btn"
+                      data-ky-look-add-one
+                      data-variant-id="{{ item_variant.id }}"
+                      data-quantity="{{ item_qty }}"
+                      data-default-label="{{ 'actions.add' | t | escape }}"
+                      data-loading-label="..."
+                      data-added-label="✓"
+                      aria-label="{{ 'actions.add' | t | escape }} {{ hotspot_product.title | escape }} — {{ item_variant.title | escape }}"
+                    >
+                      <span class="ky-look-item__add-icon" aria-hidden="true">
+                        {{- 'icon-add-to-cart.svg' | inline_asset_content -}}
+                      </span>
+                      <span data-ky-look-add-one-label>{{ 'actions.add' | t }}</span>
+                    </button>
+                  {%- else -%}
+                    <a href="{{ item_url }}" class="ky-look-item__link">
+                      {{ 'ky.look_view_item' | t }}
+                    </a>
+                  {%- endif -%}
+                {%- elsif hotspot_product.available -%}
+                  <div class="ky-look-item__quick-add">
+                    {% render 'quick-add', product: hotspot_product, section_id: section.id, block: block %}
+                  </div>
+                {%- else -%}
+                  <a href="{{ item_url }}" class="ky-look-item__link">
+                    {{ 'ky.look_view_item' | t }}
+                  </a>
+                {%- endif -%}
+              </div>
+            </product-card>
+          {%- else -%}
+            <article
+              class="ky-look-item ky-look-item--fallback{% if forloop.first %} is-active{% endif %}"
+              data-ky-look-item="{{ block.id }}"
+            >
+              <div class="ky-look-item__left">
+                <span class="ky-look-item__num">0{{ forloop.index }}</span>
+              </div>
+
+              <div class="ky-look-item__body">
+                {%- if block.settings.role_label != blank -%}
+                  <span class="ky-look-item__role">{{ block.settings.role_label | escape }}</span>
+                {%- endif -%}
+                <div class="ky-look-item__head">
+                  <h3 class="ky-look-item__title">{{ block.settings.fallback_title | escape }}</h3>
+                  {%- if block.settings.fallback_price != blank -%}
+                    <span class="ky-look-item__price">{{ block.settings.fallback_price | escape }}</span>
+                  {%- endif -%}
+                </div>
+                {%- if block.settings.note != blank -%}
+                  <p class="ky-look-item__note">{{ block.settings.note | escape }}</p>
+                {%- endif -%}
+              </div>
+
+              <div class="ky-look-item__action">
+                <a
+                  href="{{ block.settings.fallback_url | default: routes.all_products_collection_url }}"
+                  class="ky-look-item__link"
+                >
+                  {{ 'ky.look_discover_item' | t }}
+                </a>
+              </div>
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if bundle_count > 0 -%}
+        {%- assign bundle_cta_default = section.settings.bundle_cta_label -%}
+        {%- if bundle_cta_default == blank -%}
+          {%- assign bundle_cta_default = 'ky.look_bundle_cta_default' | t -%}
+        {%- endif -%}
+        <div class="ky-look__bundle">
+          <div class="ky-look__bundle-head">
+            <span class="ky-look__bundle-summary">
+              {{ 'ky.look_bundle_count' | t: count: bundle_count }}
+            </span>
+            <span class="ky-look__bundle-total">{{ bundle_total_cents | money }}</span>
+          </div>
+
+          <button
+            type="button"
+            class="ky-look__bundle-btn"
+            data-ky-look-add-all
+            data-default-label="{{ bundle_cta_default | escape }}"
+            data-loading-label="{{ 'ky.look_bundle_loading' | t | escape }}"
+            data-added-label="{{ 'ky.look_bundle_added' | t | escape }}"
+            data-error-add="{{ 'ky.look_bundle_error' | t | escape }}"
+            data-error-network="{{ 'ky.look_bundle_network_error' | t | escape }}"
+          >
+            <span data-ky-look-add-all-label>
+              {{ bundle_cta_default | escape }}
+            </span>
+          </button>
+
+          <p class="ky-look__bundle-status" data-ky-look-status role="status" aria-live="polite" hidden></p>
+        </div>
+      {%- endif -%}
+    </div>
+  </ky-shop-look>
+</section>
+
+{% render 'quick-add-modal-styles' %}
+{% render 'quantity-selector-styles' %}
+{% render 'add-to-cart-button-styles' %}
+{% render 'fly-to-cart-styles' %}
+
+{% stylesheet %}
+  .ky-look {
+    width: 100%;
+    padding-inline: clamp(1.25rem, 3.33vw, 3rem);
+    background-color: var(--ky-cream, #FAF7F4);
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-look__inner {
+    display: grid;
+    grid-template-columns: minmax(0, clamp(340px, 38vw, 485px)) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+    align-items: center;
+    max-width: 86rem;
+    margin-inline: auto;
+  }
+
+  .ky-look__media-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .ky-look__stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--ky-look-ratio, 4 / 5);
+    border-radius: var(--ky-radius-md, 12px);
+    overflow: hidden;
+    background-color: var(--ky-lilac, #F4EFF8);
+    border: 1px solid var(--ky-border, #E7DFD8);
+    box-shadow: 0 18px 42px rgb(53 55 104 / 0.08);
+    min-width: 0;
+  }
+
+  .ky-look__credit-bar {
+    display: flex;
+    align-items: center;
+  }
+
+  .ky-look__credit {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: rgb(53 55 104 / 0.65);
+  }
+
+  .ky-look__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--ky-look-pos, 50% 85%);
+    display: block;
+  }
+
+  .ky-look__pin {
+    appearance: none;
+    position: absolute;
+    inset-inline-start: var(--pin-x, 50%);
+    inset-block-start: var(--pin-y, 50%);
+    transform: translate(-50%, -50%);
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 9999px;
+    border: 2px solid #ffffff;
+    background-color: var(--ky-indigo, #353768);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.08));
+    transition:
+      transform 0.2s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color 0.2s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color 0.2s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    z-index: 2;
+  }
+
+  .ky-look__pin:hover,
+  .ky-look__pin.is-active {
+    background-color: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+
+  .ky-look__pin:focus-visible,
+  .ky-look-item__link:focus-visible,
+  .ky-look__bundle-btn:focus-visible {
+    outline: 2px solid var(--ky-berry, #C92582);
+    outline-offset: 2px;
+  }
+
+  .ky-look__pin-num {
+    position: relative;
+    z-index: 1;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ky-look__aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .ky-look__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .ky-look__eyebrow,
+  .ky-look__counter {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: rgb(53 55 104 / 0.72);
+  }
+
+  .ky-look__counter {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ky-look__heading {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .ky-look__subheading {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: rgb(53 55 104 / 0.76);
+  }
+
+  .ky-look__list {
+    margin-block-start: 0.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .ky-look-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+    border-radius: var(--ky-radius-card, 12px);
+    border: 1px solid var(--ky-border, #E7DFD8);
+    background-color: #ffffff;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  @media screen and (min-width: 560px) {
+    .ky-look-item {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.85rem;
+    }
+  }
+
+  .ky-look-item.is-active {
+    border-color: var(--ky-pink, #FF66C4);
+    background-color: rgb(244 239 248 / 0.55);
+    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.08));
+  }
+
+  .ky-look-item__left {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-shrink: 0;
+  }
+
+  .ky-look-item__num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: var(--ky-lilac, #F4EFF8);
+    color: var(--ky-indigo, #353768);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ky-look-item.is-active .ky-look-item__num {
+    background-color: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-look-item__thumb-link {
+    display: block;
+    width: 64px;
+    height: 64px;
+    padding: 4px;
+    border-radius: var(--ky-radius-sm, 8px);
+    overflow: hidden;
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #E7DFD8);
+    flex-shrink: 0;
+  }
+
+  .ky-look-item__thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .ky-look-item__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .ky-look-item__role {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--ky-berry, #C92582);
+  }
+
+  .ky-look-item__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+  }
+
+  .ky-look-item__title {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ky-indigo, #353768);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  a.ky-look-item__title:hover {
+    color: var(--ky-berry, #C92582);
+  }
+
+  .ky-look-item__price {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ky-indigo, #353768);
+    white-space: nowrap;
+  }
+
+  .ky-look-item__qty {
+    padding: 2px 8px;
+    border-radius: 6px;
+    background-color: var(--ky-lilac, #F4EFF8);
+    color: var(--ky-indigo, #353768);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .ky-look-item__variant-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-block-start: 2px;
+  }
+
+  .ky-look-item__variant {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background-color: var(--ky-lilac, #F4EFF8);
+    border: 1px solid var(--ky-border, #E7DFD8);
+    color: var(--ky-indigo, #353768);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .ky-look-item__note {
+    margin: 0.1rem 0 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: rgb(53 55 104 / 0.76);
+  }
+
+  .ky-look-item__add-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 96px;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 0;
+    background-color: var(--ky-indigo, #353768);
+    color: #ffffff;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .ky-look-item__add-btn:hover:not(:disabled),
+  .ky-look-item__add-btn:focus-visible:not(:disabled) {
+    background-color: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-look-item__add-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .ky-look-item__add-btn:focus-visible {
+    outline: 2px solid var(--ky-berry, #C92582);
+    outline-offset: 2px;
+  }
+
+  .ky-look-item__add-btn:disabled {
+    opacity: 0.72;
+    cursor: wait;
+  }
+
+  .ky-look-item__add-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ky-look-item__add-icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ky-look-item__action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  .ky-look-item__quick-add {
+    width: 100%;
+    --quick-add-display: flex;
+    --quick-add-mobile-display: flex;
+    --quick-add-mobile-opacity: 1;
+    --border-radius: 8px;
+  }
+
+  @media screen and (min-width: 560px) {
+    .ky-look-item__quick-add {
+      width: auto;
+    }
+  }
+
+  .ky-look-item__quick-add .quick-add {
+    position: static;
+    inset: auto;
+    pointer-events: auto;
+    width: 100%;
+  }
+
+  .ky-look-item__quick-add .quick-add__product-form-component,
+  .ky-look-item__quick-add .quick-add__product-form-component .shopify-product-form,
+  .ky-look-item__quick-add add-to-cart-component {
+    height: auto;
+    width: 100%;
+    display: block;
+  }
+
+  .ky-look-item__quick-add [data-quick-add-button='add'] .quick-add__button--choose,
+  .ky-look-item__quick-add [data-quick-add-button='choose'] add-to-cart-component {
+    display: none;
+  }
+
+  .ky-look-item__quick-add button.quick-add__button {
+    position: static;
+    inset: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 96px;
+    max-inline-size: none;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--ky-indigo, #353768);
+    color: #ffffff;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    opacity: 1;
+    backdrop-filter: none;
+    white-space: nowrap;
+  }
+
+  .ky-look-item__quick-add button.quick-add__button:hover:not(:disabled),
+  .ky-look-item__quick-add button.quick-add__button:focus-visible:not(:disabled) {
+    width: 100%;
+    padding: 0 16px;
+    scale: 1;
+    background: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-look-item__quick-add button.quick-add__button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .ky-look-item__quick-add button.quick-add__button[data-added='true'] {
+    width: 100%;
+    background: var(--ky-indigo, #353768);
+    color: transparent;
+  }
+
+  .ky-look-item__quick-add button.quick-add__button[data-added='true'] .add-to-cart__added {
+    color: #ffffff;
+  }
+
+  .ky-look-item__quick-add .quick-add__button > .add-to-cart-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ky-look-item__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid var(--ky-border, #E7DFD8);
+    background-color: var(--ky-cream, #FAF7F4);
+    color: var(--ky-indigo, #353768);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .ky-look-item__link:hover {
+    border-color: var(--ky-indigo, #353768);
+    background-color: #ffffff;
+  }
+
+  .ky-look__bundle {
+    margin-block-start: 4px;
+    padding: 16px 20px;
+    border-radius: var(--ky-radius-card, 12px);
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ky-look__bundle-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .ky-look__bundle-summary {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgb(53 55 104 / 0.78);
+  }
+
+  .ky-look__bundle-total {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-look__bundle-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 8px;
+    background-color: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .ky-look__bundle-btn:hover:not(:disabled) {
+    background-color: var(--ky-indigo, #353768);
+    color: #ffffff;
+  }
+
+  .ky-look__bundle-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .ky-look__bundle-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  .ky-look__bundle-status {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ky-berry, #C92582);
+  }
+
+  @media (max-width: 989px) {
+    .ky-look__inner {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ky-look__pin,
+    .ky-look-item,
+    .ky-look__bundle-btn {
+      animation: none;
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Shop the Look Hotspot",
+  "class": "ky-look-wrapper",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Foto editoriale lookbook"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Inquadratura ritaglio foto",
+      "options": [
+        { "value": "50% 85%", "label": "In basso (taglia spazio sopra)" },
+        { "value": "50% 50%", "label": "Centrata" },
+        { "value": "50% 15%", "label": "In alto" }
+      ],
+      "default": "50% 85%"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Proporzione foto",
+      "options": [
+        { "value": "4 / 5", "label": "Verticale 4:5 (consigliata)" },
+        { "value": "1 / 1", "label": "Quadrata 1:1" },
+        { "value": "3 / 4", "label": "Verticale 3:4" },
+        { "value": "4 / 3", "label": "Orizzontale 4:3" }
+      ],
+      "default": "4 / 5"
+    },
+    {
+      "type": "text",
+      "id": "credit",
+      "label": "Credito community / filato"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Occhiello",
+      "default": "05 · SHOP THE LOOK"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Titolo",
+      "default": "Tutto il necessario per questa borsa"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Sottotitolo",
+      "default": "Tocca i punti numerati sulla composizione per scoprire il filato, gli accessori metallici e gli strumenti usati dal team."
+    },
+    {
+      "type": "text",
+      "id": "bundle_cta_label",
+      "label": "Etichetta pulsante Aggiungi tutto",
+      "default": "Aggiungi tutto l'occorrente"
+    },
+    {
+      "type": "header",
+      "content": "Spaziatura"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Spaziatura superiore",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Spaziatura inferiore",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Pin Prodotto",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Prodotto"
+        },
+        {
+          "type": "text",
+          "id": "variant_match",
+          "label": "Colore / Variante specifica (opzionale)",
+          "info": "Scrivi il nome o codice colore della variante su Shopify (es. Fucsia, Grigio, 04). Se compilato, mostra foto e prezzo di quel colore e lo aggiunge direttamente al carrello."
+        },
+        {
+          "type": "range",
+          "id": "quantity",
+          "label": "Quantità nel look",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "default": 1
+        },
+        {
+          "type": "text",
+          "id": "role_label",
+          "label": "Ruolo nel progetto",
+          "default": "Filato Principale"
+        },
+        {
+          "type": "text",
+          "id": "fallback_title",
+          "label": "Titolo alternativo",
+          "default": "Cordino Thai Brillante"
+        },
+        {
+          "type": "text",
+          "id": "fallback_price",
+          "label": "Prezzo indicativo",
+          "default": "€9,90"
+        },
+        {
+          "type": "url",
+          "id": "fallback_url",
+          "label": "Link alternativo"
+        },
+        {
+          "type": "textarea",
+          "id": "note",
+          "label": "Nota d'uso",
+          "default": "Servono circa 2 rocche da 500g per completare la borsa media."
+        },
+        {
+          "type": "range",
+          "id": "x_pos",
+          "label": "Posizione orizzontale (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "y_pos",
+          "label": "Posizione verticale (%)",
+          "min": 5,
+          "max": 95,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shop the Look Hotspot",
+      "blocks": [
+        {
+          "type": "hotspot",
+          "settings": {
+            "role_label": "Filato Principale",
+            "fallback_title": "Fettuccia & Cordino Thai",
+            "fallback_price": "€9,90",
+            "note": "2 rocche sono sufficienti per realizzare una borsa strutturata e leggera.",
+            "x_pos": 18,
+            "y_pos": 35
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "role_label": "Base & Struttura",
+            "fallback_title": "Kit Borsa & Fodera Interni",
+            "fallback_price": "€24,90",
+            "note": "Include fondo sagomato preforato e chiusura magnetica coordinata.",
+            "x_pos": 50,
+            "y_pos": 52
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "role_label": "Minuteria Metallica",
+            "fallback_title": "Catena Tracolla & Moschettoni",
+            "fallback_price": "€7,50",
+            "note": "Maglia resistente galvanizzata oro chiaro o argento con aggancio rapido.",
+            "x_pos": 78,
+            "y_pos": 27
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "role_label": "Strumento Consigliato",
+            "fallback_title": "Uncinetto Ergonomico 5.5mm",
+            "fallback_price": "€5,90",
+            "note": "Impugnatura antiscivolo soft-touch per lavorare il cordino senza sforzo.",
+            "x_pos": 80,
+            "y_pos": 68
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

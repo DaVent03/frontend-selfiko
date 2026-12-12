@@ -419,6 +419,191 @@ class ProductFormComponent extends Component {
 
     const formData = new FormData(form);
 
+    const kitBuilder = /** @type {(HTMLElement & { getCartItems?: Function }) | null} */ (
+      this.closest('.shopify-section, dialog')?.querySelector('ky-kit-builder')
+    );
+    if (kitBuilder && typeof kitBuilder.getCartItems === 'function') {
+      /** @type {Record<string, string>} */
+      const extraProperties = {};
+      for (const [key, value] of formData.entries()) {
+        const propMatch = key.match(/^properties\[(.+)\]$/);
+        if (propMatch && typeof value === 'string' && value.trim() !== '') {
+          extraProperties[propMatch[1]] = value;
+        }
+      }
+
+      const kitQuantity =
+        overrideQuantity !== undefined
+          ? overrideQuantity
+          : Number(formData.get('quantity')) || Number(this.dataset.quantityDefault) || 1;
+      const kitResult = kitBuilder.getCartItems(kitQuantity, extraProperties);
+      if (!kitResult.ok || !Array.isArray(kitResult.items) || kitResult.items.length === 0) {
+        if (kitResult?.error && addToCartTextError) {
+          addToCartTextError.classList.remove('hidden');
+          const textNode = addToCartTextError.childNodes[2];
+          if (textNode) {
+            textNode.textContent = kitResult.error;
+          } else {
+            addToCartTextError.appendChild(document.createTextNode(kitResult.error));
+          }
+          this.#setLiveRegionText(kitResult.error);
+          this.#timeout = setTimeout(() => {
+            if (!addToCartTextError) return;
+            addToCartTextError.classList.add('hidden');
+            this.#clearLiveRegionText();
+          }, ERROR_MESSAGE_DISPLAY_DURATION);
+        }
+        return;
+      }
+
+      const cartItemsComponents = document.querySelectorAll('cart-items-component');
+      const cartItemComponentsSectionIds = [];
+      cartItemsComponents.forEach((item) => {
+        if (item instanceof HTMLElement && item.dataset.sectionId) {
+          cartItemComponentsSectionIds.push(item.dataset.sectionId);
+        }
+      });
+
+      const itemCount = kitResult.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+      const deferredEventPromise = CartLinesUpdateEvent.createPromise();
+
+      this.dispatchEvent(
+        new CartLinesUpdateEvent({
+          action: 'add',
+          context: 'product',
+          lines: kitResult.items.map((item) => ({
+            merchandiseId: String(item.id),
+            quantity: item.quantity,
+          })),
+          promise: deferredEventPromise.promise,
+        })
+      );
+
+      fetch(Theme.routes.cart_add_url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          items: kitResult.items,
+          sections: cartItemComponentsSectionIds.join(','),
+        }),
+      })
+        .then((response) => response.json())
+        .then(async (response) => {
+          if (response.status) {
+            const errorMsg = response.description || response.message || 'Add to cart failed';
+            this.dispatchEvent(
+              new CartErrorEvent({
+                error: errorMsg,
+                code: 'INVALID',
+                detail: {
+                  description: response.description,
+                  errors: response.errors,
+                },
+              })
+            );
+
+            this.#refreshCart()
+              .then((ajaxCart) =>
+                deferredEventPromise.resolve({
+                  cart: CartLinesUpdateEvent.createCartFromAjaxResponse(ajaxCart),
+                  detail: {
+                    didError: true,
+                    items: ajaxCart.items,
+                    source: 'product-form-component',
+                    sourceId: this.id.toString(),
+                    itemCount,
+                    productId: this.dataset.productId,
+                  },
+                })
+              )
+              .catch(deferredEventPromise.reject);
+
+            if (!addToCartTextError) return;
+            addToCartTextError.classList.remove('hidden');
+
+            const textNode = addToCartTextError.childNodes[2];
+            if (textNode) {
+              textNode.textContent = errorMsg;
+            } else {
+              addToCartTextError.appendChild(document.createTextNode(errorMsg));
+            }
+
+            this.#setLiveRegionText(errorMsg);
+
+            this.#timeout = setTimeout(() => {
+              if (!addToCartTextError) return;
+              addToCartTextError.classList.add('hidden');
+              this.#clearLiveRegionText();
+            }, ERROR_MESSAGE_DISPLAY_DURATION);
+
+            return;
+          }
+
+          if (addToCartTextError) {
+            addToCartTextError.classList.add('hidden');
+            addToCartTextError.removeAttribute('aria-live');
+          }
+
+          const anyAddToCartButton = allAddToCartContainers[0]?.refs.addToCartButton;
+          if (anyAddToCartButton) {
+            const addedTextElement = anyAddToCartButton.querySelector('.add-to-cart-text--added');
+            const addedText = addedTextElement?.textContent?.trim() || Theme.translations.added;
+
+            this.#setLiveRegionText(addedText);
+
+            setTimeout(() => {
+              this.#clearLiveRegionText();
+            }, SUCCESS_MESSAGE_DISPLAY_DURATION);
+          }
+
+          const cart = await this.#refreshCart()
+            .then((ajaxCart) => {
+              deferredEventPromise.resolve({
+                cart: CartLinesUpdateEvent.createCartFromAjaxResponse(ajaxCart),
+                detail: {
+                  items: ajaxCart.items,
+                  source: 'product-form-component',
+                  sourceId: this.id.toString(),
+                  itemCount,
+                  productId: this.dataset.productId,
+                  sections: response.sections,
+                  didError: false,
+                },
+              });
+
+              if (this.#getVariantIdInput()) {
+                this.#updateCartQuantity(ajaxCart);
+              }
+              return ajaxCart;
+            })
+            .catch((error) => {
+              deferredEventPromise.reject(error);
+            });
+
+          return cart;
+        })
+        .catch((error) => {
+          console.error(error);
+          deferredEventPromise.reject(error);
+        })
+        .finally(() => {
+          cartPerformance.measureFromEvent('add:user-action', event);
+          this.#variantChangeInProgress = false;
+          if (this.#addToCartQueue.length > 0) {
+            const nextItem = this.#addToCartQueue.shift();
+            if (nextItem) {
+              this.#processAddToCart(nextItem.intendedVariantId || undefined, nextItem.quantity);
+            }
+          }
+        });
+
+      return;
+    }
+
     if (overrideVariantId) {
       formData.set('id', overrideVariantId);
     }

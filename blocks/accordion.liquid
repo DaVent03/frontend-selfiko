@@ -1,32 +1,40 @@
 
 
-{% assign block_settings = block.settings %}
-
-{% render 'contrast-override',
-  background_color: block_settings.background_color,
-  text_color: block_settings.text_color,
-  section_id: block.id
+{% liquid
+  assign block_settings = block.settings
+  assign hide_yarn_accordion = false
+  if closest.product != blank and closest.product.gift_card? and block.id == 'accordion_yarn_details'
+    assign hide_yarn_accordion = true
+  endif
 %}
 
-<div
-  class="accordion accordion--{{ block.id }} accordion--{{ block_settings.icon }} border-style spacing-style{% if block_settings.background_color != blank or block_settings.text_color != blank %} color-custom-{{ block.id }}{% endif %}{% if block_settings.background_color != blank %} accordion--custom-background{% endif %}{% if block_settings.dividers %} accordion--dividers{% endif %}"
-  style="
-    --summary-font-family: var(--font-{{ block_settings.type_preset }}--family);
-     --summary-font-style: var(--font-{{ block_settings.type_preset }}--style);
-     --summary-font-weight: var(--font-{{ block_settings.type_preset }}--weight);
-     --summary-font-size: var(--font-{{ block_settings.type_preset }}--size);
-     --summary-font-line-height: var(--font-{{ block_settings.type_preset }}--line-height);
-     --summary-font-case: var(--font-{{ block_settings.type_preset }}--case);
-    {% render 'spacing-style', settings: block_settings %}
-    {% render 'border-override', settings: block_settings %}
-    {% if block_settings.divider_color != blank %} --color-border: {{ block_settings.divider_color }};{% endif %}
-  "
-  {{ block.shopify_attributes }}
->
-  {% content_for 'blocks' %}
-</div>
+{%- unless hide_yarn_accordion -%}
+  {% render 'contrast-override',
+    background_color: block_settings.background_color,
+    text_color: block_settings.text_color,
+    section_id: block.id
+  %}
 
-{% render 'accordion-styles' %}
+  <div
+    class="accordion accordion--{{ block.id }} accordion--{{ block_settings.icon }} border-style spacing-style{% if block_settings.background_color != blank or block_settings.text_color != blank %} color-custom-{{ block.id }}{% endif %}{% if block_settings.background_color != blank %} accordion--custom-background{% endif %}{% if block_settings.dividers %} accordion--dividers{% endif %}"
+    style="
+      --summary-font-family: var(--font-{{ block_settings.type_preset }}--family);
+       --summary-font-style: var(--font-{{ block_settings.type_preset }}--style);
+       --summary-font-weight: var(--font-{{ block_settings.type_preset }}--weight);
+       --summary-font-size: var(--font-{{ block_settings.type_preset }}--size);
+       --summary-font-line-height: var(--font-{{ block_settings.type_preset }}--line-height);
+       --summary-font-case: var(--font-{{ block_settings.type_preset }}--case);
+      {% render 'spacing-style', settings: block_settings %}
+      {% render 'border-override', settings: block_settings %}
+      {% if block_settings.divider_color != blank %} --color-border: {{ block_settings.divider_color }};{% endif %}
+    "
+    {{ block.shopify_attributes }}
+  >
+    {% content_for 'blocks' %}
+  </div>
+
+  {% render 'accordion-styles' %}
+{%- endunless -%}
 
 {% schema %}
 {

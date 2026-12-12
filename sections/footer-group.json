@@ -11,7 +11,7 @@
   "type": "footer",
   "name": "t:names.footer",
   "sections": {
-    "footer_main": {
+    "footer_m9NzUG": {
       "type": "footer",
       "blocks": {
         "group_brand": {
@@ -56,7 +56,7 @@
                 "font": "heading",
                 "unit": "pixel",
                 "percent_width": 100,
-                "pixel_height": 48,
+                "pixel_height": 56,
                 "custom_mobile_size": false,
                 "unit_mobile": "percent",
                 "percent_width_mobile": 80,
@@ -71,13 +71,13 @@
             "text_brand_manifesto": {
               "type": "text",
               "settings": {
-                "text": "<p>Kit amigurumi per principianti con filato tubolare che non si sfilaccia, anello iniziale pronto e video guida passo-passo. Distribuzione ufficiale Italia ed Europa: Gugoltex Group S.r.l., Salò (BS).<br>WhatsApp e tel. <a href=\"tel:+390365517097\">+39 0365 51 70 97</a> · <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a></p>",
+                "text": "<p>Merceria creativa online fondata da Veronica &amp; Martina a Salò (BS) · Gugoltex Group S.r.l. Filati morbidi, fettucce per borse e kit con video tutorial.<br>Tel. <a href=\"tel:+390365517097\">+39 0365 51 70 97</a> · <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a></p>",
                 "width": "100%",
                 "max_width": "narrow",
                 "alignment": "left",
                 "type_preset": "paragraph",
                 "font": "var(--font-body--family)",
-                "font_size": "0.9375rem",
+                "font_size": "1rem",
                 "line_height": "normal",
                 "letter_spacing": "normal",
                 "case": "none",
@@ -108,7 +108,7 @@
             "align_baseline": false,
             "horizontal_alignment_flex_direction_column": "flex-start",
             "vertical_alignment_flex_direction_column": "flex-start",
-            "gap": 12,
+            "gap": 10,
             "width": "fill",
             "custom_width": 100,
             "width_mobile": "fill",
@@ -133,8 +133,8 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "sf_esplora_links": {
-              "type": "sf-footer-links",
+            "ky_esplora_links": {
+              "type": "ky-footer-assistenza",
               "settings": {
                 "heading": "Esplora",
                 "column": "explore"
@@ -143,7 +143,7 @@
             }
           },
           "block_order": [
-            "sf_esplora_links"
+            "ky_esplora_links"
           ]
         },
         "group_assistenza": {
@@ -156,7 +156,7 @@
             "align_baseline": false,
             "horizontal_alignment_flex_direction_column": "flex-start",
             "vertical_alignment_flex_direction_column": "flex-start",
-            "gap": 12,
+            "gap": 10,
             "width": "fill",
             "custom_width": 100,
             "width_mobile": "fill",
@@ -181,17 +181,133 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "sf_assistenza_links": {
-              "type": "sf-footer-links",
+            "ky_assistenza_links": {
+              "type": "ky-footer-assistenza",
               "settings": {
-                "heading": "Assistenza e legale",
+                "heading": "Assistenza & Legale",
                 "column": "legal"
               },
               "blocks": {}
             }
           },
           "block_order": [
-            "sf_assistenza_links"
+            "ky_assistenza_links"
+          ]
+        },
+        "group_H6VpwJ": {
+          "type": "group",
+          "settings": {
+            "content_direction": "column",
+            "vertical_on_mobile": true,
+            "horizontal_alignment": "flex-start",
+            "vertical_alignment": "center",
+            "align_baseline": false,
+            "horizontal_alignment_flex_direction_column": "flex-start",
+            "vertical_alignment_flex_direction_column": "center",
+            "gap": 14,
+            "width": "fill",
+            "custom_width": 100,
+            "width_mobile": "fill",
+            "custom_width_mobile": 100,
+            "height": "fit",
+            "custom_height": 100,
+            "background_media": "none",
+            "video_position": "cover",
+            "background_image_position": "cover",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "toggle_overlay": false,
+            "overlay_color": "#00000026",
+            "overlay_style": "solid",
+            "gradient_direction": "to top",
+            "open_in_new_tab": false,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "text_LWt8Pz": {
+              "type": "text",
+              "settings": {
+                "text": "<h2>Novità via e-mail</h2>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "h4",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "text_f9CFLH": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Nuovi colori, schemi gratuiti e video tutorial via e-mail.</p>",
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "email_signup_crihX7": {
+              "type": "email-signup",
+              "settings": {
+                "width": "fill",
+                "custom_width": 100,
+                "heading_preset": "h3",
+                "border_style": "all",
+                "input_style": "custom",
+                "border_width": 1,
+                "border_radius": 8,
+                "input_background_color": "#ffffff",
+                "input_text_color": "{{ settings.color_palette.foreground }}",
+                "input_border_color": "#ffffff",
+                "input_type_preset": "paragraph",
+                "style_class": "button-unstyled",
+                "display_type": "arrow",
+                "label": "Iscriviti",
+                "integrated_button": true,
+                "button_type_preset": "paragraph",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            }
+          },
+          "block_order": [
+            "text_LWt8Pz",
+            "text_f9CFLH",
+            "email_signup_crihX7"
           ]
         }
       },
@@ -204,15 +320,15 @@
       "settings": {
         "section_width": "page-width",
         "gap": 40,
-        "background_color": "#24232A",
+        "background_color": "{{ settings.color_palette.foreground }}",
         "padding-block-start": 64,
         "padding-block-end": 48
       }
     },
-    "footer_utilities_sf": {
+    "footer_utilities_jLGE8U": {
       "type": "footer-utilities",
       "blocks": {
-        "footer_copyright_sf": {
+        "footer_copyright_jweRK8": {
           "type": "footer-copyright",
           "settings": {
             "show_powered_by": false,
@@ -221,7 +337,7 @@
           },
           "blocks": {}
         },
-        "footer_policy_list_sf": {
+        "footer_policy_list_VCdnpa": {
           "type": "footer-policy-list",
           "settings": {
             "font_size": "0.75rem",
@@ -229,22 +345,22 @@
           },
           "blocks": {}
         },
-        "social_links_sf": {
+        "social_links_Ew63Kq": {
           "type": "social-links",
           "settings": {
-            "facebook_url": "",
-            "instagram_url": "https://www.instagram.com/selfikolar/",
-            "youtube_url": "https://www.youtube.com/@selfikolar",
-            "tiktok_url": "https://www.tiktok.com/@selfikolar",
+            "facebook_url": "https://www.facebook.com/1408894588963422",
+            "instagram_url": "https://www.instagram.com/knit_your_self",
+            "youtube_url": "https://youtube.com/@knityourself",
+            "tiktok_url": "https://www.tiktok.com/@knit.your.self",
             "twitter_url": ""
           },
           "blocks": {}
         }
       },
       "block_order": [
-        "footer_copyright_sf",
-        "footer_policy_list_sf",
-        "social_links_sf"
+        "footer_copyright_jweRK8",
+        "footer_policy_list_VCdnpa",
+        "social_links_Ew63Kq"
       ],
       "name": "t:names.utilities",
       "settings": {
@@ -252,14 +368,14 @@
         "gap": 24,
         "divider_thickness": 1,
         "divider_color": "#ffffff26",
-        "background_color": "#24232A",
+        "background_color": "{{ settings.color_palette.foreground }}",
         "padding-block-start": 24,
         "padding-block-end": 36
       }
     }
   },
   "order": [
-    "footer_main",
-    "footer_utilities_sf"
+    "footer_m9NzUG",
+    "footer_utilities_jLGE8U"
   ]
 }

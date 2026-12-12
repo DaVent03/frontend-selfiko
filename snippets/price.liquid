@@ -50,6 +50,257 @@
     endif
   endif
 
+  assign is_kit_builder = false
+  assign has_kit_price_range = false
+  assign kit_source_mode = blank
+  assign init_size_entry = blank
+  assign kit_sizes_entries = product_resource.metafields.custom.kit_sizes.value
+  assign kit_comp_entries = product_resource.metafields.custom.kit_components.value
+  assign kit_meta_list = product_resource.metafields.custom.kit_products.value
+
+  if kit_sizes_entries != blank
+    assign first_valid_size = blank
+    for ks in kit_sizes_entries
+      assign ks_comps = ks.components.value
+      assign ks_has_valid = false
+      if ks_comps != blank
+        for kc in ks_comps
+          if kc.product.value != blank and kc.product.value.variants.size > 0
+            assign ks_has_valid = true
+            break
+          endif
+        endfor
+      endif
+      unless ks_has_valid
+        continue
+      endunless
+      if first_valid_size == blank
+        assign first_valid_size = ks
+      endif
+      assign size_alloc_str = '|'
+      assign size_all_ok = true
+      for kc in ks_comps
+        assign kcp = kc.product.value
+        if kcp == blank or kcp.variants.size == 0
+          continue
+        endif
+        assign kcq = kc.quantity.value | default: 1 | plus: 0
+        if kcq < 1
+          assign kcq = 1
+        endif
+        assign kcv_ok = false
+        for kv in kcp.variants
+          assign kv_used = 0
+          assign kv_needle = '|' | append: kv.id | append: ':'
+          if size_alloc_str contains kv_needle
+            assign kv_parts = size_alloc_str | split: kv_needle
+            for ap in kv_parts offset: 1
+              assign anum = ap | split: '|' | first | plus: 0
+              assign kv_used = kv_used | plus: anum
+            endfor
+          endif
+          assign kv_req = kv_used | plus: kcq
+          assign kv_cur_ok = kv.available
+          if kv_cur_ok and kv.inventory_management == 'shopify' and kv.inventory_policy == 'deny'
+            if kv.inventory_quantity < kv_req
+              assign kv_cur_ok = false
+            endif
+          endif
+          if kv_cur_ok
+            assign kcv_ok = true
+            assign size_alloc_str = size_alloc_str | append: kv.id | append: ':' | append: kcq | append: '|'
+            break
+          endif
+        endfor
+        unless kcv_ok
+          assign size_all_ok = false
+          break
+        endunless
+      endfor
+      if size_all_ok
+        assign init_size_entry = ks
+        break
+      endif
+    endfor
+    if init_size_entry == blank and first_valid_size != blank
+      assign init_size_entry = first_valid_size
+    endif
+    if init_size_entry != blank
+      assign kit_source_mode = 'sizes'
+      assign is_kit_builder = true
+    endif
+  endif
+
+  if is_kit_builder == false and kit_comp_entries != blank
+    for ke in kit_comp_entries
+      if ke.product.value != blank and ke.product.value.variants.size > 0
+        assign kit_source_mode = 'components'
+        assign is_kit_builder = true
+        break
+      endif
+    endfor
+  endif
+
+  if is_kit_builder == false and kit_meta_list != blank
+    assign kit_meta_count = 0
+    for km in kit_meta_list
+      if km != blank and km.variants.size > 0
+        assign kit_meta_count = kit_meta_count | plus: 1
+      endif
+    endfor
+    if kit_meta_count > 0
+      assign kit_qtys_check = product_resource.metafields.custom.kit_quantities.value | default: '' | strip
+      if product_resource.has_only_default_variant or kit_qtys_check != blank
+        assign kit_source_mode = 'products'
+        assign is_kit_builder = true
+      endif
+    endif
+  endif
+
+  if is_kit_builder
+    if kit_source_mode == 'sizes' and is_product_card
+      assign sizes_price_min = nil
+      assign sizes_price_max = nil
+      for ks in kit_sizes_entries
+        assign ks_comps = ks.components.value
+        if ks_comps == blank
+          continue
+        endif
+        assign ks_alloc_str = '|'
+        assign ks_total_price = 0
+        assign ks_valid_rows = 0
+        for kc in ks_comps
+          assign comp_product = kc.product.value
+          if comp_product == blank or comp_product.variants.size == 0
+            continue
+          endif
+          assign ks_valid_rows = ks_valid_rows | plus: 1
+          assign comp_qty = kc.quantity.value | default: 1 | plus: 0
+          if comp_qty < 1
+            assign comp_qty = 1
+          endif
+          assign comp_init_variant = blank
+          for v in comp_product.variants
+            assign v_used = 0
+            assign v_needle = '|' | append: v.id | append: ':'
+            if ks_alloc_str contains v_needle
+              assign v_alloc_parts = ks_alloc_str | split: v_needle
+              for alloc_part in v_alloc_parts offset: 1
+                assign alloc_num = alloc_part | split: '|' | first | plus: 0
+                assign v_used = v_used | plus: alloc_num
+              endfor
+            endif
+            assign v_needed_total = v_used | plus: comp_qty
+            assign v_ok = v.available
+            if v_ok and v.inventory_management == 'shopify' and v.inventory_policy == 'deny'
+              if v.inventory_quantity < v_needed_total
+                assign v_ok = false
+              endif
+            endif
+            if v_ok
+              assign comp_init_variant = v
+              break
+            endif
+          endfor
+          if comp_init_variant != blank
+            assign ks_alloc_str = ks_alloc_str | append: comp_init_variant.id | append: ':' | append: comp_qty | append: '|'
+          else
+            assign comp_init_variant = comp_product.selected_or_first_available_variant | default: comp_product.variants.first
+          endif
+          assign comp_line_price = comp_init_variant.price | times: comp_qty
+          assign ks_total_price = ks_total_price | plus: comp_line_price
+        endfor
+        if ks_valid_rows > 0 and ks_total_price > 0
+          if sizes_price_min == nil or ks_total_price < sizes_price_min
+            assign sizes_price_min = ks_total_price
+          endif
+          if sizes_price_max == nil or ks_total_price > sizes_price_max
+            assign sizes_price_max = ks_total_price
+          endif
+        endif
+      endfor
+      if sizes_price_min != nil and sizes_price_min > 0
+        assign price = sizes_price_min
+        assign compare_at_price = 0
+        assign show_compare_price = false
+        assign has_volume_pricing = false
+        assign price_min = sizes_price_min
+        assign price_max = sizes_price_max
+        if sizes_price_max > sizes_price_min
+          assign has_kit_price_range = true
+        endif
+      endif
+    else
+      assign kit_iter = kit_meta_list
+      if kit_source_mode == 'sizes'
+        assign kit_iter = init_size_entry.components.value
+      elsif kit_source_mode == 'components'
+        assign kit_iter = kit_comp_entries
+      endif
+      assign kit_qtys_norm = product_resource.metafields.custom.kit_quantities.value | default: '' | strip | replace: ';', ',' | replace: '/', ','
+      assign kit_qtys_arr = kit_qtys_norm | split: ','
+      assign kit_alloc_str = '|'
+      assign kit_total_price = 0
+
+      for kit_row in kit_iter
+        if kit_source_mode == 'sizes' or kit_source_mode == 'components'
+          assign comp_product = kit_row.product.value
+          assign comp_qty = kit_row.quantity.value | default: 1 | plus: 0
+        else
+          assign comp_product = kit_row
+          assign comp_qty = kit_qtys_arr[forloop.index0] | default: '1' | strip | plus: 0
+        endif
+        if comp_product == blank or comp_product.variants.size == 0
+          continue
+        endif
+        if comp_qty < 1
+          assign comp_qty = 1
+        endif
+
+        assign comp_init_variant = blank
+        for v in comp_product.variants
+          assign v_used = 0
+          assign v_needle = '|' | append: v.id | append: ':'
+          if kit_alloc_str contains v_needle
+            assign v_alloc_parts = kit_alloc_str | split: v_needle
+            for alloc_part in v_alloc_parts offset: 1
+              assign alloc_num = alloc_part | split: '|' | first | plus: 0
+              assign v_used = v_used | plus: alloc_num
+            endfor
+          endif
+          assign v_needed_total = v_used | plus: comp_qty
+          assign v_ok = v.available
+          if v_ok and v.inventory_management == 'shopify' and v.inventory_policy == 'deny'
+            if v.inventory_quantity < v_needed_total
+              assign v_ok = false
+            endif
+          endif
+          if v_ok
+            assign comp_init_variant = v
+            break
+          endif
+        endfor
+        if comp_init_variant != blank
+          assign kit_alloc_str = kit_alloc_str | append: comp_init_variant.id | append: ':' | append: comp_qty | append: '|'
+        else
+          assign comp_init_variant = comp_product.selected_or_first_available_variant | default: comp_product.variants.first
+        endif
+
+        assign comp_line_price = comp_init_variant.price | times: comp_qty
+        assign kit_total_price = kit_total_price | plus: comp_line_price
+      endfor
+
+      if kit_total_price > 0
+        assign price = kit_total_price
+        assign compare_at_price = 0
+        assign show_compare_price = false
+        assign has_volume_pricing = false
+        assign price_min = kit_total_price
+        assign price_max = kit_total_price
+      endif
+    endif
+  endif
+
   # Determine if currency code should be shown
   assign use_currency = false
   if product.handle == product_resource.handle
@@ -89,7 +340,12 @@
     </span>
   {% else %}
     {% comment %} Standard pricing display: render only the active branch (regular or sale) {% endcomment %}
-    {% if show_compare_price %}
+    {% if is_product_card and has_kit_price_range %}
+      <span class="price-item__group price">
+        <span class="visually-hidden">{{ 'content.price_range' | t }}&nbsp;</span>
+        <bdi>{{ price_min }} &ndash; {{ price_max }}</bdi>
+      </span>
+    {% elsif show_compare_price %}
       {% if show_sale_price_first %}
         <span class="price-item__group price">
           <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>

@@ -1,0 +1,907 @@
+{% comment %}
+  Section contract: Interactive 2-step Project & Skill Finder for Knit your SELF.
+  Step 1 switches category/project tabs; Step 2 tailors atelier craft tips
+  by experience level (Prima volta, Base, Esperta) and surfaces up to 4
+  recommended yarns/kits with Horizon Quick Add.
+  @example
+  Add to templates/index.json after category reels to guide yarn selection.
+{% endcomment %}
+
+<script src="{{ 'ky-interactive.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign project_blocks = section.blocks | where: 'type', 'project'
+  assign first_block = project_blocks.first
+  assign first_cta_url = routes.all_products_collection_url
+  assign first_cta_label = 'ky.finder_explore_collection' | t
+  if first_block != blank
+    if first_block.settings.collection != blank and first_block.settings.collection.handle != blank
+      assign first_cta_url = first_block.settings.collection.url
+    else
+      assign first_tag_down = first_block.settings.filter_tag | downcase | strip
+      if first_tag_down contains 'fettucc' or first_tag_down contains 'bors'
+        capture first_cta_url
+          render 'ky-collection-resolver', slot: 'bags'
+        endcapture
+        assign first_cta_url = first_cta_url | strip
+        if first_cta_url == blank
+          capture first_cta_url
+            render 'ky-collection-resolver', slot: 'yarns', fallback_all: true
+          endcapture
+        endif
+      elsif first_tag_down contains 'amig'
+        capture first_cta_url
+          render 'ky-collection-resolver', slot: 'amigurumi'
+        endcapture
+        assign first_cta_url = first_cta_url | strip
+        if first_cta_url == blank
+          capture first_cta_url
+            render 'ky-collection-resolver', slot: 'summer', fallback_all: true
+          endcapture
+        endif
+      elsif first_tag_down contains 'lana' or first_tag_down contains 'invern'
+        capture first_cta_url
+          render 'ky-collection-resolver', slot: 'winter'
+        endcapture
+        assign first_cta_url = first_cta_url | strip
+        if first_cta_url == blank
+          capture first_cta_url
+            render 'ky-collection-resolver', slot: 'yarns', fallback_all: true
+          endcapture
+        endif
+      elsif first_tag_down contains 'kit'
+        capture first_cta_url
+          render 'ky-collection-resolver', slot: 'kits', fallback_all: true
+        endcapture
+      endif
+      assign first_cta_url = first_cta_url | strip
+      if first_cta_url == blank
+        assign first_cta_url = routes.all_products_collection_url
+      endif
+    endif
+    if first_block.settings.cta_label != blank
+      assign first_cta_label = first_block.settings.cta_label
+    endif
+  endif
+%}
+
+<section
+  id="ky-project-finder"
+  class="ky-finder spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %} --ky-finder-ratio: {{ section.settings.image_ratio | default: '1 / 1' }};"
+  aria-labelledby="ky-finder-heading-{{ section.id }}"
+>
+  <div class="ky-finder__inner">
+    <header class="ky-finder__header" data-ky-reveal>
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="ky-finder__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 id="ky-finder-heading-{{ section.id }}" class="ky-finder__heading">
+          {{ section.settings.heading | escape }}
+        </h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="ky-finder__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- if project_blocks.size > 0 -%}
+      <ky-project-finder class="ky-finder__app" data-section-id="{{ section.id }}">
+        <div class="ky-finder__controls" data-ky-reveal style="--ky-delay: 80ms;">
+          <div class="ky-finder__chips" role="group" aria-label="{{ 'ky.finder_choose_project_aria' | t }}">
+            {%- for block in project_blocks -%}
+              {% liquid
+                assign col_url = blank
+                if block.settings.collection != blank and block.settings.collection.handle != blank
+                  assign col_url = block.settings.collection.url
+                else
+                  assign block_tag_down = block.settings.filter_tag | downcase | strip
+                  if block_tag_down contains 'fettucc' or block_tag_down contains 'bors'
+                    capture col_url
+                      render 'ky-collection-resolver', slot: 'bags'
+                    endcapture
+                    assign col_url = col_url | strip
+                    if col_url == blank
+                      capture col_url
+                        render 'ky-collection-resolver', slot: 'yarns', fallback_all: true
+                      endcapture
+                    endif
+                  elsif block_tag_down contains 'amig'
+                    capture col_url
+                      render 'ky-collection-resolver', slot: 'amigurumi'
+                    endcapture
+                    assign col_url = col_url | strip
+                    if col_url == blank
+                      capture col_url
+                        render 'ky-collection-resolver', slot: 'summer', fallback_all: true
+                      endcapture
+                    endif
+                  elsif block_tag_down contains 'lana' or block_tag_down contains 'invern'
+                    capture col_url
+                      render 'ky-collection-resolver', slot: 'winter'
+                    endcapture
+                    assign col_url = col_url | strip
+                    if col_url == blank
+                      capture col_url
+                        render 'ky-collection-resolver', slot: 'yarns', fallback_all: true
+                      endcapture
+                    endif
+                  elsif block_tag_down contains 'kit'
+                    capture col_url
+                      render 'ky-collection-resolver', slot: 'kits', fallback_all: true
+                    endcapture
+                  endif
+                  assign col_url = col_url | strip
+                endif
+                if col_url == blank
+                  assign col_url = routes.all_products_collection_url
+                endif
+                assign cta_label = block.settings.cta_label
+                if cta_label == blank
+                  assign cta_label = 'ky.finder_view_all' | t
+                endif
+              %}
+              <button
+                type="button"
+                class="ky-finder__chip{% if forloop.first %} is-active{% endif %}"
+                data-ky-finder-btn
+                data-ky-project="{{ block.id }}"
+                data-ky-cta-url="{{ col_url }}"
+                data-ky-cta-label="{{ cta_label | escape }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                {{ block.shopify_attributes }}
+              >
+                <span>{{ block.settings.title | escape }}</span>
+              </button>
+            {%- endfor -%}
+          </div>
+        </div>
+
+        <div class="ky-finder__panels">
+          {%- for block in project_blocks -%}
+            {% liquid
+              assign block_products = block.settings.products
+              assign block_col = block.settings.collection
+              assign using_curated = false
+              assign using_fallback_catalog = false
+
+              if block_products != blank and block_products.size > 0
+                assign source_products = block_products
+                assign using_curated = true
+              elsif block_col != blank and block_col.products_count > 0
+                assign source_products = block_col.products
+              else
+                assign source_products = collections['all'].products
+                assign using_fallback_catalog = true
+              endif
+
+              assign filter_tag_down = block.settings.filter_tag | downcase | strip
+              assign matched_count = 0
+              if using_curated == false and filter_tag_down != ''
+                for candidate in source_products
+                  if using_fallback_catalog
+                    if candidate.available == false or candidate.featured_media == blank
+                      continue
+                    endif
+                  endif
+                  assign candidate_tags = candidate.tags | join: ',' | downcase
+                  if candidate_tags contains filter_tag_down
+                    assign matched_count = matched_count | plus: 1
+                  endif
+                endfor
+              endif
+
+              assign active_offset = 0
+              if using_curated == false and matched_count == 0 and source_products.size > 0
+                assign active_offset = block.settings.fallback_offset | default: 0
+                if active_offset >= source_products.size
+                  assign active_offset = 0
+                endif
+              endif
+            %}
+
+            <div
+              class="ky-finder__panel{% if forloop.first %} is-active{% endif %}"
+              data-ky-finder-panel="{{ block.id }}"
+              {% unless forloop.first %}hidden{% endunless %}
+            >
+              <div class="ky-finder__grid">
+                {%- if source_products.size > 0 -%}
+                  {%- assign shown_count = 0 -%}
+                  {%- for product in source_products offset: active_offset -%}
+                    {%- if using_fallback_catalog -%}
+                      {%- if product.available == false or product.featured_media == blank -%}
+                        {%- continue -%}
+                      {%- endif -%}
+                    {%- endif -%}
+                    {%- if matched_count > 0 -%}
+                      {%- assign product_tags_down = product.tags | join: ',' | downcase -%}
+                      {%- unless product_tags_down contains filter_tag_down -%}
+                        {%- continue -%}
+                      {%- endunless -%}
+                    {%- endif -%}
+                    {%- if shown_count >= 4 -%}
+                      {%- break -%}
+                    {%- endif -%}
+
+                    {% liquid
+                      assign card_image = product.featured_media.preview_image
+                      assign hook_spec = product.metafields.custom.uncinetto.value | default: product.metafields.custom.ferri.value
+                      assign weight_spec = product.metafields.custom.peso.value
+                      assign spec_summary = ''
+                      if weight_spec != blank
+                        assign spec_summary = weight_spec
+                      endif
+                      if hook_spec != blank
+                        if spec_summary != ''
+                          assign spec_summary = spec_summary | append: ' · ' | append: hook_spec
+                        else
+                          assign spec_summary = hook_spec
+                        endif
+                      endif
+                    %}
+
+                    <product-card class="ky-finder-card" data-product-id="{{ product.id }}">
+                      <div class="ky-finder-card__media{% if section.settings.image_fit != 'cover' %} ky-finder-card__media--contain{% endif %}">
+                        <a href="{{ product.url }}" class="ky-finder-card__img-link" ref="productCardLink" aria-label="{{ product.title | escape }}">
+                          {%- if card_image != blank -%}
+                            {{
+                              card_image
+                              | image_url: width: 720
+                              | image_tag:
+                                width: card_image.width,
+                                height: card_image.height,
+                                widths: '240, 360, 540, 720',
+                                sizes: '(min-width: 1000px) 22vw, (min-width: 640px) 44vw, 88vw',
+                                loading: 'lazy',
+                                class: 'ky-finder-card__img',
+                                alt: product.featured_media.alt | default: product.title | escape
+                            }}
+                          {%- else -%}
+                            {{ 'product-1' | placeholder_svg_tag: 'ky-finder-card__img ky-finder-card__img--placeholder' }}
+                          {%- endif -%}
+                        </a>
+                        {%- if product.available -%}
+                          <div class="ky-finder-card__quick-add">
+                            {% render 'quick-add', product: product, section_id: section.id, block: block %}
+                          </div>
+                        {%- endif -%}
+                      </div>
+
+                      <div class="ky-finder-card__body">
+                        <div class="ky-finder-card__head">
+                          <a href="{{ product.url }}" class="ky-finder-card__title">
+                            {{ product.title | escape }}
+                          </a>
+                          <span class="ky-finder-card__price">{{ product.price | money }}</span>
+                        </div>
+                        {%- if spec_summary != blank -%}
+                          <p class="ky-finder-card__meta">{{ spec_summary | escape }}</p>
+                        {%- elsif product.variants.size > 1 -%}
+                          <p class="ky-finder-card__meta">
+                            {{ 'ky.shades_count' | t: count: product.variants.size }}
+                          </p>
+                        {%- endif -%}
+                      </div>
+                    </product-card>
+
+                    {%- assign shown_count = shown_count | plus: 1 -%}
+                  {%- endfor -%}
+                {%- else -%}
+                  {%- for i in (1..4) -%}
+                    <article class="ky-finder-card">
+                      <div class="ky-finder-card__media">
+                        <div class="ky-finder-card__img-link">
+                          {{ 'product-' | append: i | placeholder_svg_tag: 'ky-finder-card__img ky-finder-card__img--placeholder' }}
+                        </div>
+                      </div>
+                      <div class="ky-finder-card__body">
+                        <div class="ky-finder-card__head">
+                          <span class="ky-finder-card__title">{{ block.settings.title | escape }} · {{ i }}</span>
+                          <span class="ky-finder-card__price">&euro;14,90</span>
+                        </div>
+                        <p class="ky-finder-card__meta">{{ 'ky.finder_placeholder_meta' | t }}</p>
+                      </div>
+                    </article>
+                  {%- endfor -%}
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="ky-finder__footer">
+          <a href="{{ first_cta_url }}" class="ky-finder__cta" data-ky-finder-cta data-ky-magnetic="4">
+            <span data-ky-finder-cta-label>{{ first_cta_label | escape }}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8h9m0 0-3.5-3.5M12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </ky-project-finder>
+    {%- endif -%}
+  </div>
+</section>
+
+{% render 'quick-add-modal-styles' %}
+{% render 'quantity-selector-styles' %}
+{% render 'add-to-cart-button-styles' %}
+{% render 'fly-to-cart-styles' %}
+
+{% stylesheet %}
+  .ky-finder {
+    width: 100%;
+    padding-inline: clamp(1.25rem, 3.33vw, 3rem);
+    background-color: var(--ky-lilac, #F4EFF8);
+    color: var(--ky-indigo, #353768);
+    border-block: 1px solid var(--ky-border, #E7DFD8);
+  }
+
+  .ky-finder__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+  }
+
+  .ky-finder__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.5rem;
+    margin-inline: auto;
+    margin-block-end: clamp(1.25rem, 2.5vw, 1.85rem);
+    max-width: 44rem;
+  }
+
+  .ky-finder__eyebrow {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: rgb(53 55 104 / 0.72);
+  }
+
+  .ky-finder__heading {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.85rem, 3.2vw, 2.85rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-finder__subheading {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: clamp(0.95rem, 1.15vw, 1.0625rem);
+    line-height: 1.5;
+    color: rgb(53 55 104 / 0.78);
+  }
+
+  .ky-finder__controls {
+    display: flex;
+    justify-content: center;
+    margin-block-end: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .ky-finder__chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem 1.75rem;
+    border-block-end: 1px solid var(--ky-border, #E7DFD8);
+  }
+
+  .ky-finder__chip {
+    appearance: none;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 4px;
+    border: none;
+    border-block-end: 2px solid transparent;
+    margin-block-end: -1px;
+    background: transparent;
+    color: rgb(53 55 104 / 0.62);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color 0.2s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .ky-finder__chip:hover {
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-finder__chip.is-active,
+  .ky-finder__chip[aria-pressed='true'] {
+    color: var(--ky-indigo, #353768);
+    border-block-end-color: var(--ky-indigo, #353768);
+  }
+
+  .ky-finder__chip:focus-visible,
+  .ky-finder__cta:focus-visible {
+    outline: 2px solid var(--ky-berry, #C92582);
+    outline-offset: 2px;
+  }
+
+  .ky-finder__panel[hidden] {
+    display: none;
+  }
+
+  .ky-finder__panel.is-active {
+    animation: ky-finder-fade 0.35s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+
+  @keyframes ky-finder-fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .ky-finder__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.85rem, 1.6vw, 1.35rem);
+  }
+
+  .ky-finder-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--ky-cream, #FAF7F4);
+    border: 1px solid var(--ky-border, #E7DFD8);
+    border-radius: var(--ky-radius-card, 12px);
+    overflow: hidden;
+    min-width: 0;
+    transition:
+      border-color 0.2s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow 0.2s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .ky-finder-card:hover {
+    border-color: rgb(53 55 104 / 0.24);
+    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.08));
+  }
+
+  .ky-finder-card__media {
+    position: relative;
+    aspect-ratio: var(--ky-finder-ratio, 1 / 1);
+    background-color: #ffffff;
+    border-block-end: 1px solid var(--ky-border, #E7DFD8);
+    overflow: hidden;
+  }
+
+  .ky-finder-card__img-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ky-finder-card__media--contain .ky-finder-card__img-link {
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .ky-finder-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ky-finder-card__media--contain .ky-finder-card__img {
+    object-fit: contain;
+  }
+
+  .ky-finder-card__quick-add {
+    position: absolute;
+    inset-inline: 12px;
+    inset-block-end: 12px;
+    z-index: 3;
+    --quick-add-display: flex;
+    --quick-add-mobile-display: flex;
+    --quick-add-mobile-opacity: 1;
+    --border-radius: 8px;
+  }
+
+  .ky-finder-card__quick-add .quick-add {
+    position: static;
+    inset: auto;
+    pointer-events: auto;
+    width: 100%;
+  }
+
+  .ky-finder-card__quick-add .quick-add__product-form-component,
+  .ky-finder-card__quick-add .quick-add__product-form-component .shopify-product-form,
+  .ky-finder-card__quick-add add-to-cart-component {
+    height: auto;
+    width: 100%;
+    display: block;
+  }
+
+  .ky-finder-card__quick-add [data-quick-add-button='add'] .quick-add__button--choose,
+  .ky-finder-card__quick-add [data-quick-add-button='choose'] add-to-cart-component {
+    display: none;
+  }
+
+  .ky-finder-card__quick-add button.quick-add__button {
+    position: static;
+    inset: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-inline-size: 100%;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--ky-indigo, #353768);
+    color: #ffffff;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    opacity: 1;
+    backdrop-filter: none;
+    white-space: nowrap;
+  }
+
+  .ky-finder-card__quick-add button.quick-add__button:hover:not(:disabled),
+  .ky-finder-card__quick-add button.quick-add__button:focus-visible:not(:disabled) {
+    width: 100%;
+    padding: 0 16px;
+    scale: 1;
+    background: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-finder-card__quick-add button.quick-add__button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .ky-finder-card__quick-add button.quick-add__button[data-added='true'] {
+    width: 100%;
+    background: var(--ky-indigo, #353768);
+    color: transparent;
+  }
+
+  .ky-finder-card__quick-add button.quick-add__button[data-added='true'] .add-to-cart__added {
+    color: #ffffff;
+  }
+
+  .ky-finder-card__quick-add .quick-add__button > .add-to-cart-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ky-finder-card__body {
+    padding: 0.85rem 0.95rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .ky-finder-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .ky-finder-card__title {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ky-indigo, #353768);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .ky-finder-card__title:hover {
+    color: var(--ky-berry, #C92582);
+  }
+
+  .ky-finder-card__price {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ky-indigo, #353768);
+    white-space: nowrap;
+  }
+
+  .ky-finder-card__meta {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: rgb(53 55 104 / 0.65);
+    letter-spacing: 0.01em;
+  }
+
+  .ky-finder__footer {
+    margin-block-start: 28px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .ky-finder__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    background-color: var(--ky-indigo, #353768);
+    color: #ffffff;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color 0.2s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 0.15s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .ky-finder__cta:hover {
+    background-color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-finder__cta:active {
+    transform: scale(0.98);
+  }
+
+  @media (max-width: 989px) {
+    .ky-finder__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 540px) {
+    .ky-finder__chips {
+      gap: 0.25rem 1rem;
+    }
+
+    .ky-finder__grid {
+      gap: 0.75rem;
+    }
+
+    .ky-finder-card__head {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ky-finder__chip,
+    .ky-finder-card,
+    .ky-finder-card__img,
+    .ky-finder__cta,
+    .ky-finder__panel.is-active {
+      transition: none;
+      animation: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Finder Progetti",
+  "class": "ky-finder-wrapper",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Occhiello",
+      "default": "03 · TROVA IL TUO FILATO"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Titolo",
+      "default": "Cosa vuoi creare oggi?"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Sottotitolo",
+      "default": "Scegli il progetto e il tuo livello: ti suggeriamo il filato e gli strumenti adatti."
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Proporzione foto prodotto",
+      "options": [
+        { "value": "1 / 1", "label": "Quadrato (1:1)" },
+        { "value": "4 / 5", "label": "Verticale (4:5)" }
+      ],
+      "default": "1 / 1"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Adattamento foto prodotto",
+      "options": [
+        { "value": "contain", "label": "Intero centrato (consigliato per filati)" },
+        { "value": "cover", "label": "Riempi cornice" }
+      ],
+      "default": "contain"
+    },
+    {
+      "type": "header",
+      "content": "Spaziatura"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Spaziatura superiore",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Spaziatura inferiore",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "project",
+      "name": "Progetto",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Nome progetto",
+          "default": "Borsa in Fettuccia"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Etichetta breve",
+          "default": "TOP"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Prodotti selezionati (max 4)",
+          "limit": 4
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collezione"
+        },
+        {
+          "type": "text",
+          "id": "filter_tag",
+          "label": "Tag filtro opzionale",
+          "default": "fettuccia"
+        },
+        {
+          "type": "text",
+          "id": "cta_label",
+          "label": "Testo bottone collezione",
+          "default": "Scopri tutti i filati per borse"
+        },
+        {
+          "type": "range",
+          "id": "fallback_offset",
+          "label": "Offset fallback catalogo",
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "type": "textarea",
+          "id": "tip_beginner",
+          "label": "Consiglio Prima volta",
+          "default": "Per la tua prima borsa scegli fettuccia o cordino da 5-6mm: i punti si vedono subito e la completi in un pomeriggio!"
+        },
+        {
+          "type": "textarea",
+          "id": "tip_base",
+          "label": "Consiglio livello Base",
+          "default": "Abbina un fondo borsa forato in similpelle e catena con moschettoni per ottenere subito una finitura boutique."
+        },
+        {
+          "type": "textarea",
+          "id": "tip_expert",
+          "label": "Consiglio livello Esperta",
+          "default": "Gioca con punti strutturati a punto basso in costa e filati lurex o rafia intrecciata per un effetto couture."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Finder Progetti",
+      "blocks": [
+        {
+          "type": "project",
+          "settings": {
+            "title": "Borsa in Fettuccia",
+            "badge": "POP",
+            "filter_tag": "fettuccia",
+            "cta_label": "Esplora filati e kit borse",
+            "fallback_offset": 0,
+            "tip_beginner": "Per la tua prima borsa scegli fettuccia o cordino Thai con uncinetto 5-6mm: punti ben leggibili e zero frustrazione.",
+            "tip_base": "Aggiungi fodera pretagliata, fondo rigido e catena con moschettoni per dare sostegno e praticità alla tua borsa.",
+            "tip_expert": "Sperimenta lavorazioni tridimensionali, chiusura clic-clac o doppi fili tono su tono per un risultato sartoriale."
+          }
+        },
+        {
+          "type": "project",
+          "settings": {
+            "title": "Amigurumi",
+            "badge": "CUTE",
+            "filter_tag": "amigurumi",
+            "cta_label": "Vedi cotone, ciniglia e accessori",
+            "fallback_offset": 2,
+            "tip_beginner": "Inizia con un cotone ritorto opaco o pizze velluto: non si sfilaccia e ti permette di contare ogni maglia bassa.",
+            "tip_base": "Ricorda di abbinare occhietti di sicurezza della misura giusta e imbottitura anallergica per forme compatte.",
+            "tip_expert": "Combina spessori diversi e micro-fili in puro cotone egiziano per miniature ricche di dettagli."
+          }
+        },
+        {
+          "type": "project",
+          "settings": {
+            "title": "Cardigan & Maglia",
+            "badge": "COZY",
+            "filter_tag": "lana",
+            "cta_label": "Scopri lane e filati naturali",
+            "fallback_offset": 4,
+            "tip_beginner": "Scegli un filato morbido per ferri 5-7mm: un cardigan oversize scende veloce e perdona le piccole irregolarità.",
+            "tip_base": "Fai sempre il campione 10x10 cm e seleziona la casella 'Stesso bagno colore' nel carrello per uniformità perfetta.",
+            "tip_expert": "Mixa un filo di lana merino con un capo mohair seta per creare leggerezza nuvola e profondità cromatica."
+          }
+        },
+        {
+          "type": "project",
+          "settings": {
+            "title": "Accessori & Merceria",
+            "badge": "PRO",
+            "filter_tag": "accessori",
+            "cta_label": "Vai a uncinetti, manici e catene",
+            "fallback_offset": 6,
+            "tip_beginner": "Un uncinetto ergonomico con impugnatura morbida e due marcapunti bastano per partire senza affaticare la mano.",
+            "tip_base": "Scegli manici in bambù o resina per rinnovare in un attimo una borsa realizzata nelle scorse stagioni.",
+            "tip_expert": "Completa la tua postazione con forbicine di precisione, aghi da lana cruna larga e bottoni magnetici nascosti."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -3,19 +3,19 @@
 {% liquid
   assign block_settings = block.settings
   assign image = settings.logo
-  assign use_sf_brand_logo = false
-  assign sf_logo_variant = 'default'
+  assign use_ky_brand_logo = false
+  assign ky_logo_variant = 'default'
 
   if block_settings.inverse
-    assign sf_logo_variant = 'inverse'
+    assign ky_logo_variant = 'inverse'
     if settings.logo_inverse != blank
       assign image = settings.logo_inverse
     else
       assign image = blank
-      assign use_sf_brand_logo = true
+      assign use_ky_brand_logo = true
     endif
   elsif image == blank
-    assign use_sf_brand_logo = true
+    assign use_ky_brand_logo = true
   endif
 %}
 
@@ -38,11 +38,11 @@
 <div
   class="
     logo-block
-    {% if use_sf_brand_logo %}logo-block--sf-lockup{% endif %}
+    {% if use_ky_brand_logo %}logo-block--ky-lockup{% endif %}
     spacing-style
   "
   style="
-    {% if use_sf_brand_logo %}
+    {% if use_ky_brand_logo %}
       --logo-width: fit-content;
       --logo-height: auto;
     {% elsif block_settings.unit == 'percent' %}
@@ -56,7 +56,7 @@
       {% endif %}
     {% endif %}
 
-    {% if block_settings.custom_mobile_size and use_sf_brand_logo == false %}
+    {% if block_settings.custom_mobile_size and use_ky_brand_logo == false %}
       {% if block_settings.unit_mobile == 'percent' %}
         --logo-width-mobile: {{ block_settings.percent_width_mobile }}%;
         --logo-height-mobile: auto;
@@ -73,9 +73,9 @@
   "
   {{ block.shopify_attributes }}
 >
-  {% if use_sf_brand_logo %}
+  {% if use_ky_brand_logo %}
     <a href="{{ routes.root_url }}" class="logo-block__link" aria-label="{{ shop.name | escape }}">
-      {% render 'sf-brand-logo', variant: sf_logo_variant, size: 'footer' %}
+      {% render 'ky-brand-logo', variant: ky_logo_variant, size: 'footer' %}
     </a>
   {% elsif logo_image %}
     <div class="logo-block__image-wrapper">
@@ -105,7 +105,7 @@
     }
   }
 
-  .logo-block--sf-lockup {
+  .logo-block--ky-lockup {
     width: fit-content;
     max-height: none;
   }
@@ -116,7 +116,7 @@
   }
 
   .logo-block__link:focus-visible {
-    outline: 2px solid var(--sf-orange, #FF914D);
+    outline: 2px solid var(--ky-pink, #ff66c4);
     outline-offset: 4px;
     border-radius: 6px;
   }

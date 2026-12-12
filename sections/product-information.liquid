@@ -34,11 +34,221 @@
     assign current_variant = product.selected_or_first_available_variant
     # Get the initial quantity based on quantity rules
     assign initial_quantity = current_variant.quantity_rule.min | default: 1
+
+    assign is_kit_builder = false
+    assign kit_source_mode = blank
+    assign init_size_entry = blank
+    assign init_size_label = ''
+    assign kit_sizes_entries = product.metafields.custom.kit_sizes.value
+    assign kit_comp_entries = product.metafields.custom.kit_components.value
+    assign kit_meta_list = product.metafields.custom.kit_products.value
+
+    if kit_sizes_entries != blank
+      assign first_valid_size = blank
+      assign first_valid_size_idx = 0
+      for ks in kit_sizes_entries
+        assign ks_comps = ks.components.value
+        assign ks_has_valid = false
+        if ks_comps != blank
+          for kc in ks_comps
+            if kc.product.value != blank and kc.product.value.variants.size > 0
+              assign ks_has_valid = true
+              break
+            endif
+          endfor
+        endif
+        unless ks_has_valid
+          continue
+        endunless
+        if first_valid_size == blank
+          assign first_valid_size = ks
+          assign first_valid_size_idx = forloop.index
+        endif
+        assign size_alloc_str = '|'
+        assign size_all_ok = true
+        for kc in ks_comps
+          assign kcp = kc.product.value
+          if kcp == blank or kcp.variants.size == 0
+            continue
+          endif
+          assign kcq = kc.quantity.value | default: 1 | plus: 0
+          if kcq < 1
+            assign kcq = 1
+          endif
+          assign kcv_ok = false
+          for kv in kcp.variants
+            assign kv_used = 0
+            assign kv_needle = '|' | append: kv.id | append: ':'
+            if size_alloc_str contains kv_needle
+              assign kv_parts = size_alloc_str | split: kv_needle
+              for ap in kv_parts offset: 1
+                assign anum = ap | split: '|' | first | plus: 0
+                assign kv_used = kv_used | plus: anum
+              endfor
+            endif
+            assign kv_req = kv_used | plus: kcq
+            assign kv_cur_ok = kv.available
+            if kv_cur_ok and kv.inventory_management == 'shopify' and kv.inventory_policy == 'deny'
+              if kv.inventory_quantity < kv_req
+                assign kv_cur_ok = false
+              endif
+            endif
+            if kv_cur_ok
+              assign kcv_ok = true
+              assign size_alloc_str = size_alloc_str | append: kv.id | append: ':' | append: kcq | append: '|'
+              break
+            endif
+          endfor
+          unless kcv_ok
+            assign size_all_ok = false
+            break
+          endunless
+        endfor
+        if size_all_ok
+          assign init_size_entry = ks
+          assign init_size_label = ks.label.value | default: '' | strip
+          if init_size_label == blank
+            assign init_size_label = forloop.index | prepend: 'Taglia '
+          endif
+          break
+        endif
+      endfor
+      if init_size_entry == blank and first_valid_size != blank
+        assign init_size_entry = first_valid_size
+        assign init_size_label = first_valid_size.label.value | default: '' | strip
+        if init_size_label == blank
+          assign init_size_label = first_valid_size_idx | prepend: 'Taglia '
+        endif
+      endif
+      if init_size_entry != blank
+        assign kit_source_mode = 'sizes'
+        assign is_kit_builder = true
+      endif
+    endif
+
+    if is_kit_builder == false and kit_comp_entries != blank
+      for ke in kit_comp_entries
+        if ke.product.value != blank and ke.product.value.variants.size > 0
+          assign kit_source_mode = 'components'
+          assign is_kit_builder = true
+          break
+        endif
+      endfor
+    endif
+
+    if is_kit_builder == false and kit_meta_list != blank
+      assign kit_meta_count = 0
+      for km in kit_meta_list
+        if km != blank and km.variants.size > 0
+          assign kit_meta_count = kit_meta_count | plus: 1
+        endif
+      endfor
+      if kit_meta_count > 0
+        assign kit_qtys_check = product.metafields.custom.kit_quantities.value | default: '' | strip
+        if product.has_only_default_variant or kit_qtys_check != blank
+          assign kit_source_mode = 'products'
+          assign is_kit_builder = true
+        endif
+      endif
+    endif
+
+    assign sticky_available = current_variant.available
+    assign sticky_variant_summary = current_variant.title | default: ''
+    assign sticky_fallback_image = blank
+
+    if is_kit_builder
+      assign kit_iter = kit_meta_list
+      if kit_source_mode == 'sizes'
+        assign kit_iter = init_size_entry.components.value
+      elsif kit_source_mode == 'components'
+        assign kit_iter = kit_comp_entries
+      endif
+      assign kit_qtys_norm = product.metafields.custom.kit_quantities.value | default: '' | strip | replace: ';', ',' | replace: '/', ','
+      assign kit_qtys_arr = kit_qtys_norm | split: ','
+      assign kit_alloc_str = '|'
+      assign kit_all_available = true
+      assign kit_valid_components = 0
+      assign sticky_variant_summary = init_size_label
+
+      for kit_row in kit_iter
+        if kit_source_mode == 'sizes' or kit_source_mode == 'components'
+          assign comp_product = kit_row.product.value
+          assign comp_name = kit_row.name.value | default: '' | strip
+          assign comp_qty = kit_row.quantity.value | default: 1 | plus: 0
+        else
+          assign comp_product = kit_row
+          assign comp_name = ''
+          assign comp_qty = kit_qtys_arr[forloop.index0] | default: '1' | strip | plus: 0
+        endif
+        if comp_product == blank or comp_product.variants.size == 0
+          continue
+        endif
+        if comp_name == blank
+          assign comp_name = comp_product.title | strip
+        endif
+        assign kit_valid_components = kit_valid_components | plus: 1
+        if comp_qty < 1
+          assign comp_qty = 1
+        endif
+
+        assign comp_init_variant = blank
+        for v in comp_product.variants
+          assign v_used = 0
+          assign v_needle = '|' | append: v.id | append: ':'
+          if kit_alloc_str contains v_needle
+            assign v_alloc_parts = kit_alloc_str | split: v_needle
+            for alloc_part in v_alloc_parts offset: 1
+              assign alloc_num = alloc_part | split: '|' | first | plus: 0
+              assign v_used = v_used | plus: alloc_num
+            endfor
+          endif
+          assign v_needed_total = v_used | plus: comp_qty
+          assign v_ok = v.available
+          if v_ok and v.inventory_management == 'shopify' and v.inventory_policy == 'deny'
+            if v.inventory_quantity < v_needed_total
+              assign v_ok = false
+            endif
+          endif
+          if v_ok
+            assign comp_init_variant = v
+            break
+          endif
+        endfor
+        if comp_init_variant != blank
+          assign kit_alloc_str = kit_alloc_str | append: comp_init_variant.id | append: ':' | append: comp_qty | append: '|'
+        else
+          assign kit_all_available = false
+          assign comp_init_variant = comp_product.selected_or_first_available_variant | default: comp_product.variants.first
+        endif
+
+        if sticky_fallback_image == blank
+          assign sticky_fallback_image = comp_init_variant.featured_image | default: comp_product.featured_image
+        endif
+
+        assign sticky_item_label = comp_name
+        if comp_product.has_only_default_variant == false and comp_init_variant.title != blank
+          assign sticky_item_label = comp_init_variant.title
+        endif
+        if sticky_item_label != blank
+          if sticky_variant_summary != blank
+            assign sticky_variant_summary = sticky_variant_summary | append: ' / ' | append: sticky_item_label
+          else
+            assign sticky_variant_summary = sticky_item_label
+          endif
+        endif
+      endfor
+
+      if kit_valid_components > 0 and kit_all_available
+        assign sticky_available = true
+      else
+        assign sticky_available = false
+      endif
+    endif
   %}
 
   <sticky-add-to-cart
     class="sticky-add-to-cart"
-    data-variant-available="{{ current_variant.available }}"
+    data-variant-available="{{ sticky_available }}"
     data-product-id="{{ product.id }}"
     data-current-variant-id="{{ current_variant.id }}"
     data-initial-quantity="{{ initial_quantity }}"
@@ -52,7 +262,7 @@
       aria-label="{{ 'products.product.sticky_add_to_cart' | t }}"
     >
       {% liquid
-        assign image_to_show = current_variant.featured_image | default: product.featured_image
+        assign image_to_show = current_variant.featured_image | default: product.featured_image | default: sticky_fallback_image
       %}
       {% if image_to_show %}
         <div
@@ -89,7 +299,7 @@
       <div
         class="sticky-add-to-cart__info"
         data-has-image="{{ has_image }}"
-        data-singleton="{{ product.has_only_default_variant }}"
+        data-singleton="{% if is_kit_builder %}false{% else %}{{ product.has_only_default_variant }}{% endif %}"
         data-single-option="{{ has_single_option }}"
       >
         <p
@@ -101,16 +311,20 @@
         <div
           class="sticky-add-to-cart__variant"
           data-testid="sticky-variant-title"
-          {% if product.has_only_default_variant %}
+          {% if product.has_only_default_variant and is_kit_builder == false %}
             style="display: none;"
           {% endif %}
         >
-          {% unless product.has_only_default_variant %}
-            {% if current_variant != blank %}
-              {% assign variant_title = current_variant.title | escape %}
-            {% endif %}
-            {{ variant_title }}
-          {% endunless %}
+          {% if is_kit_builder %}
+            {{ sticky_variant_summary | escape }}
+          {% else %}
+            {% unless product.has_only_default_variant %}
+              {% if current_variant != blank %}
+                {% assign variant_title = current_variant.title | escape %}
+              {% endif %}
+              {{ variant_title }}
+            {% endunless %}
+          {% endif %}
         </div>
       </div>
 
@@ -126,23 +340,23 @@
         class="sticky-add-to-cart__button add-to-cart-button button"
         ref="addToCartButton"
         on:click="/handleAddToCartClick"
-        {% unless current_variant.available %}
+        {% unless sticky_available %}
           disabled
         {% endunless %}
       >
         <span
           class="add-to-cart-text"
         >
-          {% if current_variant.available %}
+          {% if sticky_available %}
             <span class="svg-wrapper">
               {{- 'icon-add-to-cart.svg' | inline_asset_content -}}
             </span>
           {% endif %}
           <span class="add-to-cart-text__content">
             <span>
-              {%- if current_variant.available -%}
+              {%- if sticky_available -%}
                 {{- 'products.product.add_to_cart' | t -}}
-              {%- elsif current_variant == blank -%}
+              {%- elsif current_variant == blank and is_kit_builder == false -%}
                 {{- 'products.product.unavailable' | t -}}
               {%- else -%}
                 {{- 'products.product.sold_out' | t -}}
@@ -150,7 +364,7 @@
             </span>
             <span
               ref="quantityDisplay"
-              {% if current_variant.available and initial_quantity > 1 %}
+              {% if sticky_available and initial_quantity > 1 %}
                 style="display: inline;"
               {% else %}
                 style="display: none;"
@@ -251,9 +465,9 @@
     aspect-ratio: 1;
     height: var(--height-buy-buttons);
     overflow: hidden;
-    border-radius: var(--sf-radius-sm, 8px);
+    border-radius: var(--ky-radius-sm, 8px);
     background: #ffffff;
-    border: 1px solid var(--sf-border, #E7DFD8);
+    border: 1px solid var(--ky-border, #E7DFD8);
   }
 
   .sticky-add-to-cart__image-img {
@@ -302,9 +516,9 @@
       border-radius: 0;
       gap: 12px;
       padding: 10px 16px calc(10px + var(--safe-area-inset-bottom));
-      background-color: var(--sf-cream, #faf7f4);
-      border-block-start: 1px solid var(--sf-border, #e7dfd8);
-      box-shadow: 0 -4px 16px rgb(36 35 42 / 0.08);
+      background-color: var(--ky-cream, #faf7f4);
+      border-block-start: 1px solid var(--ky-border, #e7dfd8);
+      box-shadow: 0 -4px 16px rgb(38 40 82 / 0.08);
 
       &::before {
         content: none;

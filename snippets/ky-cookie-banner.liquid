@@ -1,0 +1,551 @@
+{%- doc -%}
+  Renders the Knit your SELF GDPR cookie consent banner and accessible granular
+  preferences modal dialog connected to Shopify's Customer Privacy API via ky-privacy.js.
+
+  @example
+  {% render 'ky-cookie-banner' %}
+{%- enddoc -%}
+
+{% liquid
+  assign root_prefix = ''
+  if routes.root_url != '/'
+    assign root_prefix = routes.root_url | remove_last: '/'
+  endif
+
+  assign banner_enabled = true
+  if settings.ky_cookie_banner_enabled == false
+    assign banner_enabled = false
+  endif
+
+  assign privacy_url = settings.ky_privacy_policy_url
+  if privacy_url == blank
+    if pages['privacy-policy'] != blank
+      assign privacy_url = pages['privacy-policy'].url
+    elsif shop.privacy_policy != blank
+      assign privacy_url = shop.privacy_policy.url
+    else
+      assign privacy_url = root_prefix | append: '/policies/privacy-policy'
+    endif
+  endif
+
+  assign cookie_url = settings.ky_cookie_policy_url
+  if cookie_url == blank
+    if pages['cookie-policy'] != blank
+      assign cookie_url = pages['cookie-policy'].url
+    elsif shop.privacy_policy != blank
+      assign cookie_url = shop.privacy_policy.url
+    else
+      assign cookie_url = root_prefix | append: '/policies/privacy-policy'
+    endif
+  endif
+
+  assign banner_heading = settings.ky_cookie_banner_heading
+  if banner_heading == blank
+    assign banner_heading = 'ky.cookie_banner_heading' | t
+  endif
+
+  assign banner_text = settings.ky_cookie_banner_text
+  if banner_text == blank
+    assign banner_text = 'ky.cookie_banner_body' | t
+  endif
+%}
+
+<script src="{{ 'ky-privacy.js' | asset_url }}" type="module" defer></script>
+
+<ky-cookie-consent
+  data-banner-enabled="{{ banner_enabled }}"
+  data-saved-message="{{ 'ky.cookie_saved_status' | t | escape }}"
+>
+  <p class="visually-hidden" role="status" aria-live="polite" data-ky-cookie-status></p>
+
+  <section
+    class="ky-cookie-banner"
+    data-ky-cookie-banner
+    role="region"
+    aria-labelledby="ky-cookie-banner-title"
+    hidden
+  >
+    <div class="ky-cookie-banner__card">
+      <div class="ky-cookie-banner__top">
+        <span class="ky-cookie-banner__eyebrow">{{ 'ky.cookie_banner_eyebrow' | t }}</span>
+        <div class="ky-cookie-banner__links">
+          <a href="{{ privacy_url }}" class="ky-cookie-banner__legal-link">{{ 'ky.privacy_policy_label' | t }}</a>
+          <span aria-hidden="true">&middot;</span>
+          <a href="{{ cookie_url }}" class="ky-cookie-banner__legal-link">{{ 'ky.cookie_policy_label' | t }}</a>
+        </div>
+      </div>
+
+      <h2 id="ky-cookie-banner-title" class="ky-cookie-banner__heading">
+        {{ banner_heading | escape }}
+      </h2>
+
+      <p class="ky-cookie-banner__body">
+        {{ banner_text | escape }}
+      </p>
+
+      <div class="ky-cookie-banner__actions">
+        <button
+          type="button"
+          class="ky-cookie-banner__btn ky-cookie-banner__btn--primary"
+          data-ky-cookie-accept
+        >
+          {{ 'ky.cookie_accept_all' | t }}
+        </button>
+        <button
+          type="button"
+          class="ky-cookie-banner__btn ky-cookie-banner__btn--secondary"
+          data-ky-cookie-reject
+        >
+          {{ 'ky.cookie_reject_optional' | t }}
+        </button>
+        <button
+          type="button"
+          class="ky-cookie-banner__customize"
+          data-ky-cookie-customize
+        >
+          {{ 'ky.cookie_customize' | t }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <dialog
+    class="ky-cookie-dialog"
+    data-ky-cookie-dialog
+    aria-labelledby="ky-cookie-dialog-title"
+  >
+    <div class="ky-cookie-dialog__panel">
+      <header class="ky-cookie-dialog__header">
+        <div>
+          <span class="ky-cookie-banner__eyebrow">{{ 'ky.cookie_dialog_eyebrow' | t }}</span>
+          <h2 id="ky-cookie-dialog-title" class="ky-cookie-dialog__title">
+            {{ 'ky.cookie_modal_title' | t }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="ky-cookie-dialog__close"
+          data-ky-cookie-close
+          aria-label="{{ 'actions.close' | t }}"
+        >
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </header>
+
+      <p class="ky-cookie-dialog__intro">
+        {{ 'ky.cookie_modal_intro' | t }}
+        <a href="{{ privacy_url }}">{{ 'ky.privacy_policy_label' | t }}</a>
+        &middot;
+        <a href="{{ cookie_url }}">{{ 'ky.cookie_policy_label' | t }}</a>.
+      </p>
+
+      <div class="ky-cookie-dialog__list">
+        <div class="ky-cookie-dialog__item">
+          <div class="ky-cookie-dialog__item-head">
+            <span class="ky-cookie-dialog__item-title">{{ 'ky.cookie_cat_necessary' | t }}</span>
+            <span class="ky-cookie-dialog__always">{{ 'ky.cookie_always_active' | t }}</span>
+          </div>
+          <p class="ky-cookie-dialog__item-desc">{{ 'ky.cookie_cat_necessary_desc' | t }}</p>
+        </div>
+
+        <label class="ky-cookie-dialog__item ky-cookie-dialog__item--toggle" for="ky-consent-preferences">
+          <span class="ky-cookie-dialog__item-head">
+            <span class="ky-cookie-dialog__item-title">{{ 'ky.cookie_cat_preferences' | t }}</span>
+            <input
+              id="ky-consent-preferences"
+              type="checkbox"
+              class="ky-cookie-dialog__checkbox"
+              data-ky-consent-toggle="preferences"
+              checked
+            >
+          </span>
+          <span class="ky-cookie-dialog__item-desc">{{ 'ky.cookie_cat_preferences_desc' | t }}</span>
+        </label>
+
+        <label class="ky-cookie-dialog__item ky-cookie-dialog__item--toggle" for="ky-consent-analytics">
+          <span class="ky-cookie-dialog__item-head">
+            <span class="ky-cookie-dialog__item-title">{{ 'ky.cookie_cat_analytics' | t }}</span>
+            <input
+              id="ky-consent-analytics"
+              type="checkbox"
+              class="ky-cookie-dialog__checkbox"
+              data-ky-consent-toggle="analytics"
+            >
+          </span>
+          <span class="ky-cookie-dialog__item-desc">{{ 'ky.cookie_cat_analytics_desc' | t }}</span>
+        </label>
+
+        <label class="ky-cookie-dialog__item ky-cookie-dialog__item--toggle" for="ky-consent-marketing">
+          <span class="ky-cookie-dialog__item-head">
+            <span class="ky-cookie-dialog__item-title">{{ 'ky.cookie_cat_marketing' | t }}</span>
+            <input
+              id="ky-consent-marketing"
+              type="checkbox"
+              class="ky-cookie-dialog__checkbox"
+              data-ky-consent-toggle="marketing"
+            >
+          </span>
+          <span class="ky-cookie-dialog__item-desc">{{ 'ky.cookie_cat_marketing_desc' | t }}</span>
+        </label>
+      </div>
+
+      <footer class="ky-cookie-dialog__footer">
+        <button
+          type="button"
+          class="ky-cookie-banner__btn ky-cookie-banner__btn--secondary"
+          data-ky-cookie-reject
+        >
+          {{ 'ky.cookie_reject_optional' | t }}
+        </button>
+        <button
+          type="button"
+          class="ky-cookie-banner__btn ky-cookie-banner__btn--outline"
+          data-ky-cookie-save
+        >
+          {{ 'ky.cookie_save_prefs' | t }}
+        </button>
+        <button
+          type="button"
+          class="ky-cookie-banner__btn ky-cookie-banner__btn--primary"
+          data-ky-cookie-accept
+        >
+          {{ 'ky.cookie_accept_all' | t }}
+        </button>
+      </footer>
+    </div>
+  </dialog>
+</ky-cookie-consent>
+
+{% stylesheet %}
+  .ky-cookie-banner {
+    position: fixed;
+    inset-block-end: max(0.85rem, env(safe-area-inset-bottom));
+    inset-inline-start: 0.85rem;
+    inset-inline-end: 0.85rem;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+      opacity 0.28s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 0.34s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  @media screen and (min-width: 640px) {
+    .ky-cookie-banner {
+      inset-inline-start: clamp(1rem, 2.5vw, 1.75rem);
+      inset-inline-end: auto;
+      max-width: 540px;
+      width: calc(100vw - 2rem);
+    }
+  }
+
+  .ky-cookie-banner.is-open {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .ky-cookie-banner__card {
+    pointer-events: auto;
+    background-color: var(--ky-cream, #faf7f4);
+    color: var(--ky-indigo-deep, #262852);
+    border: 1px solid var(--ky-border, #e7dfd8);
+    border-radius: var(--ky-radius-md, 12px);
+    box-shadow: var(--ky-shadow-float);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ky-cookie-banner__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+
+  .ky-cookie-banner__eyebrow {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    color: var(--ky-berry, #c92582);
+  }
+
+  .ky-cookie-banner__links {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    color: rgb(53 55 104 / 0.75);
+  }
+
+  .ky-cookie-banner__legal-link {
+    color: var(--ky-indigo, #353768);
+    font-weight: 500;
+    text-underline-offset: 2px;
+  }
+
+  .ky-cookie-banner__legal-link:hover {
+    color: var(--ky-berry, #c92582);
+  }
+
+  .ky-cookie-banner__heading {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-cookie-banner__body {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: rgb(38 40 82 / 0.86);
+  }
+
+  .ky-cookie-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 4px;
+  }
+
+  .ky-cookie-banner__btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: var(--ky-radius-sm, 8px);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .ky-cookie-banner__btn--primary {
+    background-color: var(--ky-indigo, #353768);
+    border: 1.5px solid var(--ky-indigo, #353768);
+    color: #ffffff;
+  }
+
+  .ky-cookie-banner__btn--primary:hover {
+    background-color: var(--ky-berry, #c92582);
+    border-color: var(--ky-berry, #c92582);
+  }
+
+  .ky-cookie-banner__btn--secondary {
+    background-color: var(--ky-lilac, #f4eff8);
+    border: 1.5px solid var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-cookie-banner__btn--secondary:hover {
+    background-color: #ffffff;
+  }
+
+  .ky-cookie-banner__btn--outline {
+    background-color: #ffffff;
+    border: 1.5px solid var(--ky-border, #e7dfd8);
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-cookie-banner__btn--outline:hover {
+    border-color: var(--ky-indigo, #353768);
+  }
+
+  .ky-cookie-banner__customize {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 8px 4px;
+    color: var(--ky-berry, #c92582);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    margin-inline-start: auto;
+  }
+
+  .ky-cookie-banner__btn:focus-visible,
+  .ky-cookie-banner__customize:focus-visible,
+  .ky-cookie-dialog__close:focus-visible,
+  .ky-cookie-dialog__checkbox:focus-visible {
+    outline: 2px solid var(--ky-berry, #c92582);
+    outline-offset: 2px;
+  }
+
+  .ky-cookie-dialog {
+    padding: 0;
+    border: 0;
+    border-radius: var(--ky-radius-md, 12px);
+    background-color: var(--ky-cream, #faf7f4);
+    color: var(--ky-indigo-deep, #262852);
+    max-width: min(620px, calc(100vw - 1.5rem));
+    width: 100%;
+    max-height: min(88svh, 760px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: var(--ky-shadow-float);
+    border: 1px solid var(--ky-indigo, #353768);
+  }
+
+  .ky-cookie-dialog::backdrop {
+    background: rgb(38 40 82 / 0.58);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .ky-cookie-dialog__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+  }
+
+  .ky-cookie-dialog__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .ky-cookie-dialog__title {
+    margin: 0.25rem 0 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 700;
+    font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+    line-height: 1.1;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-cookie-dialog__close {
+    appearance: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 9999px;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    background-color: #ffffff;
+    color: var(--ky-indigo, #353768);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .ky-cookie-dialog__close:hover {
+    background-color: var(--ky-pink, #ff66c4);
+    border-color: var(--ky-pink, #ff66c4);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-cookie-dialog__intro {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: rgb(38 40 82 / 0.85);
+  }
+
+  .ky-cookie-dialog__intro a {
+    color: var(--ky-berry, #c92582);
+    font-weight: 600;
+  }
+
+  .ky-cookie-dialog__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .ky-cookie-dialog__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--ky-radius-card, 12px);
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #e7dfd8);
+  }
+
+  .ky-cookie-dialog__item--toggle {
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+
+  .ky-cookie-dialog__item--toggle:hover {
+    border-color: var(--ky-indigo, #353768);
+  }
+
+  .ky-cookie-dialog__item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .ky-cookie-dialog__item-title {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-cookie-dialog__always {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    background-color: var(--ky-lilac, #f4eff8);
+    color: var(--ky-berry, #c92582);
+    white-space: nowrap;
+  }
+
+  .ky-cookie-dialog__checkbox {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--ky-indigo, #353768);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .ky-cookie-dialog__item-desc {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: rgb(38 40 82 / 0.78);
+  }
+
+  .ky-cookie-dialog__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-block-start: 0.35rem;
+    border-block-start: 1px solid var(--ky-border, #e7dfd8);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ky-cookie-banner {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

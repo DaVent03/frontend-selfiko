@@ -10,42 +10,59 @@
 {
   "sections": {
     "main_cookie_policy": {
-      "type": "sf-legal-policy",
+      "type": "ky-legal-policy",
       "blocks": {
+        "cookie_cosa": {
+          "type": "clause",
+          "settings": {
+            "title": "Cosa sono i cookie e come li usiamo",
+            "body": "<p>I cookie sono piccoli file di testo memorizzati dal tuo browser quando visiti lo store <strong>Knit your SELF</strong>. Alcuni sono indispensabili per far funzionare il carrello, mantenere i prodotti scelti e completare l'acquisto in sicurezza; altri, attivati <strong>solo con il tuo consenso espresso</strong>, ci aiutano a migliorare l'esperienza sullo shop e i tutorial collegati ai kit.</p>"
+          }
+        },
         "cookie_tecnici": {
           "type": "clause",
           "settings": {
-            "title": "Cookie tecnici necessari",
-            "body": "<p>Questi cookie sono indispensabili per il funzionamento del carrello, il checkout, il salvataggio delle preferenze linguistiche e la registrazione delle scelte effettuate nel banner dei cookie.</p>"
+            "title": "Cookie tecnici strettamente necessari",
+            "body": "<p>Questi cookie non richiedono il consenso preventivo ai sensi della normativa europea e delle Linee Guida del Garante Privacy, poiché senza di essi il sito non potrebbe ricordare gli articoli nel carrello, i codici sconto, la richiesta sullo stesso bagno di tintura o la scelta stessa effettuata nel banner dei cookie.</p>"
           }
         },
         "cookie_opzionali": {
           "type": "clause",
           "settings": {
             "title": "Cookie di preferenza, analisi e marketing",
-            "body": "<p>Al primo accesso puoi accettare, rifiutare o personalizzare singolarmente le categorie opzionali. In assenza di consenso esplicito tramite Shopify Customer Privacy API, nessun cookie analitico o di marketing viene attivato.</p>"
+            "body": "<p>Al tuo primo accesso puoi scegliere liberamente se accettare tutti i cookie, rifiutare tutti i cookie opzionali oppure selezionare singolarmente le categorie di <strong>Preferenze</strong>, <strong>Analisi e Statistiche</strong> e <strong>Marketing</strong>. In assenza di consenso esplicito, i cookie opzionali non vengono attivati attraverso Shopify Customer Privacy API.</p>"
           }
         },
-        "cookie_gestione": {
+        "cookie_terze_parti": {
           "type": "clause",
           "settings": {
-            "title": "Modifica o revoca del consenso",
-            "body": "<p>Puoi aggiornare le tue preferenze in qualsiasi momento tramite il pulsante qui sotto oppure dal collegamento Preferenze cookie presente nel footer di ogni pagina.</p>"
+            "title": "Servizi di terze parti e contenuti Instagram",
+            "body": "<p>Alcune pagine dello store possono integrare infrastruttura Shopify per pagamenti e sicurezza e collegamenti esterni verso il nostro profilo social <strong>@knit_your_self</strong> o WhatsApp Business. I link esterni aprendosi in una nuova scheda sono regolati dalle rispettive informative privacy delle piattaforme di destinazione.</p>"
+          }
+        },
+        "cookie_browser": {
+          "type": "clause",
+          "settings": {
+            "title": "Come disattivare o cancellare i cookie dal browser",
+            "body": "<p>Oltre al nostro pannello <em>Preferenze cookie</em> accessibile dal footer di ogni pagina, puoi bloccare o rimuovere i cookie dalle impostazioni del tuo browser (Chrome, Safari, Firefox, Edge). La disattivazione dei cookie tecnici potrebbe impedire il corretto aggiunta o completamento degli ordini nel carrello.</p>"
           }
         }
       },
       "block_order": [
+        "cookie_cosa",
         "cookie_tecnici",
         "cookie_opzionali",
-        "cookie_gestione"
+        "cookie_terze_parti",
+        "cookie_browser"
       ],
       "settings": {
-        "eyebrow": "Cookie Policy · Linee Guida Garante Privacy",
-        "heading": "Informativa sui Cookie",
-        "intro": "Dettagli sui cookie tecnici e di consenso utilizzati su selfiko.it e controllo delle preferenze.",
-        "last_updated": "Dicembre 2026",
-        "controller_name": "Gugoltex Group S.r.l. — Selfiko Italia",
-        "controller_address": "Via Santigaro 28, 25010 San Felice del Benaco / Salò (BS)",
+        "eyebrow": "COOKIE POLICY · LINEA GUIDA GARANTE PRIVACY",
+        "heading": "Cookie Policy",
+        "intro": "Tutte le informazioni sui cookie tecnici e di tracciamento utilizzati dallo store Knit your SELF e gli strumenti per gestire o revocare il consenso in un clic.",
+        "last_updated": "Novembre 2026",
+        "controller_name": "Gugoltex Group S.r.l. — Knit your SELF",
+        "controller_address": "Salò (BS) 25087, Italia",
+        "vat_number": "",
         "controller_email": "info@gugoltex.com",
         "show_cookie_table": true,
         "show_page_content": true,

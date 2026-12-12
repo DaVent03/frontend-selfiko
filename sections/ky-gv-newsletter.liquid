@@ -1,0 +1,317 @@
+{% comment %}
+  Section contract: Editorial Tactile Pop full-bleed #FF66C4 pink newsletter band
+  with minimal thin-stroke envelope icon, Plus Jakarta Sans heading,
+  connected pill input + submit row, and high-contrast indigo copy.
+  @example
+  Place above ky-gv-trust-bar in templates/index.json.
+{% endcomment %}
+
+<section
+  class="ky-gv-newsletter"
+  aria-labelledby="ky-gv-newsletter-heading-{{ section.id }}"
+>
+  <div class="ky-gv-newsletter__inner" data-ky-reveal>
+    <svg class="ky-gv-newsletter__icon" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect x="3" y="6" width="22" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M3 7l11 8.5L25 7" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
+
+    {%- if section.settings.heading != blank -%}
+      <h2 id="ky-gv-newsletter-heading-{{ section.id }}" class="ky-gv-newsletter__heading">
+        {{ section.settings.heading | escape }}
+      </h2>
+    {%- endif -%}
+
+    {%- if section.settings.subheading != blank -%}
+      <p class="ky-gv-newsletter__subheading">
+        {{ section.settings.subheading | escape }}
+      </p>
+    {%- endif -%}
+
+    {%- assign newsletter_form_id = 'ky-gv-newsletter-form-' | append: section.id -%}
+    {%- form 'customer', class: 'ky-gv-newsletter__form', id: newsletter_form_id -%}
+      <input type="hidden" name="contact[tags]" value="newsletter">
+
+      {%- if form.posted_successfully? -%}
+        <p class="ky-gv-newsletter__status ky-gv-newsletter__status--success" role="status">
+          {{ 'blocks.email_signup.success' | t }}
+        </p>
+      {%- endif -%}
+
+      {%- if form.errors -%}
+        <div class="ky-gv-newsletter__status ky-gv-newsletter__status--error" role="alert">
+          {%- if form.errors.messages.email != blank -%}
+            {{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}
+          {%- else -%}
+            {{ form.errors | default_errors }}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- assign nl_placeholder = section.settings.placeholder -%}
+      {%- if nl_placeholder == blank -%}
+        {%- assign nl_placeholder = 'ky.newsletter_email_placeholder' | t -%}
+      {%- endif -%}
+      {%- assign nl_button = section.settings.button_label -%}
+      {%- if nl_button == blank -%}
+        {%- assign nl_button = 'ky.newsletter_submit_default' | t -%}
+      {%- endif -%}
+
+      <div class="ky-gv-newsletter__row">
+        <label for="ky-gv-email-{{ section.id }}" class="visually-hidden">
+          {{ nl_placeholder | escape }}
+        </label>
+        <input
+          id="ky-gv-email-{{ section.id }}"
+          type="email"
+          name="contact[email]"
+          class="ky-gv-newsletter__input"
+          value="{{ form.email | escape }}"
+          autocomplete="email"
+          autocorrect="off"
+          autocapitalize="off"
+          placeholder="{{ nl_placeholder | escape }}"
+          required
+        >
+        <button type="submit" class="ky-gv-newsletter__submit" data-ky-magnetic="4">
+          <span>{{ nl_button | escape }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
+    {%- endform -%}
+
+    {%- if section.settings.disclaimer != blank -%}
+      <p class="ky-gv-newsletter__disclaimer">
+        {{ section.settings.disclaimer | escape }}
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .ky-gv-newsletter {
+    width: 100%;
+    background-color: var(--ky-lilac, #f4eff8);
+    border-block-start: 1px solid var(--ky-border, #e7dfd8);
+    color: var(--ky-indigo, #353768);
+    padding-block: clamp(3.5rem, 5.5vw, 5rem);
+    padding-inline: clamp(1.25rem, 3.33vw, 3rem);
+  }
+
+  .ky-gv-newsletter__inner {
+    max-width: 660px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .ky-gv-newsletter__icon {
+    width: 24px;
+    height: 24px;
+    color: var(--ky-berry, #c92582);
+  }
+
+  .ky-gv-newsletter__heading {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.85rem, 3vw, 2.5rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-gv-newsletter__subheading {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: rgb(53 55 104 / 0.78);
+    max-width: 46ch;
+  }
+
+  .ky-gv-newsletter__form {
+    width: 100%;
+    max-width: 560px;
+    margin-block-start: 8px;
+    scroll-margin-top: calc(var(--header-group-height, 110px) + 24px);
+  }
+
+  .ky-gv-newsletter__status {
+    margin: 0 0 12px;
+    padding: 12px 16px;
+    border-radius: var(--ky-radius-card, 12px);
+    background-color: #ffffff;
+    color: var(--ky-indigo-deep, #262852);
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid var(--ky-border, #e7dfd8);
+  }
+
+  .ky-gv-newsletter__status--error {
+    background-color: #fff1f6;
+    border-color: var(--ky-berry, #c92582);
+    color: var(--ky-berry, #c92582);
+  }
+
+  .ky-gv-newsletter__status--error ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ky-gv-newsletter__row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+
+  @media screen and (min-width: 600px) {
+    .ky-gv-newsletter__row {
+      flex-direction: row;
+      gap: 0;
+      border-radius: var(--ky-radius-sm, 8px);
+      overflow: hidden;
+      border: 1px solid var(--ky-border, #e7dfd8);
+      background-color: #ffffff;
+    }
+  }
+
+  .ky-gv-newsletter__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 48px;
+    padding: 12px 16px;
+    border-radius: var(--ky-radius-sm, 8px);
+    border: 1px solid var(--ky-border, #e7dfd8);
+    background-color: #ffffff;
+    color: var(--ky-indigo-deep, #262852);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 1rem;
+  }
+
+  @media screen and (min-width: 600px) {
+    .ky-gv-newsletter__input {
+      border: 0;
+      border-radius: 0;
+    }
+  }
+
+  .ky-gv-newsletter__input::placeholder {
+    color: rgb(38 40 82 / 0.58);
+  }
+
+  .ky-gv-newsletter__input:focus-visible {
+    outline: 2px solid var(--ky-indigo-deep, #262852);
+    outline-offset: -3px;
+  }
+
+  .ky-gv-newsletter__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 24px;
+    border-radius: var(--ky-radius-sm, 8px);
+    border: 1px solid var(--ky-indigo, #353768);
+    background-color: var(--ky-indigo, #353768);
+    color: #faf7f4;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), transform 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .ky-gv-newsletter__submit:active {
+    transform: scale(0.98);
+  }
+
+  @media screen and (min-width: 600px) {
+    .ky-gv-newsletter__submit {
+      border: 0;
+      border-radius: 0;
+    }
+  }
+
+  .ky-gv-newsletter__submit:hover {
+    background-color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-gv-newsletter__submit:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: -3px;
+  }
+
+  .ky-gv-newsletter__disclaimer {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: rgb(53 55 104 / 0.75);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ky-gv-newsletter__submit {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Newsletter Band Rosa",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "ENTRA NEL KNIT CLUB"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Sottotitolo",
+      "default": "Anteprime sui nuovi lotti colore, schemi gratuiti e video tutorial direttamente da Knit your SELF."
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Input placeholder",
+      "default": "La tua e-mail"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "ISCRIVITI"
+    },
+    {
+      "type": "text",
+      "id": "disclaimer",
+      "label": "Disclaimer",
+      "default": "Iscrivendoti accetti la nostra informativa sulla privacy. Niente spam, solo filati."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Newsletter Band Rosa"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,617 @@
+{%- doc -%}
+  Renders a native multi-row Kit Builder selector driven by either:
+  1) `custom.kit_sizes` (list of `kit_size` metaobjects with `label` and `components` list of `kit_component`),
+  2) `custom.kit_components` (list of `kit_component` metaobjects with `name`, `product`, `quantity`), or
+  3) `custom.kit_products` + `custom.kit_quantities` (legacy fallback).
+  Supports per-size component quantities, repeated yarns with independent color pickers,
+  and combined-variant stock checks.
+
+  @param {object} product_resource - The kit product object.
+  @param {object} [block] - The variant-picker block object.
+  @param {object} section - The section object.
+
+  @example
+  {% render 'ky-kit-builder', product_resource: product, block: block, section: section %}
+{%- enddoc -%}
+
+{%- liquid
+  assign block_settings = block.settings
+  assign kit_sizes_entries = product_resource.metafields.custom.kit_sizes.value
+  assign kit_comp_entries = product_resource.metafields.custom.kit_components.value
+  assign kit_meta_list = product_resource.metafields.custom.kit_products.value
+
+  assign kit_source_mode = blank
+  assign init_size_entry = blank
+  assign init_size_idx = -1
+
+  if kit_sizes_entries != blank
+    assign first_valid_size = blank
+    assign first_valid_size_idx = -1
+    for ks in kit_sizes_entries
+      assign ks_comps = ks.components.value
+      assign ks_has_valid = false
+      if ks_comps != blank
+        for kc in ks_comps
+          if kc.product.value != blank and kc.product.value.variants.size > 0
+            assign ks_has_valid = true
+            break
+          endif
+        endfor
+      endif
+      unless ks_has_valid
+        continue
+      endunless
+
+      if first_valid_size == blank
+        assign first_valid_size = ks
+        assign first_valid_size_idx = forloop.index0
+      endif
+
+      assign size_alloc_str = '|'
+      assign size_all_ok = true
+      for kc in ks_comps
+        assign kcp = kc.product.value
+        if kcp == blank or kcp.variants.size == 0
+          continue
+        endif
+        assign kcq = kc.quantity.value | default: 1 | plus: 0
+        if kcq < 1
+          assign kcq = 1
+        endif
+        assign kcv_ok = false
+        for kv in kcp.variants
+          assign kv_used = 0
+          assign kv_needle = '|' | append: kv.id | append: ':'
+          if size_alloc_str contains kv_needle
+            assign kv_parts = size_alloc_str | split: kv_needle
+            for ap in kv_parts offset: 1
+              assign anum = ap | split: '|' | first | plus: 0
+              assign kv_used = kv_used | plus: anum
+            endfor
+          endif
+          assign kv_req = kv_used | plus: kcq
+          assign kv_cur_ok = kv.available
+          if kv_cur_ok and kv.inventory_management == 'shopify' and kv.inventory_policy == 'deny'
+            if kv.inventory_quantity < kv_req
+              assign kv_cur_ok = false
+            endif
+          endif
+          if kv_cur_ok
+            assign kcv_ok = true
+            assign size_alloc_str = size_alloc_str | append: kv.id | append: ':' | append: kcq | append: '|'
+            break
+          endif
+        endfor
+        unless kcv_ok
+          assign size_all_ok = false
+          break
+        endunless
+      endfor
+
+      if size_all_ok
+        assign init_size_entry = ks
+        assign init_size_idx = forloop.index0
+        break
+      endif
+    endfor
+
+    if init_size_entry == blank and first_valid_size != blank
+      assign init_size_entry = first_valid_size
+      assign init_size_idx = first_valid_size_idx
+    endif
+
+    if init_size_entry != blank
+      assign kit_source_mode = 'sizes'
+    endif
+  endif
+
+  if kit_source_mode == blank and kit_comp_entries != blank
+    for ke in kit_comp_entries
+      if ke.product.value != blank and ke.product.value.variants.size > 0
+        assign kit_source_mode = 'components'
+        break
+      endif
+    endfor
+  endif
+  if kit_source_mode == blank and kit_meta_list != blank
+    for km in kit_meta_list
+      if km != blank and km.variants.size > 0
+        assign kit_source_mode = 'products'
+        break
+      endif
+    endfor
+  endif
+
+  assign kit_iter = kit_meta_list
+  if kit_source_mode == 'sizes'
+    assign kit_iter = init_size_entry.components.value
+  elsif kit_source_mode == 'components'
+    assign kit_iter = kit_comp_entries
+  endif
+
+  assign kit_qtys_norm = product_resource.metafields.custom.kit_quantities.value | default: '' | strip | replace: ';', ',' | replace: '/', ','
+  assign kit_qtys_arr = kit_qtys_norm | split: ','
+  assign kit_alloc_str = '|'
+  assign row_idx = 0
+  assign init_size_label = ''
+  if kit_source_mode == 'sizes'
+    assign init_size_label = init_size_entry.label.value | default: '' | strip
+    if init_size_label == blank
+      assign init_size_label = init_size_idx | plus: 1 | prepend: 'Taglia '
+    endif
+  endif
+-%}
+
+<script src="{{ 'ky-kit-builder.js' | asset_url }}" type="module"></script>
+
+<ky-kit-builder
+  class="variant-picker spacing-style variant-picker--{{ block_settings.alignment }}"
+  style="
+    {% render 'spacing-style', settings: block_settings %}
+    {% if block_settings.option_label_text_color != blank %}
+      --variant-option-label-color: rgba({{ block_settings.option_label_text_color.rgba }});
+      --variant-option-label-color-subdued: rgba({{ block_settings.option_label_text_color.rgb }} / var(--opacity-subdued-text));
+    {% endif %}
+  "
+  data-section-id="{{ section.id }}"
+  data-product-id="{{ product_resource.id }}"
+  data-kit-title="{{ product_resource.title | escape }}"
+  data-kit-property-label="{{ 'ky.kit_property_label' | t | escape }}"
+  data-kit-has-sizes="{% if kit_source_mode == 'sizes' %}true{% else %}false{% endif %}"
+  data-kit-size-property-label="{{ 'ky.kit_size_property_label' | t | escape }}"
+  data-select-size-error="{{ 'ky.kit_select_size_error' | t | escape }}"
+  data-kit-qty-aria-template="{{ 'ky.kit_qty_aria' | t: count: '__COUNT__' | escape }}"
+  data-add-text="{{ 'products.product.add_to_cart' | t | escape }}"
+  data-sold-out-text="{{ 'products.product.sold_out' | t | escape }}"
+  data-insufficient-stock-template="{{ 'ky.kit_insufficient_stock' | t | escape }}"
+  data-money-template="{{ 123456 | money | escape }}"
+  {{ block.shopify_attributes }}
+>
+  {%- if kit_source_mode == 'sizes' -%}
+    <script type="application/json" data-kit-sizes-config>
+      [
+        {%- assign emitted_sizes = 0 -%}
+        {%- for ks in kit_sizes_entries -%}
+          {%- liquid
+            assign ks_comps = ks.components.value
+            assign ks_has_valid = false
+            if ks_comps != blank
+              for kc in ks_comps
+                if kc.product.value != blank and kc.product.value.variants.size > 0
+                  assign ks_has_valid = true
+                  break
+                endif
+              endfor
+            endif
+            unless ks_has_valid
+              continue
+            endunless
+            assign ks_label = ks.label.value | default: '' | strip
+            if ks_label == blank
+              assign ks_label = forloop.index | prepend: 'Taglia '
+            endif
+          -%}
+          {%- if emitted_sizes > 0 -%},{%- endif -%}
+          {
+            "index": {{ forloop.index0 }},
+            "label": {{ ks_label | json }},
+            "rows": [
+              {%- assign emitted_rows = 0 -%}
+              {%- for kc in ks_comps -%}
+                {%- liquid
+                  assign kcp = kc.product.value
+                  if kcp == blank or kcp.variants.size == 0
+                    continue
+                  endif
+                  assign kcn = kc.name.value | default: '' | strip
+                  if kcn == blank
+                    assign kcn = kcp.title | strip
+                  endif
+                  assign kcq = kc.quantity.value | default: 1 | plus: 0
+                  if kcq < 1
+                    assign kcq = 1
+                  endif
+                -%}
+                {%- if emitted_rows > 0 -%},{%- endif -%}
+                {
+                  "rowIndex": {{ emitted_rows }},
+                  "name": {{ kcn | json }},
+                  "productId": {{ kcp.id }},
+                  "productTitle": {{ kcp.title | strip | json }},
+                  "qty": {{ kcq }}
+                }
+                {%- assign emitted_rows = emitted_rows | plus: 1 -%}
+              {%- endfor -%}
+            ]
+          }
+          {%- assign emitted_sizes = emitted_sizes | plus: 1 -%}
+        {%- endfor -%}
+      ]
+    </script>
+  {%- endif -%}
+
+  <div class="variant-picker__form ky-kit-builder__form">
+    {%- if kit_source_mode == 'sizes' -%}
+      <fieldset
+        class="variant-option variant-option--buttons variant-option--{{ settings.variant_button_width }} ky-kit-builder__sizes"
+        data-kit-size-selector
+      >
+        <legend>
+          <span class="ky-kit-builder__row-name">{{ 'ky.kit_size_label' | t }}</span>
+          <span class="variant-option__swatch-value" data-kit-selected-size-label>{{ init_size_label | escape }}</span>
+        </legend>
+        {%- for ks in kit_sizes_entries -%}
+          {%- liquid
+            assign ks_comps = ks.components.value
+            assign ks_has_valid = false
+            if ks_comps != blank
+              for kc in ks_comps
+                if kc.product.value != blank and kc.product.value.variants.size > 0
+                  assign ks_has_valid = true
+                  break
+                endif
+              endfor
+            endif
+            unless ks_has_valid
+              continue
+            endunless
+            assign ks_label = ks.label.value | default: '' | strip
+            if ks_label == blank
+              assign ks_label = forloop.index | prepend: 'Taglia '
+            endif
+          -%}
+          <label class="variant-option__button-label ky-kit-size-option">
+            <input
+              type="radio"
+              name="kit-size-{{ block.id }}-{{ product_resource.id }}"
+              value="{{ ks_label | escape }}"
+              data-kit-size-index="{{ forloop.index0 }}"
+              data-kit-size-label="{{ ks_label | escape }}"
+              {% if forloop.index0 == init_size_idx %}checked{% endif %}
+            >
+            <span class="variant-option__button-label__pill" data-key="variant-option-pill"></span>
+            <span class="variant-option__button-label__text" data-key="variant-option-text">
+              {{- ks_label | escape -}}
+            </span>
+          </label>
+        {%- endfor -%}
+      </fieldset>
+    {%- endif -%}
+
+    {%- for kit_row in kit_iter -%}
+      {%- liquid
+        if kit_source_mode == 'sizes' or kit_source_mode == 'components'
+          assign comp_product = kit_row.product.value
+          assign comp_name = kit_row.name.value | default: '' | strip
+          assign comp_qty = kit_row.quantity.value | default: 1 | plus: 0
+        else
+          assign comp_product = kit_row
+          assign comp_name = ''
+          assign comp_qty = kit_qtys_arr[forloop.index0] | default: '1' | strip | plus: 0
+        endif
+
+        if comp_product == blank or comp_product.variants.size == 0
+          continue
+        endif
+        if comp_name == blank
+          assign comp_name = comp_product.title | strip
+        endif
+        if comp_qty < 1
+          assign comp_qty = 1
+        endif
+
+        assign comp_name_down = comp_name | downcase
+        assign comp_product_title_down = comp_product.title | strip | downcase
+      -%}
+
+      {%- if comp_product.has_only_default_variant -%}
+        {%- liquid
+          assign fixed_variant = comp_product.selected_or_first_available_variant | default: comp_product.variants.first
+          assign fixed_used = 0
+          assign fixed_needle = '|' | append: fixed_variant.id | append: ':'
+          if kit_alloc_str contains fixed_needle
+            assign fixed_alloc_parts = kit_alloc_str | split: fixed_needle
+            for alloc_part in fixed_alloc_parts offset: 1
+              assign alloc_num = alloc_part | split: '|' | first | plus: 0
+              assign fixed_used = fixed_used | plus: alloc_num
+            endfor
+          endif
+          assign fixed_needed_total = fixed_used | plus: comp_qty
+          assign fixed_tracked = false
+          if fixed_variant.inventory_management == 'shopify' and fixed_variant.inventory_policy == 'deny'
+            assign fixed_tracked = true
+          endif
+          assign fixed_ok = fixed_variant.available
+          if fixed_ok and fixed_tracked
+            if fixed_variant.inventory_quantity < fixed_needed_total
+              assign fixed_ok = false
+            endif
+          endif
+          if fixed_ok
+            assign kit_alloc_str = kit_alloc_str | append: fixed_variant.id | append: ':' | append: comp_qty | append: '|'
+          endif
+        -%}
+        <div
+          class="ky-kit-builder__included"
+          data-kit-fixed-component
+          data-kit-component-index="{{ row_idx }}"
+          data-kit-component-title="{{ comp_product.title | escape }}"
+          data-kit-row-name="{{ comp_name | escape }}"
+          data-kit-variant-id="{{ fixed_variant.id }}"
+          data-kit-qty="{{ comp_qty }}"
+          data-kit-variant-price="{{ fixed_variant.price }}"
+          data-kit-variant-available="{{ fixed_variant.available }}"
+          data-kit-inventory-tracked="{{ fixed_tracked }}"
+          data-kit-inventory-qty="{{ fixed_variant.inventory_quantity | default: 0 }}"
+          data-kit-variant-label="{{ comp_name | escape }}"
+        >
+          <span class="ky-kit-builder__included-eyebrow">{{ 'ky.kit_included_label' | t }}</span>
+          <span class="ky-kit-builder__included-title">
+            <span data-kit-fixed-qty>{{ comp_qty }}&times; {{ comp_name | escape }}</span>
+            {%- if comp_name_down != comp_product_title_down -%}
+              <span class="ky-kit-builder__row-product">({{ comp_product.title | escape }})</span>
+            {%- endif -%}
+          </span>
+          <span class="ky-kit-builder__included-soldout" data-kit-fixed-soldout {% if fixed_ok %}hidden{% endif %}>
+            {{ 'ky.badge_sold_out' | t }}
+          </span>
+        </div>
+      {%- else -%}
+        {%- liquid
+          assign init_variant = blank
+          for v in comp_product.variants
+            assign v_used = 0
+            assign v_needle = '|' | append: v.id | append: ':'
+            if kit_alloc_str contains v_needle
+              assign v_alloc_parts = kit_alloc_str | split: v_needle
+              for alloc_part in v_alloc_parts offset: 1
+                assign alloc_num = alloc_part | split: '|' | first | plus: 0
+                assign v_used = v_used | plus: alloc_num
+              endfor
+            endif
+            assign v_needed_total = v_used | plus: comp_qty
+            assign v_ok_init = v.available
+            if v_ok_init and v.inventory_management == 'shopify' and v.inventory_policy == 'deny'
+              if v.inventory_quantity < v_needed_total
+                assign v_ok_init = false
+              endif
+            endif
+            if v_ok_init
+              assign init_variant = v
+              break
+            endif
+          endfor
+
+          if init_variant != blank
+            assign kit_alloc_str = kit_alloc_str | append: init_variant.id | append: ':' | append: comp_qty | append: '|'
+          else
+            assign init_variant = comp_product.selected_or_first_available_variant | default: comp_product.variants.first
+          endif
+
+          assign use_swatches = false
+          if settings.show_variant_image
+            assign comp_media_count = comp_product.variants | map: 'featured_media' | compact | size
+            if comp_media_count > 0 or comp_product.featured_media != blank
+              assign use_swatches = true
+            endif
+          endif
+
+          assign row_caption_prefix = comp_name
+          if kit_source_mode == 'sizes' or kit_source_mode == 'components' or comp_qty > 1
+            assign row_caption_prefix = comp_name | append: ' (×' | append: comp_qty | append: ')'
+          endif
+        -%}
+
+        <fieldset
+          class="variant-option variant-option--buttons{% if use_swatches %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}"
+          data-kit-component
+          data-kit-component-index="{{ row_idx }}"
+          data-kit-component-title="{{ comp_product.title | escape }}"
+          data-kit-row-name="{{ comp_name | escape }}"
+          data-kit-caption-prefix="{{ row_caption_prefix | escape }}"
+          data-kit-qty="{{ comp_qty }}"
+        >
+          <legend>
+            <span class="ky-kit-builder__row-name" data-kit-row-name-el>{{ comp_name | escape }}</span>
+            {%- if comp_name_down != comp_product_title_down -%}
+              <span class="ky-kit-builder__row-product">{{ comp_product.title | escape }}</span>
+            {%- endif -%}
+            <span
+              class="ky-kit-builder__qty-badge"
+              data-kit-qty-badge
+              aria-label="{{ 'ky.kit_qty_aria' | t: count: comp_qty }}"
+            >&times;{{ comp_qty }}</span>
+            <span class="variant-option__swatch-value" data-kit-selected-label>{{ init_variant.title | escape }}</span>
+          </legend>
+
+          {%- if comp_product.variants.size > 10 -%}
+            <ky-swatch-filter class="ky-swatch-filter">
+              <div class="ky-swatch-filter__bar">
+                <input
+                  type="search"
+                  class="ky-swatch-filter__input"
+                  data-ky-swatch-search
+                  placeholder="{{ 'ky.swatch_search_placeholder' | t }}"
+                  aria-label="{{ 'ky.swatch_search_placeholder' | t }}"
+                >
+                <span class="ky-swatch-filter__count" data-ky-swatch-count>
+                  {{ comp_product.variants.size }}/{{ comp_product.variants.size }}
+                </span>
+              </div>
+              <div class="ky-swatch-filter__list" data-ky-swatch-list>
+          {%- endif -%}
+
+          {%- for v in comp_product.variants -%}
+            {%- liquid
+              assign v_tracked = false
+              if v.inventory_management == 'shopify' and v.inventory_policy == 'deny'
+                assign v_tracked = true
+              endif
+              assign v_row_ok = v.available
+              if v_row_ok and v_tracked
+                if v.inventory_quantity < comp_qty
+                  assign v_row_ok = false
+                endif
+              endif
+              assign v_media = v.featured_media | default: comp_product.featured_media
+              assign v_media_url = ''
+              if v_media != blank
+                assign v_media_url = v_media.preview_image | image_url: width: 900
+              endif
+            -%}
+            <label
+              class="variant-option__button-label{% if use_swatches %} variant-option__button-label--has-swatch{% endif %}{% unless v_row_ok %} ky-kit-swatch--unavailable{% endunless %}"
+              {% if use_swatches %}title="{{ v.title | escape }}"{% endif %}
+            >
+              <input
+                type="radio"
+                name="kit-comp-{{ row_idx }}-{{ block.id }}-{{ product_resource.id }}"
+                value="{{ v.title | escape }}"
+                aria-label="{{ v.title | escape }}{% unless v_row_ok %} - {{ 'products.product.sold_out' | t }}{% endunless %}"
+                {% unless v_row_ok %}aria-disabled="true"{% endunless %}
+                data-kit-component-index="{{ row_idx }}"
+                data-kit-variant-id="{{ v.id }}"
+                data-kit-variant-price="{{ v.price }}"
+                data-kit-variant-available="{{ v.available }}"
+                data-kit-inventory-tracked="{{ v_tracked }}"
+                data-kit-inventory-qty="{{ v.inventory_quantity | default: 0 }}"
+                data-kit-variant-label="{{ v.title | escape }}"
+                data-kit-media-url="{{ v_media_url }}"
+                data-kit-media-alt="{{ v_media.alt | default: comp_product.title | escape }}"
+                {% if v.id == init_variant.id %}checked{% endif %}
+              >
+              {%- if use_swatches -%}
+                {% render 'swatch',
+                  swatch: v,
+                  variant_image: v_media,
+                  mode: 'unscaled'
+                %}
+              {%- else -%}
+                {%- if v_row_ok -%}
+                  <span class="variant-option__button-label__pill" data-key="variant-option-pill"></span>
+                {%- endif -%}
+                <span class="variant-option__button-label__text" data-key="variant-option-text">
+                  {{- v.title | escape -}}
+                </span>
+              {%- endif -%}
+              <svg
+                viewBox="0 0 100 46"
+                preserveAspectRatio="xMidYMid slice"
+                class="variant-option__strikethrough ky-kit-swatch__strike"
+                aria-hidden="true"
+              >
+                <line x1="100" y1="0" x2="0" y2="46" vector-effect="non-scaling-stroke" />
+                <line x1="100" y1="0" x2="0" y2="46" vector-effect="non-scaling-stroke" />
+              </svg>
+            </label>
+          {%- endfor -%}
+
+          {%- if comp_product.variants.size > 10 -%}
+              </div>
+              <p class="ky-swatch-filter__empty" data-ky-swatch-empty hidden>
+                Nessuna tonalità trovata.
+              </p>
+            </ky-swatch-filter>
+          {%- endif -%}
+        </fieldset>
+      {%- endif -%}
+
+      {%- assign row_idx = row_idx | plus: 1 -%}
+    {%- endfor -%}
+  </div>
+
+  <p class="ky-kit-builder__stock-alert" data-kit-stock-alert role="status" aria-live="polite" hidden></p>
+</ky-kit-builder>
+
+{% render 'swatch-styles' %}
+{% render 'variant-picker-styles' %}
+
+{% stylesheet %}
+  .ky-kit-builder__row-product {
+    margin-inline-start: 6px;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    opacity: 0.72;
+  }
+
+  .ky-kit-builder__qty-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    margin-inline-start: 6px;
+    border-radius: 9999px;
+    background-color: var(--ky-lilac, #f4eff8);
+    border: 1px solid var(--ky-border, #e7dfd8);
+    color: var(--ky-indigo, #353768);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    vertical-align: middle;
+  }
+
+  .ky-kit-builder__included {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: var(--padding-lg);
+    padding: 10px 14px;
+    border-radius: var(--ky-radius-sm, 8px);
+    background-color: var(--ky-lilac, #f4eff8);
+    border: 1px solid var(--ky-border, #e7dfd8);
+    color: var(--ky-indigo, #353768);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+  }
+
+  .ky-kit-builder__included-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.78;
+  }
+
+  .ky-kit-builder__included-title {
+    font-weight: 600;
+  }
+
+  .ky-kit-builder__included-soldout {
+    margin-inline-start: auto;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ky-berry, #c92582);
+  }
+
+  .ky-kit-builder__stock-alert {
+    margin-top: var(--padding-md, 12px);
+    margin-bottom: 0;
+    padding: 10px 14px;
+    border-radius: var(--ky-radius-sm, 8px);
+    background-color: var(--ky-cream, #faf7f4);
+    border: 1px solid var(--ky-berry, #c92582);
+    color: var(--ky-berry, #c92582);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .ky-kit-swatch__strike {
+    display: none;
+  }
+
+  .ky-kit-swatch--unavailable .ky-kit-swatch__strike {
+    display: block;
+  }
+
+  .ky-kit-swatch--unavailable .swatch {
+    opacity: 0.55;
+  }
+
+  .ky-kit-builder__sizes {
+    padding-bottom: var(--padding-md, 12px);
+    border-bottom: 1px solid var(--ky-border, #e7dfd8);
+  }
+{% endstylesheet %}

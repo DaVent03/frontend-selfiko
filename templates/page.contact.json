@@ -9,52 +9,68 @@
  */
 {
   "sections": {
-    "contact_main": {
-      "type": "sf-contact",
+    "contact_atelier": {
+      "type": "ky-contact-atelier",
       "blocks": {
         "faq_shipping": {
           "type": "faq",
           "settings": {
             "question": "Quando parte il mio ordine e quando è gratuita la spedizione?",
-            "answer": "<p>Gli ordini ricevuti dal lunedì al venerdì entro le 11:30 partono in giornata da Salò (BS) con consegna tracciata in 24/48 ore in Italia e 3–5 giorni in Europa. La spedizione è gratuita in Italia a partire da {shipping_threshold} €.</p>"
+            "answer": "<p>Tutti gli ordini ricevuti dal lunedì al venerdì entro le <strong>11:30</strong> vengono preparati e spediti in giornata da Salò (BS) con consegna in <strong>24/48 ore lavorative</strong>. La spedizione in Italia è gratuita per ordini da <strong>99€</strong>, e ogni pacco è sempre profumatissimo.</p>"
           }
         },
-        "faq_qr": {
+        "faq_whatsapp": {
           "type": "faq",
           "settings": {
-            "question": "Ho perso il cartoncino con il QR code del video tutorial?",
-            "answer": "<p>Puoi accedere direttamente ai video dalla pagina Video Tutorial (/pages/inizia) selezionando il tuo personaggio, oppure scriverci su WhatsApp al +39 0365 51 70 97.</p>"
+            "question": "Non so quanti gomitoli o quale uncinetto scegliere: potete aiutarmi?",
+            "answer": "<p>Certo! Scrivici su WhatsApp al <strong>+39 0365 51 70 97</strong> o tramite il modulo qui sopra indicandoci cosa vuoi realizzare (borsa, maglione, coperta o amigurumi) e le dimensioni desiderate: ti suggeriamo quantità esatte, filato più adatto e numero di uncinetto o ferri.</p>"
+          }
+        },
+        "faq_dyelot": {
+          "type": "faq",
+          "settings": {
+            "question": "Come posso richiedere lo stesso bagno di tintura (lotto) per più gomitoli?",
+            "answer": "<p>Nel carrello trovi la casella <strong>“Richiedi lo stesso bagno di tintura”</strong>: spuntandola prima del checkout avvisiamo il magazzino di selezionare rocche, fettucce o gomitoli dello stesso lotto.</p>"
+          }
+        },
+        "faq_tutorials": {
+          "type": "faq",
+          "settings": {
+            "question": "Come accedo ai video tutorial dei Kit Completi?",
+            "answer": "<p>Tutti i Kit Completi Knit your SELF includono i video tutorial passo-passo, adatti sia a chi inizia da zero sia a chi lavora già a maglia o all'uncinetto.</p>"
           }
         },
         "faq_returns": {
           "type": "faq",
           "settings": {
-            "question": "Come funziona il reso entro 15 giorni?",
-            "answer": "<p>Oltre al diritto di recesso legale UE di 14 giorni, Selfiko offre una garanzia di 15 giorni se non riesci a completare il tuo primo kit dopo aver seguito i video tutorial.</p>"
+            "question": "Posso modificare un ordine appena inviato o chiedere assistenza su un reso?",
+            "answer": "<p>Se hai bisogno di cambiare una tonalità o l'indirizzo di spedizione prima che il corriere ritiri alle 11:30, chiamaci subito allo <a href=\"tel:+390365517097\">+39 0365 51 70 97</a> o scrivi indicando il tuo numero ordine (es. #KY...).</p>"
           }
         }
       },
       "block_order": [
         "faq_shipping",
-        "faq_qr",
+        "faq_whatsapp",
+        "faq_dyelot",
+        "faq_tutorials",
         "faq_returns"
       ],
       "settings": {
         "eyebrow": "Assistenza clienti",
-        "heading": "Contatta Selfiko Italia",
-        "subheading": "Supporto diretto su WhatsApp, informazioni sulle spedizioni da Salò e richieste B2B per rivenditori",
-        "wa_title": "Bloccato su un punto o incerto sul kit?",
-        "wa_text": "Scrivici su WhatsApp indicando il nome del kit o il minuto del video tutorial: rispondiamo in italiano e inglese",
+        "heading": "Contatta Knit your SELF",
+        "subheading": "Veronica, Martina e il team Knit your SELF ti aiutano a scegliere filati, quantità e kit completi, seguire le spedizioni 24/48h o attivare forniture B2B.",
+        "wa_title": "Dubbi su quanti gomitoli servono?",
+        "wa_text": "Scrivici su WhatsApp per avere un consiglio diretto su colori, fettucce per borse, ferri e uncinetti più adatti al tuo progetto.",
         "hours": "Lun–Ven 09:00–17:30",
         "email": "info@gugoltex.com",
         "form_heading": "Scrivici un messaggio",
-        "faq_heading": "Domande su spedizioni, video e resi",
+        "faq_heading": "Domande frequenti",
         "padding-block-start": 0,
         "padding-block-end": 0
       }
     }
   },
   "order": [
-    "contact_main"
+    "contact_atelier"
   ]
 }

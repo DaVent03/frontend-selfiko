@@ -72,6 +72,29 @@
     font-weight: var(--font-heading--weight);
   }
 
+  @media screen and (max-width: 749px) {
+    .footer-content {
+      gap: 10px;
+      padding-block-start: min(var(--padding-block-start, 32px), 32px);
+      padding-block-end: min(var(--padding-block-end, 16px), 16px);
+    }
+
+    .footer-content > :first-child {
+      margin-block-end: 10px;
+    }
+
+    .footer-content p {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: rgb(250 247 244 / 0.8);
+    }
+
+    .footer-content p a {
+      text-decoration: none;
+      border-bottom: 1px solid rgb(250 247 244 / 0.3);
+    }
+  }
+
   @media screen and (min-width: 750px) and (max-width: 989px) {
     .footer-content {
       grid-template-columns: repeat(min(var(--grid-columns), 3), 1fr);

@@ -29,6 +29,57 @@
   else
     assign min_quantity = variant.quantity_rule.min | default: 1
   endif
+
+  assign qty_input_disabled = false
+  if can_update_quantity == false
+    assign qty_input_disabled = true
+  elsif line_index == null and product != blank
+    assign qty_is_kit_builder = false
+    assign qty_kit_sizes = product.metafields.custom.kit_sizes.value
+    if qty_kit_sizes != blank
+      for ks in qty_kit_sizes
+        if ks.components.value != blank
+          for kc in ks.components.value
+            if kc.product.value != blank and kc.product.value.variants.size > 0
+              assign qty_is_kit_builder = true
+              break
+            endif
+          endfor
+        endif
+        if qty_is_kit_builder
+          break
+        endif
+      endfor
+    endif
+    assign qty_kit_comps = product.metafields.custom.kit_components.value
+    if qty_is_kit_builder == false and qty_kit_comps != blank
+      for ke in qty_kit_comps
+        if ke.product.value != blank and ke.product.value.variants.size > 0
+          assign qty_is_kit_builder = true
+          break
+        endif
+      endfor
+    endif
+    if qty_is_kit_builder == false and product.metafields.custom.kit_products.value != blank
+      assign qty_kit_meta_count = 0
+      for km in product.metafields.custom.kit_products.value
+        if km != blank and km.variants.size > 0
+          assign qty_kit_meta_count = qty_kit_meta_count | plus: 1
+        endif
+      endfor
+      if qty_kit_meta_count > 0
+        assign qty_qtys_check = product.metafields.custom.kit_quantities.value | default: '' | strip
+        if product.has_only_default_variant or qty_qtys_check != blank
+          assign qty_is_kit_builder = true
+        endif
+      endif
+    endif
+    if qty_is_kit_builder == false and variant.available == false
+      assign qty_input_disabled = true
+    endif
+  elsif variant.available == false
+    assign qty_input_disabled = true
+  endif
 %}
 
 <div
@@ -79,7 +130,7 @@
         max="{{ variant.quantity_rule.max }}"
       {% endif %}
       step="{{ variant.quantity_rule.increment | default: 1 }}"
-      {% if can_update_quantity == false or variant.available == false %}
+      {% if qty_input_disabled %}
         disabled
       {% endif %}
     >

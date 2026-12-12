@@ -168,7 +168,10 @@
     "product_sku": "SKU",
     "layered_slideshow": "Überlagerte Slideshow",
     "cart_drawer": "Warenkorbeinschub",
-    "disclosures": "Pflichtangaben"
+    "disclosures": "Pflichtangaben",
+      "ky_privacy_and_cookies": "Privacy & Cookies (KY)",
+      "ky_footer_assistenza": "Assistance & Legal KY",
+      "ky_collections_nav": "Collections & Navigation (KY)"
   },
   "settings": {
     "autoplay": "Autoplay",
@@ -585,7 +588,26 @@
     "title_preset": "Titelvoreinstellung",
     "customer_account_menu": "Kundenkontomenü",
     "shop_pay_payment_options": "Shop Pay-Zahlungsoptionen anzeigen",
-    "show_physical_stores": "Physische Geschäfte anzeigen"
+    "show_physical_stores": "Physische Geschäfte anzeigen",
+      "ky_enable_free_shipping_bar": "Show free shipping progress bar",
+      "ky_free_shipping_threshold": "Free shipping threshold (store currency)",
+      "ky_enable_dye_lot_checkbox": "Show same dye-lot request checkbox",
+      "ky_cart_upsell_collection": "Cart drawer upsell collection",
+      "ky_whatsapp_number": "WhatsApp support phone number (digits only)",
+      "ky_cookie_banner_enabled": "Enable GDPR cookie consent banner",
+      "ky_privacy_policy_url": "Privacy Policy page link",
+      "ky_cookie_policy_url": "Cookie Policy page link",
+      "ky_cookie_banner_heading": "Cookie banner heading",
+      "ky_cookie_banner_text": "Cookie banner body text",
+      "ky_use_curated_nav": "Use curated Knit your SELF navigation links",
+      "ky_col_yarns": "SELF Yarns collection",
+      "ky_col_winter": "Winter Yarns collection",
+      "ky_col_summer": "Summer Yarns collection",
+      "ky_col_bags": "Ribbon & Bags collection",
+      "ky_col_kits": "Complete Kits collection",
+      "ky_col_amigurumi": "Amigurumi Kits collection",
+      "ky_col_accessories": "Accessories collection",
+      "ky_col_sale": "Clearance / Offers collection"
   },
   "options": {
     "apple": "Apfel",

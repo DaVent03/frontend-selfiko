@@ -7,8 +7,57 @@
   @param {object} product - The current product object (used to determine selected variant state).
 {%- enddoc -%}
 
-{% assign block_settings = block.settings %}
+{% liquid
+  assign block_settings = block.settings
+  assign is_kit_builder = false
+  assign kit_sizes_entries = product_resource.metafields.custom.kit_sizes.value
+  assign kit_comp_entries = product_resource.metafields.custom.kit_components.value
+  assign kit_meta_list = product_resource.metafields.custom.kit_products.value
 
+  if kit_sizes_entries != blank
+    for ks in kit_sizes_entries
+      if ks.components.value != blank
+        for kc in ks.components.value
+          if kc.product.value != blank and kc.product.value.variants.size > 0
+            assign is_kit_builder = true
+            break
+          endif
+        endfor
+      endif
+      if is_kit_builder
+        break
+      endif
+    endfor
+  endif
+
+  if is_kit_builder == false and kit_comp_entries != blank
+    for ke in kit_comp_entries
+      if ke.product.value != blank and ke.product.value.variants.size > 0
+        assign is_kit_builder = true
+        break
+      endif
+    endfor
+  endif
+
+  if is_kit_builder == false and kit_meta_list != blank
+    assign kit_meta_count = 0
+    for km in kit_meta_list
+      if km != blank and km.variants.size > 0
+        assign kit_meta_count = kit_meta_count | plus: 1
+      endif
+    endfor
+    if kit_meta_count > 0
+      assign kit_qtys_check = product_resource.metafields.custom.kit_quantities.value | default: '' | strip
+      if product_resource.has_only_default_variant or kit_qtys_check != blank
+        assign is_kit_builder = true
+      endif
+    endif
+  endif
+%}
+
+{% if is_kit_builder %}
+  {% render 'ky-kit-builder', product_resource: product_resource, block: block, section: section %}
+{% endif %}
 {% liquid
   # Custom styling applies to:
   #   - dropdowns + buttons when variant_style_class == 'custom' (unselected colors)
@@ -24,7 +73,7 @@
   assign fieldset_index = 0
 %}
 
-{% unless product_resource.has_only_default_variant %}
+{% if is_kit_builder == false and product_resource.has_only_default_variant == false %}
   {% if has_custom_variant_buttons %}
     {% render 'variant-button-custom-styles', block_settings: block_settings, block_id: block.id %}
   {% endif %}
@@ -53,28 +102,133 @@
     {% endif %}
   >
     <form class="variant-picker__form">
+      {%- liquid
+        assign primary_shade_option_position = 0
+        assign primary_shade_fallback_name_pos = 0
+        assign primary_shade_single_pos = 0
+
+        for opt in product_resource.options_with_values
+          if opt.values.size <= 1
+            continue
+          endif
+
+          assign opt_swatches = opt.values | map: 'swatch' | compact | size
+          assign opt_var_media = opt.values | map: 'variant' | map: 'featured_media' | compact | size
+          if opt_var_media == 0
+            assign opt_key_check = 'option' | append: opt.position
+            for v_check in product_resource.variants
+              if v_check.featured_media != blank and v_check[opt_key_check] != blank
+                assign opt_var_media = opt_var_media | plus: 1
+                break
+              endif
+            endfor
+          endif
+
+          if primary_shade_option_position == 0
+            if opt_swatches > 0 or opt_var_media > 0
+              assign primary_shade_option_position = opt.position
+            endif
+          endif
+
+          assign opt_name_down = opt.name | strip | downcase
+          if primary_shade_fallback_name_pos == 0
+            if opt_name_down contains 'color' or opt_name_down contains 'colore' or opt_name_down contains 'colour' or opt_name_down contains 'tonalit' or opt_name_down contains 'shade' or opt_name_down contains 'tinta' or opt_name_down contains 'fantasia'
+              assign primary_shade_fallback_name_pos = opt.position
+            endif
+          endif
+
+          if product_resource.options_with_values.size == 1
+            assign primary_shade_single_pos = opt.position
+          endif
+        endfor
+
+        if primary_shade_option_position == 0
+          assign primary_shade_option_position = primary_shade_fallback_name_pos
+        endif
+        if primary_shade_option_position == 0
+          assign primary_shade_option_position = primary_shade_single_pos
+        endif
+      -%}
       {%- for product_option in product_resource.options_with_values -%}
         {%- liquid
-          # For kit-scialle-prova, map each yarn color option directly to its single product's
-          # variant featured_media so the two yarn selectors remain visually independent.
+          # For Shopify Bundles options ("<Product Title> (<Option Name>)"), map each option
+          # directly to its source product's variant featured_media so selectors stay visual.
           assign kit_source_product = blank
           assign kit_source_option_key = 'option1'
-          if product_resource.handle == 'kit-scialle-prova'
-            assign kit_option_name_down = product_option.name | strip | downcase
-            if kit_option_name_down == 'nuvoletta - mohair (colore)' or kit_option_name_down contains 'nuvoletta'
-              assign kit_source_product = all_products['nuvoletta-mohair']
-            elsif kit_option_name_down == 'crystal (colore)' or kit_option_name_down contains 'crystal'
-              assign kit_source_product = all_products['crystal']
+          assign kit_option_name = product_option.name | strip
+          assign kit_option_last_char = kit_option_name | slice: -1, 1
+
+          if kit_option_last_char == ')' and kit_option_name contains '('
+            assign kit_name_parts = kit_option_name | split: '('
+            assign kit_inner_opt_raw = kit_name_parts | last
+            assign kit_inner_opt_len = kit_inner_opt_raw | size | minus: 1
+            if kit_inner_opt_len > 0
+              assign kit_inner_opt_down = kit_inner_opt_raw | slice: 0, kit_inner_opt_len | strip | downcase
+            else
+              assign kit_inner_opt_down = ''
+            endif
+
+            assign kit_suffix_len = kit_inner_opt_raw | size | plus: 1
+            assign kit_base_len = kit_option_name | size | minus: kit_suffix_len
+            if kit_base_len > 0
+              assign kit_base_title = kit_option_name | slice: 0, kit_base_len | strip
+            else
+              assign kit_base_title = ''
+            endif
+
+            if kit_base_title != blank
+              assign kit_base_title_down = kit_base_title | downcase
+              assign kit_base_handle = kit_base_title | handleize
+
+              if product_resource.metafields.custom.kit_products.value != blank
+                for kit_meta_product in product_resource.metafields.custom.kit_products.value
+                  assign kit_meta_title_down = kit_meta_product.title | default: '' | strip | downcase
+                  if kit_meta_title_down == kit_base_title_down or kit_meta_product.handle == kit_base_handle
+                    assign kit_source_product = kit_meta_product
+                    break
+                  endif
+                endfor
+              endif
+
+              if kit_source_product == blank and kit_base_handle != blank
+                assign kit_candidate = all_products[kit_base_handle]
+                assign kit_candidate_title_down = kit_candidate.title | default: '' | strip | downcase
+                if kit_candidate != blank and kit_candidate.variants.size > 0 and kit_candidate_title_down == kit_base_title_down
+                  assign kit_source_product = kit_candidate
+                else
+                  assign kit_alt_handle = kit_base_handle | append: '-2'
+                  assign kit_alt_candidate = all_products[kit_alt_handle]
+                  assign kit_alt_title_down = kit_alt_candidate.title | default: '' | strip | downcase
+                  assign kit_use_alt = false
+                  if kit_alt_candidate != blank and kit_alt_candidate.variants.size > 0
+                    if kit_candidate == blank or kit_alt_title_down == kit_base_title_down
+                      assign kit_use_alt = true
+                    endif
+                  endif
+                  if kit_use_alt
+                    assign kit_source_product = kit_alt_candidate
+                  elsif kit_candidate != blank and kit_candidate.variants.size > 0
+                    assign kit_source_product = kit_candidate
+                  endif
+                endif
+              endif
             endif
 
             if kit_source_product != blank and kit_source_product.variants.size > 0
+              assign kit_matched_option_key = blank
+              assign kit_color_fallback_key = blank
               for source_option in kit_source_product.options_with_values
                 assign source_option_down = source_option.name | strip | downcase
-                if source_option_down == 'colore'
-                  assign kit_source_option_key = 'option' | append: source_option.position
+                if kit_inner_opt_down != blank and source_option_down == kit_inner_opt_down
+                  assign kit_matched_option_key = 'option' | append: source_option.position
                   break
+                elsif kit_color_fallback_key == blank
+                  if source_option_down == 'colore' or source_option_down == 'color' or source_option_down == 'colour'
+                    assign kit_color_fallback_key = 'option' | append: source_option.position
+                  endif
                 endif
               endfor
+              assign kit_source_option_key = kit_matched_option_key | default: kit_color_fallback_key | default: 'option1'
             else
               assign kit_source_product = blank
             endif
@@ -129,6 +283,10 @@
           <fieldset
             class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}"
             data-fieldset-index="{{ fieldset_index }}"
+            data-option-position="{{ product_option.position }}"
+            {% if product_option.position == primary_shade_option_position %}
+              data-ky-shade-option="true"
+            {% endif %}
             ref="fieldsets[]"
             {{ option_id_attribute }}
           >
@@ -139,20 +297,20 @@
               {%- endif %}
             </legend>
             {%- if product_option.values.size > 10 -%}
-              <sf-swatch-filter class="sf-swatch-filter">
-                <div class="sf-swatch-filter__bar">
+              <ky-swatch-filter class="ky-swatch-filter">
+                <div class="ky-swatch-filter__bar">
                   <input
                     type="search"
-                    class="sf-swatch-filter__input"
-                    data-sf-swatch-search
-                    placeholder="{{ 'sf.swatch_search_placeholder' | t }}"
-                    aria-label="{{ 'sf.swatch_search_placeholder' | t }}"
+                    class="ky-swatch-filter__input"
+                    data-ky-swatch-search
+                    placeholder="{{ 'ky.swatch_search_placeholder' | t }}"
+                    aria-label="{{ 'ky.swatch_search_placeholder' | t }}"
                   >
-                  <span class="sf-swatch-filter__count" data-sf-swatch-count>
+                  <span class="ky-swatch-filter__count" data-ky-swatch-count>
                     {{ product_option.values.size }}/{{ product_option.values.size }}
                   </span>
                 </div>
-                <div class="sf-swatch-filter__list" data-sf-swatch-list>
+                <div class="ky-swatch-filter__list" data-ky-swatch-list>
             {%- endif -%}
             {%- for product_option_value in product_option.values -%}
               {% if product_option_value.size > longest_value and option_id_attribute %}
@@ -213,6 +371,10 @@
                           endif
                         endfor
                       endif
+
+                      if featured_media == blank
+                        assign featured_media = kit_source_product.featured_media
+                      endif
                     else
                       assign featured_media = product_option_value.variant.featured_media
 
@@ -265,10 +427,10 @@
             {%- endfor -%}
             {%- if product_option.values.size > 10 -%}
                 </div>
-                <p class="sf-swatch-filter__empty" data-sf-swatch-empty hidden>
-                  {{ 'sf.swatch_search_empty' | t }}
+                <p class="ky-swatch-filter__empty" data-ky-swatch-empty hidden>
+                  Nessuna tonalità trovata.
                 </p>
-              </sf-swatch-filter>
+              </ky-swatch-filter>
             {%- endif -%}
             {% if option_id_attribute %}
               {% style %}
@@ -308,6 +470,10 @@
                 id="Option-{{ block.id }}-{{ forloop.index0 }}"
                 name="options[{{ product_option.name | escape }}]"
                 class="variant-option__select"
+                data-option-position="{{ product_option.position }}"
+                {% if product_option.position == primary_shade_option_position %}
+                  data-ky-shade-option="true"
+                {% endif %}
               >
                 {%- for product_option_value in product_option.values -%}
                   <option
@@ -347,7 +513,7 @@
       </script>
     </form>
   </variant-picker>
-{% endunless %}
+{% endif %}
 
 {% render 'swatch-styles' %}
 {% render 'variant-picker-styles' %}

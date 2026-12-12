@@ -1,39 +1,33 @@
 {% doc %}
-  Renders reusable Selfiko cart drawer markup for both initial page loads and Section Rendering API responses.
+  Renders reusable cart drawer markup for both initial page loads and Section Rendering API responses.
 
   @param {boolean} [render_wrapper] - When true, wraps the drawer in the section wrapper that the Section Rendering API adds automatically.
 {% enddoc %}
 
+{%- capture yarns_handle -%}{%- render 'ky-collection-resolver', slot: 'yarns', return: 'handle' -%}{%- endcapture -%}
+{%- capture bags_handle -%}{%- render 'ky-collection-resolver', slot: 'bags', return: 'handle' -%}{%- endcapture -%}
+{%- capture kits_handle -%}{%- render 'ky-collection-resolver', slot: 'kits', return: 'handle' -%}{%- endcapture -%}
+{%- capture accessories_handle -%}{%- render 'ky-collection-resolver', slot: 'accessories', return: 'handle' -%}{%- endcapture -%}
+{%- capture amigurumi_handle -%}{%- render 'ky-collection-resolver', slot: 'amigurumi', return: 'handle' -%}{%- endcapture -%}
 {%- liquid
   assign render_wrapper = render_wrapper | default: true, allow_false: true
+  assign yarns_handle = yarns_handle | strip
+  assign bags_handle = bags_handle | strip
+  assign kits_handle = kits_handle | strip
+  assign accessories_handle = accessories_handle | strip
+  assign amigurumi_handle = amigurumi_handle | strip
 
-  assign url_starter = routes.all_products_collection_url
-  if settings.sf_col_starter != blank
-    assign url_starter = settings.sf_col_starter.url
-  elsif collections['kit-principianti'] != blank
-    assign url_starter = collections['kit-principianti'].url
+  assign has_distinct_yarns = false
+  if yarns_handle != blank and collections[yarns_handle] != blank and collections[yarns_handle].url != routes.all_products_collection_url
+    assign has_distinct_yarns = true
   endif
 
-  assign url_bundles = routes.root_url | append: '#sf-bundle-builder' | replace: '//#', '/#'
-  if settings.sf_col_bundles != blank
-    assign url_bundles = settings.sf_col_bundles.url
-  elsif collections['bundle'] != blank
-    assign url_bundles = collections['bundle'].url
+  assign has_distinct_bags = false
+  if bags_handle != blank and collections[bags_handle] != blank and bags_handle != yarns_handle and bags_handle != kits_handle and bags_handle != accessories_handle
+    assign has_distinct_bags = true
   endif
 
-  assign url_spongebob = routes.collections_url
-  if settings.sf_col_spongebob != blank
-    assign url_spongebob = settings.sf_col_spongebob.url
-  elsif collections['spongebob'] != blank
-    assign url_spongebob = collections['spongebob'].url
-  endif
-
-  assign url_seasonal = routes.all_products_collection_url
-  if settings.sf_col_seasonal != blank
-    assign url_seasonal = settings.sf_col_seasonal.url
-  elsif collections['stagionali'] != blank
-    assign url_seasonal = collections['stagionali'].url
-  endif
+  assign chips_count = 1
 -%}
 
 {%- if settings.cart_type == 'drawer' and template.name != 'cart' -%}
@@ -66,11 +60,28 @@
         {% render 'cart-products', force_empty: true, context: 'drawer' %}
       </div>
 
-      <div class="sf-empty-cart-chips" aria-label="{{ 'sf.popular_categories' | t }}">
-        <a href="{{ url_starter }}" class="sf-empty-cart-chip">{{ 'sf.nav_starter_kits' | t }}</a>
-        <a href="{{ url_bundles }}" class="sf-empty-cart-chip">{{ 'sf.nav_bundles' | t }}</a>
-        <a href="{{ url_spongebob }}" class="sf-empty-cart-chip">{{ 'sf.nav_col_spongebob' | t }}</a>
-        <a href="{{ url_seasonal }}" class="sf-empty-cart-chip">{{ 'sf.nav_col_seasonal' | t }}</a>
+      <div class="ky-empty-cart-chips" aria-label="{{ 'ky.popular_categories' | t }}">
+        {%- if has_distinct_yarns -%}
+          <a href="{{ collections[yarns_handle].url }}" class="ky-empty-cart-chip">{{ 'ky.catalog_self_yarns' | t }}</a>
+        {%- else -%}
+          <a href="{{ routes.all_products_collection_url }}" class="ky-empty-cart-chip">{{ 'ky.catalog_all' | t }}</a>
+        {%- endif -%}
+        {%- if has_distinct_bags and chips_count < 4 -%}
+          {%- assign chips_count = chips_count | plus: 1 -%}
+          <a href="{{ collections[bags_handle].url }}" class="ky-empty-cart-chip">{{ 'ky.nav_bags' | t }}</a>
+        {%- endif -%}
+        {%- if kits_handle != blank and collections[kits_handle] != blank and chips_count < 4 -%}
+          {%- assign chips_count = chips_count | plus: 1 -%}
+          <a href="{{ collections[kits_handle].url }}" class="ky-empty-cart-chip">{{ 'ky.catalog_kits' | t }}</a>
+        {%- endif -%}
+        {%- if accessories_handle != blank and collections[accessories_handle] != blank and chips_count < 4 -%}
+          {%- assign chips_count = chips_count | plus: 1 -%}
+          <a href="{{ collections[accessories_handle].url }}" class="ky-empty-cart-chip">{{ 'ky.nav_accessories' | t }}</a>
+        {%- endif -%}
+        {%- if amigurumi_handle != blank and collections[amigurumi_handle] != blank and amigurumi_handle != kits_handle and chips_count < 4 -%}
+          {%- assign chips_count = chips_count | plus: 1 -%}
+          <a href="{{ collections[amigurumi_handle].url }}" class="ky-empty-cart-chip">{{ 'ky.catalog_amigurumi' | t }}</a>
+        {%- endif -%}
       </div>
     </div>
   {% endcapture %}
@@ -137,8 +148,8 @@
             %}
           {%- endif -%}
 
-          {%- if settings.enable_free_shipping_bar and cart.empty? == false -%}
-            {% render 'sf-cart-progress-bar' %}
+          {%- if settings.enable_free_shipping_bar and cart.empty? == false and cart.requires_shipping -%}
+            {% render 'ky-cart-shipping-bar' %}
           {%- endif -%}
 
           {% capture cart_items_children %}
@@ -151,7 +162,40 @@
               >
                 <scroll-hint class="cart-drawer__items">
                   {% render 'cart-products', context: 'drawer' %}
-                  {% render 'sf-cart-upsell', section_id: 'cart-drawer-section' %}
+
+                  {%- if settings.enable_dye_lot_checkbox and cart.requires_shipping -%}
+                    {%- assign has_dye_lot_note = false -%}
+                    {%- if cart.note contains '[Stesso bagno di tintura richiesto]' -%}
+                      {%- assign has_dye_lot_note = true -%}
+                    {%- endif -%}
+                    <ky-dye-lot-toggle
+                      class="ky-dye-lot"
+                      data-dye-tag="[Stesso bagno di tintura richiesto]"
+                      data-msg-saving="{{ 'ky.dye_lot_saving' | t | escape_once }}"
+                      data-msg-saved="{{ 'ky.dye_lot_saved' | t | escape_once }}"
+                      data-msg-removed="{{ 'ky.dye_lot_removed' | t | escape_once }}"
+                      data-msg-error="{{ 'ky.dye_lot_error' | t | escape_once }}"
+                    >
+                      <label class="ky-dye-lot__label">
+                        <input
+                          type="checkbox"
+                          class="ky-dye-lot__checkbox"
+                          {% if has_dye_lot_note %}checked{% endif %}
+                        >
+                        <span>{{ 'ky.dye_lot_label' | t }}</span>
+                      </label>
+                      <span
+                        class="ky-dye-lot__status"
+                        data-ky-dye-status
+                        aria-live="polite"
+                        {% unless has_dye_lot_note %}hidden{% endunless %}
+                      >
+                        {%- if has_dye_lot_note -%}{{ 'ky.dye_lot_saved' | t }}{%- endif -%}
+                      </span>
+                    </ky-dye-lot-toggle>
+                  {%- endif -%}
+
+                  {% render 'ky-cart-upsell', section_id: 'cart-drawer-section' %}
                 </scroll-hint>
 
                 <div class="cart-drawer__summary">
@@ -185,12 +229,19 @@
   .cart-drawer__inner {
     display: flex;
     flex-direction: column;
+    flex: 1 1 0%;
+    min-height: 0;
     height: 100%;
     overflow: hidden;
   }
 
+  .cart-drawer__inner > .ky-shipping-bar {
+    flex-shrink: 0;
+    margin-inline: var(--cart-drawer-padding);
+  }
+
   .cart-drawer__inner > .cart-items-component {
-    flex: 1 1 auto;
+    flex: 1 1 0%;
     min-height: 0;
     height: auto;
     display: flex;
@@ -203,19 +254,25 @@
     flex-direction: column;
     padding: 0;
     background-color: var(--color-background);
-    flex: 1 1 auto;
+    flex: 1 1 0%;
     min-height: 0;
     overflow: hidden;
   }
 
   .cart-drawer__items {
-    flex: 1 1 auto;
+    flex: 1 1 0%;
     min-height: 0;
     display: flex;
     flex-direction: column;
     padding-inline: var(--cart-drawer-padding);
-    padding-block-end: 12px;
+    padding-block-end: 16px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cart-drawer__items > * {
+    flex-shrink: 0;
   }
 
   .cart-drawer__items .cart-items__table-row {
@@ -251,8 +308,11 @@
     gap: 12px;
     padding: 16px 20px;
     margin-top: 0;
+    max-height: 55%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background-color: var(--color-background);
-    border-block-start: 1px solid var(--sf-border, #e7dfd8);
+    border-block-start: 1px solid var(--ky-border, #e7dfd8);
     mask-image: none;
 
     @media screen and (min-width: 750px) {
@@ -261,13 +321,23 @@
     }
   }
 
+  .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__content {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__summary {
     position: static;
+    max-height: none;
+    overflow: visible;
     mask-image: none;
   }
 
   .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__items {
-    overflow: unset;
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow: visible;
   }
 
   .cart-actions summary {
@@ -288,24 +358,20 @@
     }
   }
 
-  .cart-drawer--empty .cart-drawer__content {
-    text-align: center;
-    align-items: center;
-    justify-content: center;
-    min-height: auto;
-  }
-
-  .cart-drawer--empty .cart-drawer__items {
-    padding-inline: 0;
-  }
-
+  .cart-drawer--empty .cart-drawer__content,
   cart-drawer-component:not(:has(.cart-form)) .cart-drawer__content {
     text-align: center;
     align-items: center;
     justify-content: center;
+    overflow-y: auto;
+    padding-inline: var(--cart-drawer-padding);
   }
 
+  .cart-drawer--empty .cart-drawer__items,
   cart-drawer-component:not(:has(.cart-form)) .cart-drawer__items {
+    flex: 0 0 auto;
+    min-height: auto;
+    overflow: visible;
     padding-inline: 0;
   }
 

@@ -1,0 +1,203 @@
+{% comment %}
+  Section contract: Editorial Tactile Pop 4-column typographic trust bar on #353768
+  with DM Sans tabular numeric markers in #FF66C4, subtle 1px hairline dividers, and
+  authentic Knit your SELF studio guarantees (99€ free shipping, 11:30 same-day dispatch,
+  scented parcels, video tutorials & Salò WhatsApp support).
+  @example
+  Place immediately above the footer in templates/index.json.
+{% endcomment %}
+
+<section
+  class="ky-gv-trust"
+  aria-label="{{ 'ky.trust_bar_aria' | t }}"
+>
+  <div class="ky-gv-trust__grid">
+    {%- for block in section.blocks -%}
+      <div
+        class="ky-gv-trust__item"
+        data-ky-reveal
+        style="--ky-delay: {{ forloop.index0 | times: 60 }}ms;"
+        {{ block.shopify_attributes }}
+      >
+        <span class="ky-gv-trust__index" aria-hidden="true">
+          {%- if forloop.index < 10 -%}0{%- endif -%}{{ forloop.index }}
+        </span>
+        {%- if block.settings.title != blank -%}
+          <h3 class="ky-gv-trust__title">{{ block.settings.title | escape }}</h3>
+        {%- endif -%}
+        {%- if block.settings.text != blank -%}
+          <p class="ky-gv-trust__text">{{ block.settings.text | escape }}</p>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .ky-gv-trust {
+    width: 100%;
+    background-color: var(--ky-indigo, #353768);
+    color: var(--ky-cream, #faf7f4);
+  }
+
+  .ky-gv-trust__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media screen and (min-width: 1000px) {
+    .ky-gv-trust__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .ky-gv-trust__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 0.35rem;
+    padding: 1.15rem 1rem;
+    border-block-end: 1px solid rgb(250 247 244 / 0.12);
+    border-inline-end: 1px solid rgb(250 247 244 / 0.12);
+  }
+
+  .ky-gv-trust__item:nth-child(2n) {
+    border-inline-end: 0;
+  }
+
+  .ky-gv-trust__item:nth-last-child(-n + 2) {
+    border-block-end: 0;
+  }
+
+  .ky-gv-trust__index {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--ky-pink, #ff66c4);
+    margin-block-end: 0.1rem;
+  }
+
+  .ky-gv-trust__title {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #ffffff;
+  }
+
+  .ky-gv-trust__text {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.78125rem;
+    line-height: 1.4;
+    color: rgb(250 247 244 / 0.76);
+    max-width: 28ch;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ky-gv-trust__item {
+      gap: 0.6rem;
+      padding: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 2.25rem);
+    }
+
+    .ky-gv-trust__index {
+      font-size: 1.125rem;
+      margin-block-end: 0.2rem;
+    }
+
+    .ky-gv-trust__title {
+      font-size: 1.0625rem;
+    }
+
+    .ky-gv-trust__text {
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+  }
+
+  @media screen and (min-width: 1000px) {
+    .ky-gv-trust__item {
+      border-block-end: 0;
+      border-inline-end: 1px solid rgb(250 247 244 / 0.14);
+    }
+
+    .ky-gv-trust__item:nth-child(2n) {
+      border-inline-end: 1px solid rgb(250 247 244 / 0.14);
+    }
+
+    .ky-gv-trust__item:last-child {
+      border-inline-end: 0;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Barra Garanzie 4 Colonne",
+  "tag": "section",
+  "max_blocks": 4,
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Garanzia",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:settings.title",
+          "default": "Spedizione gratuita da 99€"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:settings.text",
+          "default": "Gratis in tutta Italia con corriere espresso 24/48h."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Barra Garanzie 4 Colonne",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "title": "Spedizione gratuita da 99€",
+            "text": "Consegna tracciata 24/48h in tutta Italia e in Europa."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "Partenza in giornata",
+            "text": "Gli ordini confermati entro le 11:30 partono il giorno stesso."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "Ordini profumatissimi",
+            "text": "Ogni pacco è preparato a mano a Salò e profumato con cura."
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "title": "Video tutorial & Salò support",
+            "text": "Kit passo-passo e consigli su filati o uncinetti via WhatsApp."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

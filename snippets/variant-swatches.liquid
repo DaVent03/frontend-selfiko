@@ -82,6 +82,82 @@
   if product_resource.selected_variant or has_option_selected
     assign allow_preselection = true
   endif
+
+  assign is_kit_builder = false
+  assign kit_source_mode = blank
+  assign init_size_entry = blank
+  assign kit_builder_swatch_product = blank
+  assign kit_builder_swatch_qty = 1
+  assign kit_sizes_entries = product_resource.metafields.custom.kit_sizes.value
+  assign kit_comp_entries = product_resource.metafields.custom.kit_components.value
+  assign kit_meta_list = product_resource.metafields.custom.kit_products.value
+
+  if kit_sizes_entries != blank
+    for ks in kit_sizes_entries
+      if ks.components.value != blank
+        assign init_size_entry = ks
+        assign kit_source_mode = 'sizes'
+        assign is_kit_builder = true
+        break
+      endif
+    endfor
+  endif
+
+  if is_kit_builder == false and kit_comp_entries != blank
+    for ke in kit_comp_entries
+      if ke.product.value != blank and ke.product.value.variants.size > 0
+        assign kit_source_mode = 'components'
+        assign is_kit_builder = true
+        break
+      endif
+    endfor
+  endif
+
+  if is_kit_builder == false and kit_meta_list != blank
+    assign kit_meta_count = 0
+    for km in kit_meta_list
+      if km != blank and km.variants.size > 0
+        assign kit_meta_count = kit_meta_count | plus: 1
+      endif
+    endfor
+    if kit_meta_count > 0
+      assign kit_qtys_check = product_resource.metafields.custom.kit_quantities.value | default: '' | strip
+      if product_resource.has_only_default_variant or kit_qtys_check != blank
+        assign kit_source_mode = 'products'
+        assign is_kit_builder = true
+      endif
+    endif
+  endif
+
+  if is_kit_builder and settings.show_variant_image
+    assign kit_iter = kit_meta_list
+    if kit_source_mode == 'sizes'
+      assign kit_iter = init_size_entry.components.value
+    elsif kit_source_mode == 'components'
+      assign kit_iter = kit_comp_entries
+    endif
+    assign kit_qtys_norm = product_resource.metafields.custom.kit_quantities.value | default: '' | strip | replace: ';', ',' | replace: '/', ','
+    assign kit_qtys_arr = kit_qtys_norm | split: ','
+    for kit_row in kit_iter
+      if kit_source_mode == 'sizes' or kit_source_mode == 'components'
+        assign comp_product = kit_row.product.value
+        assign comp_qty = kit_row.quantity.value | default: 1 | plus: 0
+      else
+        assign comp_product = kit_row
+        assign comp_qty = kit_qtys_arr[forloop.index0] | default: '1' | strip | plus: 0
+      endif
+      if comp_product.variants.size > 1
+        assign comp_media_count = comp_product.variants | map: 'featured_media' | compact | size
+        if comp_media_count > 0 or comp_product.featured_media != blank
+          assign kit_builder_swatch_product = comp_product
+          if comp_qty > 1
+            assign kit_builder_swatch_qty = comp_qty
+          endif
+          break
+        endif
+      endif
+    endfor
+  endif
 %}
 
 <swatches-variant-picker-component
@@ -92,6 +168,74 @@
   ref="swatchesVariantPicker"
 >
   <form>
+    {% if is_kit_builder and kit_builder_swatch_product != blank %}
+      <fieldset class="variant-option variant-option--buttons variant-option--swatches">
+        {% capture children %}
+          {%- for comp_v in kit_builder_swatch_product.variants -%}
+            {%- liquid
+              assign comp_v_ok = comp_v.available
+              if comp_v_ok and comp_v.inventory_management == 'shopify' and comp_v.inventory_policy == 'deny'
+                if comp_v.inventory_quantity < kit_builder_swatch_qty
+                  assign comp_v_ok = false
+                endif
+              endif
+              assign v_media = comp_v.featured_media | default: kit_builder_swatch_product.featured_media
+              assign preview_media_id = v_media.id
+              if v_media != blank and product_resource.media.size > 0
+                assign target_src = v_media.preview_image.src | default: v_media.src | default: '' | split: '?' | first
+                if target_src != blank
+                  for bundle_m in product_resource.media
+                    assign bundle_m_src = bundle_m.preview_image.src | default: bundle_m.src | default: '' | split: '?' | first
+                    if bundle_m_src == target_src
+                      assign preview_media_id = bundle_m.id
+                      break
+                    endif
+                  endfor
+                endif
+              endif
+            -%}
+            <li class="variant-option__swatch">
+              <a
+                href="{{ product_resource.url }}"
+                data-media-id="{{ preview_media_id }}"
+                class="variant-option__button-label variant-option__button-label--has-swatch"
+                title="{{ comp_v.title | escape }}"
+                aria-label="{{ comp_v.title | escape }}"
+                {% if preview_media_id != blank %}
+                  on:pointerenter="product-card/previewVariant/{{ preview_media_id }}"
+                  on:pointerleave="product-card/resetVariant"
+                {% endif %}
+              >
+                {% render 'swatch',
+                  swatch: comp_v,
+                  variant_image: v_media
+                %}
+                {%- unless comp_v_ok -%}
+                  <svg
+                    viewBox="0 0 100 46"
+                    preserveAspectRatio="xMidYMid slice"
+                    class="variant-option__strikethrough"
+                    aria-hidden="true"
+                  >
+                    <line x1="100" y1="0" x2="0" y2="46" vector-effect="non-scaling-stroke" />
+                    <line x1="100" y1="0" x2="0" y2="46" vector-effect="non-scaling-stroke" />
+                  </svg>
+                {%- endunless -%}
+              </a>
+            </li>
+          {%- endfor -%}
+          <li slot="more">
+            <button
+              type="button"
+              class="hidden-swatches__count"
+              aria-label="{{ 'actions.show_all_options' | t }}"
+              on:click="/showAllSwatches"
+            ></button>
+          </li>
+        {% endcapture %}
+        {% render 'overflow-list', children: children, ref: 'overflowList' %}
+      </fieldset>
+    {% else %}
     {% comment %}
       Find the first product option that has swatches.
       Then render individual swatches with information on the most relevant variant image to be used in:
@@ -102,8 +246,97 @@
       {%- liquid
         assign swatch_count = product_option.values | map: 'swatch' | compact | size
         assign variant_swatch_count = 0
+        assign kit_source_product = blank
+        assign kit_source_option_key = 'option1'
+
         if swatch_count == 0 and settings.show_variant_image and product_option.values.size > 1
           assign variant_swatch_count = product_option.values | map: 'variant' | map: 'featured_media' | compact | size
+
+          if variant_swatch_count == 0
+            assign kit_option_name = product_option.name | strip
+            assign kit_option_last_char = kit_option_name | slice: -1, 1
+
+            if kit_option_last_char == ')' and kit_option_name contains '('
+              assign kit_name_parts = kit_option_name | split: '('
+              assign kit_inner_opt_raw = kit_name_parts | last
+              assign kit_inner_opt_len = kit_inner_opt_raw | size | minus: 1
+              if kit_inner_opt_len > 0
+                assign kit_inner_opt_down = kit_inner_opt_raw | slice: 0, kit_inner_opt_len | strip | downcase
+              else
+                assign kit_inner_opt_down = ''
+              endif
+
+              assign kit_suffix_len = kit_inner_opt_raw | size | plus: 1
+              assign kit_base_len = kit_option_name | size | minus: kit_suffix_len
+              if kit_base_len > 0
+                assign kit_base_title = kit_option_name | slice: 0, kit_base_len | strip
+              else
+                assign kit_base_title = ''
+              endif
+
+              if kit_base_title != blank
+                assign kit_base_title_down = kit_base_title | downcase
+                assign kit_base_handle = kit_base_title | handleize
+
+                if product_resource.metafields.custom.kit_products.value != blank
+                  for kit_meta_product in product_resource.metafields.custom.kit_products.value
+                    assign kit_meta_title_down = kit_meta_product.title | default: '' | strip | downcase
+                    if kit_meta_title_down == kit_base_title_down or kit_meta_product.handle == kit_base_handle
+                      assign kit_source_product = kit_meta_product
+                      break
+                    endif
+                  endfor
+                endif
+
+                if kit_source_product == blank and kit_base_handle != blank
+                  assign kit_candidate = all_products[kit_base_handle]
+                  assign kit_candidate_title_down = kit_candidate.title | default: '' | strip | downcase
+                  if kit_candidate != blank and kit_candidate.variants.size > 0 and kit_candidate_title_down == kit_base_title_down
+                    assign kit_source_product = kit_candidate
+                  else
+                    assign kit_alt_handle = kit_base_handle | append: '-2'
+                    assign kit_alt_candidate = all_products[kit_alt_handle]
+                    assign kit_alt_title_down = kit_alt_candidate.title | default: '' | strip | downcase
+                    assign kit_use_alt = false
+                    if kit_alt_candidate != blank and kit_alt_candidate.variants.size > 0
+                      if kit_candidate == blank or kit_alt_title_down == kit_base_title_down
+                        assign kit_use_alt = true
+                      endif
+                    endif
+                    if kit_use_alt
+                      assign kit_source_product = kit_alt_candidate
+                    elsif kit_candidate != blank and kit_candidate.variants.size > 0
+                      assign kit_source_product = kit_candidate
+                    endif
+                  endif
+                endif
+              endif
+
+              if kit_source_product != blank and kit_source_product.variants.size > 0
+                assign kit_matched_option_key = blank
+                assign kit_color_fallback_key = blank
+                for source_option in kit_source_product.options_with_values
+                  assign source_option_down = source_option.name | strip | downcase
+                  if kit_inner_opt_down != blank and source_option_down == kit_inner_opt_down
+                    assign kit_matched_option_key = 'option' | append: source_option.position
+                    break
+                  elsif kit_color_fallback_key == blank
+                    if source_option_down == 'colore' or source_option_down == 'color' or source_option_down == 'colour'
+                      assign kit_color_fallback_key = 'option' | append: source_option.position
+                    endif
+                  endif
+                endfor
+                assign kit_source_option_key = kit_matched_option_key | default: kit_color_fallback_key | default: 'option1'
+
+                assign variant_swatch_count = kit_source_product.variants | map: 'featured_media' | compact | size
+                if variant_swatch_count == 0 and kit_source_product.featured_media != blank
+                  assign variant_swatch_count = 1
+                endif
+              else
+                assign kit_source_product = blank
+              endif
+            endif
+          endif
         endif
       -%}
 
@@ -176,13 +409,54 @@
               if featured_media == blank
                 assign featured_media = fallback_featured_media
               endif
+
+              if featured_media == blank and kit_source_product != blank
+                assign target_value_exact = product_option_value.name | strip
+                assign target_value_down = target_value_exact | downcase
+
+                for source_variant in kit_source_product.variants
+                  assign source_option_val = source_variant[kit_source_option_key] | strip
+                  if source_option_val == target_value_exact and source_variant.featured_media != blank
+                    assign featured_media = source_variant.featured_media
+                    break
+                  endif
+                endfor
+
+                if featured_media == blank
+                  for source_variant in kit_source_product.variants
+                    assign source_option_val_down = source_variant[kit_source_option_key] | strip | downcase
+                    if source_option_val_down == target_value_down and source_variant.featured_media != blank
+                      assign featured_media = source_variant.featured_media
+                      break
+                    endif
+                  endfor
+                endif
+
+                if featured_media == blank
+                  assign featured_media = kit_source_product.featured_media
+                endif
+              endif
+
+              assign preview_media_id = featured_media.id
+              if kit_source_product != blank and featured_media != blank and product_resource.media.size > 0
+                assign target_src = featured_media.preview_image.src | default: featured_media.src | default: '' | split: '?' | first
+                if target_src != blank
+                  for bundle_m in product_resource.media
+                    assign bundle_m_src = bundle_m.preview_image.src | default: bundle_m.src | default: '' | split: '?' | first
+                    if bundle_m_src == target_src
+                      assign preview_media_id = bundle_m.id
+                      break
+                    endif
+                  endfor
+                endif
+              endif
             %}
 
             <li class="variant-option__swatch">
               <label
-                data-media-id="{{ featured_media.id }}"
+                data-media-id="{{ preview_media_id }}"
                 class="variant-option__button-label variant-option__button-label--has-swatch"
-                on:pointerenter="product-card/previewVariant/{{ featured_media.id }}"
+                on:pointerenter="product-card/previewVariant/{{ preview_media_id }}"
                 on:pointerleave="product-card/resetVariant"
               >
                 <input
@@ -192,7 +466,7 @@
                   aria-label="{{ product_option_value.name }}"
                   data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"
                   data-option-name="{{ product_option.name | escape }}"
-                  data-option-media-id="{{ featured_media.id }}"
+                  data-option-media-id="{{ preview_media_id }}"
                   data-option-value-id="{{ product_option_value.id }}"
                   data-option-available="{{ product_option_value.available }}"
                   data-has-available-variant="{% if first_available_variant %}true{% else %}false{% endif %}"
@@ -231,6 +505,7 @@
       {% endcomment %}
       {% break %}
     {%- endfor -%}
+    {% endif %}
     <script type="application/json">
       {{ product_resource.selected_or_first_available_variant | json }}
     </script>

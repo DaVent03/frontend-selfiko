@@ -1,0 +1,464 @@
+{%- doc -%}
+  Renders a compact native <details> disclosure near the PDP quantity selector
+  answering "Quanti gomitoli servono?" with:
+  - Manual per-product visibility override via boolean metafield
+    (custom.mostra_guida_gomitoli: true forces show, false forces hide, blank uses auto rules).
+  - Automatic hiding on gift cards, accessories, and kits (unless overridden or
+    custom.guida_quantita is populated).
+  - Per-product content override via custom.guida_quantita supporting
+    "Progetto: Quantità" rows, free text, list of single-line text, or rich text.
+  - Default project estimator rows and a pre-filled Salò WhatsApp advice link.
+
+  @example
+  {% content_for 'block', type: 'ky-yarn-calculator', id: 'ky_yarn_calculator', closest.product: product %}
+{%- enddoc -%}
+
+{%- capture accessories_handle -%}{%- render 'ky-collection-resolver', slot: 'accessories', return: 'handle' -%}{%- endcapture -%}
+{%- capture kits_handle -%}{%- render 'ky-collection-resolver', slot: 'kits', return: 'handle' -%}{%- endcapture -%}
+{% capture ky_nl %}
+{% endcapture %}
+{% liquid
+  assign product = closest.product
+  assign should_render = false
+  assign is_kit = false
+  assign is_accessory = false
+  assign custom_guide_mode = 'none'
+  assign custom_lines = blank
+  assign has_custom_rows = false
+  assign has_custom_notes = false
+
+  if product != blank
+    assign accessories_handle = accessories_handle | strip
+    assign kits_handle = kits_handle | strip
+    assign title_down = product.title | downcase
+    assign type_down = product.type | downcase
+
+    if title_down contains 'kit' or type_down contains 'kit'
+      assign is_kit = true
+    elsif product.metafields.custom.kit_sizes.value != blank or product.metafields.custom.kit_components.value != blank or product.metafields.custom.kit_products.value != blank
+      assign is_kit = true
+    else
+      for tag in product.tags
+        assign tag_down = tag | downcase
+        if tag_down contains 'kit'
+          assign is_kit = true
+          break
+        endif
+      endfor
+    endif
+
+    if type_down contains 'accessor'
+      assign is_accessory = true
+    endif
+
+    unless is_accessory
+      for tag in product.tags
+        assign tag_down = tag | downcase
+        if tag_down contains 'accessor'
+          assign is_accessory = true
+          break
+        endif
+      endfor
+    endunless
+
+    for col in product.collections
+      if kits_handle != blank and col.handle == kits_handle
+        assign is_kit = true
+      endif
+      if accessories_handle != blank and col.handle == accessories_handle
+        assign is_accessory = true
+      else
+        assign col_key = col.handle | append: ' ' | append: col.title | downcase
+        if col_key contains 'accessor'
+          assign is_accessory = true
+        endif
+      endif
+    endfor
+
+    assign custom_guide = product.metafields.custom.guida_quantita
+
+    if custom_guide != blank and custom_guide.value != blank
+      if custom_guide.type == 'rich_text_field'
+        assign custom_guide_mode = 'rich_text'
+      elsif custom_guide.type == 'list.single_line_text_field'
+        assign custom_guide_mode = 'lines'
+        assign custom_lines = custom_guide.value
+      else
+        assign custom_guide_raw = custom_guide.value | strip
+        if custom_guide_raw != blank
+          assign custom_guide_mode = 'lines'
+          assign custom_lines = custom_guide_raw | split: ky_nl
+        endif
+      endif
+    endif
+  endif
+%}
+
+{%- if product != blank and custom_guide_mode == 'lines' -%}
+  {%- capture custom_rows_markup -%}
+    {%- for raw_line in custom_lines -%}
+      {%- assign line = raw_line | strip -%}
+      {%- if line == blank -%}
+        {%- continue -%}
+      {%- endif -%}
+      {%- if line contains ':' -%}
+        {%- assign colon_parts = line | split: ':' -%}
+        {%- assign row_label = colon_parts.first | strip -%}
+        {%- assign row_prefix = colon_parts.first | append: ':' -%}
+        {%- assign row_value = line | remove_first: row_prefix | strip -%}
+        {%- if row_label != blank and row_value != blank -%}
+          {%- assign has_custom_rows = true -%}
+          <div class="ky-yarn-calc__row">
+            <dt class="ky-yarn-calc__proj">{{ row_label | escape }}</dt>
+            <dd class="ky-yarn-calc__qty">{{ row_value | escape }}</dd>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- capture custom_notes_markup -%}
+    {%- for raw_line in custom_lines -%}
+      {%- assign line = raw_line | strip -%}
+      {%- if line == blank -%}
+        {%- continue -%}
+      {%- endif -%}
+      {%- assign is_structured_row = false -%}
+      {%- if line contains ':' -%}
+        {%- assign colon_parts = line | split: ':' -%}
+        {%- assign row_label = colon_parts.first | strip -%}
+        {%- assign row_prefix = colon_parts.first | append: ':' -%}
+        {%- assign row_value = line | remove_first: row_prefix | strip -%}
+        {%- if row_label != blank and row_value != blank -%}
+          {%- assign is_structured_row = true -%}
+        {%- endif -%}
+      {%- endif -%}
+      {%- unless is_structured_row -%}
+        {%- assign has_custom_notes = true -%}
+        <p>{{ line | escape }}</p>
+      {%- endunless -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+{%- endif -%}
+
+{% liquid
+  if product != blank
+    assign has_custom_guide = false
+    if custom_guide_mode == 'rich_text' or has_custom_rows or has_custom_notes
+      assign has_custom_guide = true
+    endif
+
+    assign manual_toggle = product.metafields.custom.mostra_guida_gomitoli
+    if manual_toggle.value == true
+      assign should_render = true
+    elsif manual_toggle.value == false
+      assign should_render = false
+    elsif product.gift_card?
+      assign should_render = false
+    elsif has_custom_guide
+      assign should_render = true
+    elsif is_accessory or is_kit
+      assign should_render = false
+    else
+      assign should_render = true
+    endif
+
+    if should_render
+      assign wa_raw = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' ' | remove: '-'
+      assign wa_message = 'ky.wa_calc_message' | t: product: product.title
+      assign wa_message_encoded = wa_message | url_encode
+      assign wa_url = 'https://wa.me/' | append: wa_raw | append: '?text=' | append: wa_message_encoded
+
+      assign calc_heading = block.settings.heading
+      if calc_heading == blank
+        assign calc_heading = 'ky.calc_default_heading' | t
+      endif
+    endif
+  endif
+%}
+
+{%- if should_render -%}
+  <details
+    class="ky-yarn-calc"
+    {% if block.settings.open_by_default %}open{% endif %}
+    {{ block.shopify_attributes }}
+  >
+    <summary class="ky-yarn-calc__summary">
+      <span class="ky-yarn-calc__summary-copy">
+        <svg class="ky-yarn-calc__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M6.4 7.8c3.1 1.1 7 4.7 8.5 10.6M17.6 7.8c-3.1 1.1-7 4.7-8.5 10.6M4.2 13c4.7-.5 10.9-.5 15.6 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span class="ky-yarn-calc__title">{{ calc_heading | escape }}</span>
+      </span>
+      <span class="ky-yarn-calc__caret" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2.5 4.5 6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+    </summary>
+
+    <div class="ky-yarn-calc__body">
+      {%- if is_kit -%}
+        <p class="ky-yarn-calc__note ky-yarn-calc__note--kit">
+          {{ 'ky.calc_kit_note' | t }}
+        </p>
+      {%- endif -%}
+
+      {%- if custom_guide_mode == 'rich_text' -%}
+        <div class="ky-yarn-calc__custom">
+          {{ custom_guide | metafield_tag }}
+        </div>
+      {%- elsif has_custom_rows or has_custom_notes -%}
+        {%- if has_custom_rows -%}
+          <dl class="ky-yarn-calc__list">
+            {{ custom_rows_markup }}
+          </dl>
+        {%- endif -%}
+        {%- if has_custom_notes -%}
+          <div class="ky-yarn-calc__custom">
+            {{ custom_notes_markup }}
+          </div>
+        {%- endif -%}
+        {%- if has_custom_rows -%}
+          <p class="ky-yarn-calc__note">
+            {{ 'ky.calc_disclaimer' | t }}
+          </p>
+        {%- endif -%}
+      {%- elsif is_kit == false -%}
+        <dl class="ky-yarn-calc__list">
+          <div class="ky-yarn-calc__row">
+            <dt class="ky-yarn-calc__proj">{{ 'ky.calc_proj_bag' | t }}</dt>
+            <dd class="ky-yarn-calc__qty">{{ 'ky.calc_qty_bag' | t }}</dd>
+          </div>
+          <div class="ky-yarn-calc__row">
+            <dt class="ky-yarn-calc__proj">{{ 'ky.calc_proj_beanie' | t }}</dt>
+            <dd class="ky-yarn-calc__qty">{{ 'ky.calc_qty_beanie' | t }}</dd>
+          </div>
+          <div class="ky-yarn-calc__row">
+            <dt class="ky-yarn-calc__proj">{{ 'ky.calc_proj_scarf' | t }}</dt>
+            <dd class="ky-yarn-calc__qty">{{ 'ky.calc_qty_scarf' | t }}</dd>
+          </div>
+          <div class="ky-yarn-calc__row">
+            <dt class="ky-yarn-calc__proj">{{ 'ky.calc_proj_sweater' | t }}</dt>
+            <dd class="ky-yarn-calc__qty">{{ 'ky.calc_qty_sweater' | t }}</dd>
+          </div>
+          <div class="ky-yarn-calc__row">
+            <dt class="ky-yarn-calc__proj">{{ 'ky.calc_proj_blanket' | t }}</dt>
+            <dd class="ky-yarn-calc__qty">{{ 'ky.calc_qty_blanket' | t }}</dd>
+          </div>
+        </dl>
+        <p class="ky-yarn-calc__note">
+          {{ 'ky.calc_disclaimer' | t }}
+        </p>
+      {%- endif -%}
+
+      {%- if block.settings.show_whatsapp_link -%}
+        <a
+          href="{{ wa_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ky-yarn-calc__wa"
+        >
+          {{ 'ky.calc_wa_cta' | t }} &rarr;
+        </a>
+      {%- endif -%}
+    </div>
+  </details>
+{%- endif -%}
+
+{% stylesheet %}
+  .ky-yarn-calc {
+    width: 100%;
+    border-radius: var(--ky-radius-sm, 8px);
+    background-color: var(--ky-cream, #FAF7F4);
+    border: 1px solid var(--ky-border, #E7DFD8);
+    color: var(--ky-indigo, #353768);
+    overflow: hidden;
+  }
+
+  .ky-yarn-calc__summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ky-indigo, #353768);
+    background-color: #ffffff;
+    transition: background-color 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .ky-yarn-calc__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ky-yarn-calc__summary:hover {
+    background-color: var(--ky-lilac, #F4EFF8);
+  }
+
+  .ky-yarn-calc__summary:focus-visible {
+    outline: 2px solid var(--ky-berry, #C92582);
+    outline-offset: -2px;
+  }
+
+  .ky-yarn-calc__summary-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .ky-yarn-calc__icon {
+    flex-shrink: 0;
+    color: var(--ky-berry, #C92582);
+  }
+
+  .ky-yarn-calc__caret {
+    flex-shrink: 0;
+    display: inline-flex;
+    color: rgb(53 55 104 / 0.65);
+    transition: transform 0.22s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .ky-yarn-calc[open] .ky-yarn-calc__caret {
+    transform: rotate(180deg);
+  }
+
+  .ky-yarn-calc__body {
+    padding: 12px 16px 16px;
+    border-block-start: 1px solid var(--ky-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ky-yarn-calc__list {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ky-yarn-calc__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-block: 8px;
+    border-block-end: 1px solid rgb(231 223 216 / 0.75);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  .ky-yarn-calc__row:last-child {
+    border-block-end: 0;
+  }
+
+  .ky-yarn-calc__proj {
+    color: rgb(38 40 82 / 0.84);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .ky-yarn-calc__qty {
+    margin: 0;
+    min-width: 0;
+    max-inline-size: 55%;
+    flex-shrink: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ky-indigo, #353768);
+    text-align: end;
+    overflow-wrap: break-word;
+  }
+
+  .ky-yarn-calc__custom {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: rgb(38 40 82 / 0.9);
+    overflow-wrap: break-word;
+  }
+
+  .ky-yarn-calc__custom p {
+    margin: 0;
+  }
+
+  .ky-yarn-calc__note {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: rgb(53 55 104 / 0.72);
+  }
+
+  .ky-yarn-calc__note--kit {
+    padding: 8px 12px;
+    border-radius: var(--ky-radius-sm, 8px);
+    background-color: var(--ky-lilac, #F4EFF8);
+    color: var(--ky-indigo, #353768);
+    font-weight: 500;
+  }
+
+  .ky-yarn-calc__wa {
+    align-self: flex-start;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ky-berry, #C92582);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .ky-yarn-calc__wa:hover {
+    color: var(--ky-indigo, #353768);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ky-yarn-calc__summary,
+    .ky-yarn-calc__caret {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Guida Gomitoli KY",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Titolo guida",
+      "default": "Quanti gomitoli servono?"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_by_default",
+      "label": "Aperto di default",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_whatsapp_link",
+      "label": "Mostra link consiglio WhatsApp",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Guida Gomitoli KY"
+    }
+  ]
+}
+{% endschema %}

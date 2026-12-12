@@ -1,0 +1,201 @@
+{% comment %}
+  Section contract: Editorial Tactile Pop full-screen #353768 manifesto section
+  with DM Sans Salò eyebrow, scroll-scrubbed character-by-character opacity reveal
+  in #FF66C4 (Plus Jakarta Sans), and pill outline CTA.
+  @example
+  Use pipe '|' inside heading to specify manual editorial line breaks.
+{% endcomment %}
+
+<script src="{{ 'ky-gv.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign raw_lines = section.settings.heading | split: '|'
+%}
+
+<section
+  class="ky-gv-manifesto-section"
+  aria-labelledby="ky-gv-manifesto-heading-{{ section.id }}"
+>
+  <ky-gv-manifesto class="ky-gv-manifesto">
+    <div class="ky-gv-manifesto__sticky">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="ky-gv-manifesto__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+
+      <h2
+        id="ky-gv-manifesto-heading-{{ section.id }}"
+        class="ky-gv-manifesto__heading"
+        data-ky-gv-manifesto-text
+        data-lines="{{ section.settings.heading | escape }}"
+      >
+        {%- for line in raw_lines -%}
+          {{ line | escape }}
+          {%- unless forloop.last -%}<br>{%- endunless -%}
+        {%- endfor -%}
+      </h2>
+
+      {%- if section.settings.cta_label != blank -%}
+        <a
+          href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}"
+          class="ky-gv-manifesto__cta"
+          data-ky-gv-manifesto-cta
+        >
+          <span>{{ section.settings.cta_label | escape }}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      {%- endif -%}
+    </div>
+  </ky-gv-manifesto>
+</section>
+
+{% stylesheet %}
+  .ky-gv-manifesto-section {
+    width: 100%;
+    background-color: var(--ky-indigo, #353768);
+    color: var(--ky-pink, #ff66c4);
+  }
+
+  .ky-gv-manifesto {
+    display: block;
+    min-height: clamp(540px, 108svh, 940px);
+    padding-inline: clamp(1.25rem, 3.33vw, 3rem);
+    padding-block: clamp(4rem, 10vh, 7rem);
+  }
+
+  .ky-gv-manifesto__sticky {
+    position: sticky;
+    top: 12vh;
+    min-height: 68svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 2.25rem;
+  }
+
+  .ky-gv-manifesto__eyebrow {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(250 247 244 / 0.78);
+  }
+
+  .ky-gv-manifesto__heading {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 700;
+    font-size: clamp(2.75rem, 1.85rem + 5.8vw, 6.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    text-transform: none;
+    color: var(--ky-pink, #ff66c4);
+    max-width: 15ch;
+  }
+
+  .ky-gv-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .ky-gv-char {
+    display: inline-block;
+    will-change: opacity, transform;
+  }
+
+  .ky-gv-manifesto__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 2.25rem;
+    border-radius: var(--ky-radius-pill, 9999px);
+    border: 1.5px solid var(--ky-pink, #ff66c4);
+    background-color: transparent;
+    color: var(--ky-pink, #ff66c4);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .ky-gv-manifesto__cta:hover {
+    background-color: var(--ky-pink, #ff66c4);
+    color: var(--ky-indigo-deep, #262852);
+    transform: translateY(-2px);
+    opacity: 1 !important;
+  }
+
+  .ky-gv-manifesto__cta:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+    opacity: 1 !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ky-gv-manifesto {
+      min-height: auto;
+      padding-block: 5rem;
+    }
+
+    .ky-gv-manifesto__sticky {
+      position: static;
+      min-height: auto;
+    }
+
+    .ky-gv-char,
+    .ky-gv-manifesto__cta {
+      transition: none;
+      opacity: 1 !important;
+    }
+
+    .ky-gv-manifesto__cta:hover {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Manifesto Scroll Reveal",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "VERONICA & MARTINA · SALÒ · DAL CUORE ALLE MANI"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (usa | per andare a capo)",
+      "default": "FILATI VERI,|CREATI PER|LE TUE MANI"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "t:settings.label",
+      "default": "SCOPRI I PRODOTTI"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "t:settings.link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Manifesto Scroll Reveal"
+    }
+  ]
+}
+{% endschema %}

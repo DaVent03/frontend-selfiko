@@ -42,10 +42,12 @@
     assign render_order = 'product-details,media'
   endif
 
-  # Check if product has media
+  # Check if product has media (preserve dynamic multi-yarn kit galleries even when the bundle has no uploaded media)
   assign product_has_media = true
   if product.media.size == 0
-    assign product_has_media = false
+    unless media_gallery contains 'product-media-container'
+      assign product_has_media = false
+    endunless
   endif
 
   # Build product grid class
@@ -86,10 +88,92 @@
   class="section-background{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %}"
 ></div>
 <div
-  class="product-information section section--{{ content_width }} spacing-style{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %} relative"
+  class="product-information{% if request.page_type == 'product' %} product-information--pdp{% endif %} section section--{{ content_width }} spacing-style{% if settings.background_color != blank %} color-custom-{{ section_id }}{% endif %} relative"
   style="{% render 'spacing-style', settings: settings %} --gap: {{ settings.gap }}px;"
   data-testid="product-information"
 >
+  {% if request.page_type == 'product' %}
+    {%- liquid
+      assign ky_has_liquid_collection = false
+      assign ky_back_href = routes.all_products_collection_url
+      assign ky_back_label = 'ky.back_to_shop' | t
+      if collection != blank and collection.url != blank and collection.handle != 'all'
+        assign ky_has_liquid_collection = true
+        assign ky_back_href = collection.url
+        assign ky_back_label = 'ky.back_to_collection' | t: collection: collection.title
+      endif
+    -%}
+    <nav
+      class="ky-pdp-back"
+      aria-label="{{ 'ky.back_to_collection_aria' | t }}"
+    >
+      <a
+        class="ky-pdp-back__link"
+        href="{{ ky_back_href }}"
+        data-ky-back-collection
+        data-ky-has-liquid-collection="{{ ky_has_liquid_collection }}"
+        data-ky-collection-template="{{ 'ky.back_to_collection' | t: collection: '__COLLECTION__' | escape }}"
+      >
+        <svg
+          class="ky-pdp-back__icon"
+          viewBox="0 0 16 16"
+          width="15"
+          height="15"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path d="M10 3.5L5.5 8L10 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="ky-pdp-back__label" data-ky-back-collection-label>{{ ky_back_label | escape }}</span>
+      </a>
+    </nav>
+    {%- unless ky_has_liquid_collection -%}
+      <script>
+        (function () {
+          try {
+            var nav = document.currentScript && document.currentScript.previousElementSibling;
+            var link = nav && nav.querySelector('[data-ky-back-collection]');
+            if (!link) return;
+            var raw = window.sessionStorage.getItem('ky_pdp_collection_ctx');
+            if (!raw) return;
+            var stored = JSON.parse(raw);
+            if (!stored || !stored.title || !stored.url || stored.handle === 'all') return;
+            var docLang = (document.documentElement.lang || '').toLowerCase().slice(0, 2);
+            var storedLang = String(stored.lang || '').toLowerCase().slice(0, 2);
+            if (docLang && storedLang && docLang !== storedLang) return;
+            var norm = function (p) { return p && p.length > 1 ? p.replace(/\/+$/, '') : (p || ''); };
+            var storedPath = norm(stored.url);
+            var proven = false;
+            var href = stored.fullUrl || stored.url;
+            if (document.referrer) {
+              var refUrl = new URL(document.referrer);
+              if (refUrl.origin === window.location.origin) {
+                var refPath = norm(refUrl.pathname);
+                if (refPath === storedPath && !/\/collections\/all$/.test(refPath)) {
+                  proven = true;
+                  href = refUrl.pathname + refUrl.search;
+                }
+              }
+            } else if (
+              stored.lastProductPath &&
+              norm(window.location.pathname) === stored.lastProductPath &&
+              typeof stored.navTs === 'number' &&
+              Date.now() - stored.navTs < 15000
+            ) {
+              proven = true;
+            }
+            if (!proven) return;
+            link.href = href;
+            var labelEl = link.querySelector('[data-ky-back-collection-label]');
+            var tpl = link.getAttribute('data-ky-collection-template') || '';
+            if (labelEl && tpl) {
+              labelEl.textContent = tpl.replace('__COLLECTION__', stored.title);
+            }
+          } catch (e) {}
+        })();
+      </script>
+    {%- endunless -%}
+  {% endif %}
   {% if settings.desktop_media_position == 'left' and product_has_media and request.page_type == 'product' %}
     {% assign product_href = '#ProductInformation-' | append: section_id %}
     {% render 'skip-to-content-link', href: product_href, text: 'accessibility.skip_to_product_info' %}
@@ -151,8 +235,73 @@
     height: 100%;
   }
 
+  .ky-pdp-back__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    max-width: 100%;
+    padding: 4px 10px 4px 4px;
+    margin-inline-start: -4px;
+    border-radius: 8px;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ky-indigo, #353768);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .ky-pdp-back__link:hover {
+    color: var(--ky-berry, #c92582);
+  }
+
+  .ky-pdp-back__link:active {
+    color: var(--ky-berry, #c92582);
+    background-color: rgb(53 55 104 / 0.06);
+  }
+
+  .ky-pdp-back__link:focus-visible {
+    outline: 2px solid var(--ky-berry, #c92582);
+    outline-offset: 2px;
+  }
+
+  .ky-pdp-back__icon {
+    flex-shrink: 0;
+    transition: transform 0.16s ease;
+  }
+
+  .ky-pdp-back__link:hover .ky-pdp-back__icon {
+    transform: translateX(-2px);
+  }
+
+  [dir='rtl'] .ky-pdp-back__icon {
+    transform: scaleX(-1);
+  }
+
+  [dir='rtl'] .ky-pdp-back__link:hover .ky-pdp-back__icon {
+    transform: scaleX(-1) translateX(-2px);
+  }
+
+  .ky-pdp-back__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* Mobile styles */
   @media screen and (max-width: 749px) {
+    .product-information--pdp {
+      gap: 0;
+    }
+
+    .ky-pdp-back {
+      grid-column: 1 / -1;
+      padding: 8px 16px 2px;
+    }
+
     .product-information__media {
       grid-column: 1 / -1;
     }
@@ -160,10 +309,43 @@
     .product-details {
       grid-column: 2 / 3;
     }
+
+    .product-information--pdp .product-details > .group-block {
+      padding-block-start: 10px;
+    }
+
+    .product-information--pdp .product-details > .group-block > .group-block-content {
+      --gap: 18px;
+    }
+
+    .product-information--pdp .product-details > .group-block > .group-block-content > variant-picker {
+      order: -1;
+      --padding-block-start: 0px;
+      --padding-block-end: 2px;
+      padding-block-start: 0;
+      padding-block-end: 2px;
+    }
   }
 
   /* Desktop styles */
   @media screen and (min-width: 750px) {
+    .ky-pdp-back {
+      grid-column: 2;
+      padding-block: 0;
+      margin-block-end: calc(12px - var(--gap, 0px));
+    }
+
+    .section--full-width .ky-pdp-back {
+      grid-column: 1 / -1;
+      padding-inline: var(--padding-lg);
+    }
+
+    .ky-pdp-back__link {
+      min-height: 28px;
+      font-size: 0.8125rem;
+      color: rgb(53 55 104 / 0.74);
+    }
+
     .product-information__grid {
       grid-column: 2;
     }

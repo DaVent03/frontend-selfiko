@@ -18,7 +18,155 @@
   assign can_add_to_cart = false
   assign add_to_cart_text = 'products.product.unavailable' | t
 
-  if variant
+  assign is_kit_builder = false
+  assign kit_source_mode = blank
+  assign kit_can_add = false
+  assign kit_sizes_entries = product.metafields.custom.kit_sizes.value
+  assign kit_comp_entries = product.metafields.custom.kit_components.value
+  assign kit_meta_list = product.metafields.custom.kit_products.value
+
+  if kit_sizes_entries != blank
+    for ks in kit_sizes_entries
+      assign ks_comps = ks.components.value
+      if ks_comps == blank
+        continue
+      endif
+      assign size_alloc_str = '|'
+      assign size_all_ok = true
+      assign ks_valid = false
+      for kc in ks_comps
+        assign kcp = kc.product.value
+        if kcp == blank or kcp.variants.size == 0
+          continue
+        endif
+        assign ks_valid = true
+        assign kcq = kc.quantity.value | default: 1 | plus: 0 | at_least: 1
+        assign kcv_ok = false
+        for kv in kcp.variants
+          if kv.available
+            assign kv_req = kcq
+            assign kv_cap = 999999
+            if kv.inventory_management == 'shopify' and kv.inventory_policy == 'deny'
+              assign kv_cap = kv.inventory_quantity | default: 0
+              assign kv_needle = '|' | append: kv.id | append: ':'
+              assign kv_parts = size_alloc_str | split: kv_needle
+              for ap in kv_parts offset: 1
+                assign anum = ap | split: '|' | first | plus: 0
+                assign kv_req = kv_req | plus: anum
+              endfor
+            endif
+            if kv_cap >= kv_req
+              assign kcv_ok = true
+              assign size_alloc_str = size_alloc_str | append: kv.id | append: ':' | append: kcq | append: '|'
+              break
+            endif
+          endif
+        endfor
+        unless kcv_ok
+          assign size_all_ok = false
+          break
+        endunless
+      endfor
+      if ks_valid
+        assign kit_source_mode = 'sizes'
+        assign is_kit_builder = true
+        if size_all_ok
+          assign kit_can_add = true
+          break
+        endif
+      endif
+    endfor
+  endif
+
+  if is_kit_builder == false and kit_comp_entries != blank
+    for ke in kit_comp_entries
+      if ke.product.value != blank and ke.product.value.variants.size > 0
+        assign kit_source_mode = 'components'
+        assign is_kit_builder = true
+        break
+      endif
+    endfor
+  endif
+
+  if is_kit_builder == false and kit_meta_list != blank
+    assign kit_qtys_check = product.metafields.custom.kit_quantities.value | default: '' | strip
+    if product.has_only_default_variant or kit_qtys_check != blank
+      for km in kit_meta_list
+        if km.variants.size > 0
+          assign kit_source_mode = 'products'
+          assign is_kit_builder = true
+          break
+        endif
+      endfor
+    endif
+  endif
+
+  if is_kit_builder and kit_source_mode != 'sizes'
+    assign kit_iter = kit_meta_list
+    if kit_source_mode == 'components'
+      assign kit_iter = kit_comp_entries
+    endif
+    assign kit_qtys_norm = product.metafields.custom.kit_quantities.value | default: '' | strip | replace: ';', ',' | replace: '/', ','
+    assign kit_qtys_arr = kit_qtys_norm | split: ','
+    assign kit_alloc_str = '|'
+    assign kit_all_available = true
+    assign kit_valid_components = 0
+
+    for kit_row in kit_iter
+      if kit_source_mode == 'components'
+        assign comp_product = kit_row.product.value
+        assign comp_qty = kit_row.quantity.value | default: 1 | plus: 0 | at_least: 1
+      else
+        assign comp_product = kit_row
+        assign comp_qty = kit_qtys_arr[forloop.index0] | default: '1' | strip | plus: 0 | at_least: 1
+      endif
+      if comp_product == blank or comp_product.variants.size == 0
+        continue
+      endif
+      assign kit_valid_components = kit_valid_components | plus: 1
+
+      assign comp_init_variant = blank
+      for v in comp_product.variants
+        if v.available
+          assign v_needed_total = comp_qty
+          assign v_cap = 999999
+          if v.inventory_management == 'shopify' and v.inventory_policy == 'deny'
+            assign v_cap = v.inventory_quantity | default: 0
+            assign v_needle = '|' | append: v.id | append: ':'
+            assign v_alloc_parts = kit_alloc_str | split: v_needle
+            for alloc_part in v_alloc_parts offset: 1
+              assign alloc_num = alloc_part | split: '|' | first | plus: 0
+              assign v_needed_total = v_needed_total | plus: alloc_num
+            endfor
+          endif
+          if v_cap >= v_needed_total
+            assign comp_init_variant = v
+            break
+          endif
+        endif
+      endfor
+      if comp_init_variant != blank
+        assign kit_alloc_str = kit_alloc_str | append: comp_init_variant.id | append: ':' | append: comp_qty | append: '|'
+      else
+        assign kit_all_available = false
+        break
+      endif
+    endfor
+
+    if kit_valid_components > 0 and kit_all_available
+      assign kit_can_add = true
+    endif
+  endif
+
+  if is_kit_builder
+    if kit_can_add
+      assign can_add_to_cart = true
+      assign add_to_cart_text = 'products.product.add_to_cart' | t
+    else
+      assign can_add_to_cart = false
+      assign add_to_cart_text = 'products.product.sold_out' | t
+    endif
+  elsif variant
     if variant.quantity_rule.min > variant.inventory_quantity and inventory_managed and inventory_policy == 'deny'
       assign quantity_rule_soldout = true
     endif
@@ -231,12 +379,14 @@
             add_to_cart_text: add_to_cart_text
           %}
 
-          {% content_for 'block',
-            type: 'accelerated-checkout',
-            id: 'accelerated-checkout',
-            can_add_to_cart: can_add_to_cart,
-            form_obj: form
-          %}
+          {% unless is_kit_builder %}
+            {% content_for 'block',
+              type: 'accelerated-checkout',
+              id: 'accelerated-checkout',
+              can_add_to_cart: can_add_to_cart,
+              form_obj: form
+            %}
+          {% endunless %}
         </div>
         {%- if block_settings.gift_card_form and product.gift_card? -%}
           </span>

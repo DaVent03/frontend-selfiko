@@ -45,8 +45,8 @@
             class="menu-list__list list-unstyled"
             role="list"
           >
-            {% if block_settings.use_sf_curated_nav %}
-              {% render 'sf-curated-nav', mode: 'bar' %}
+            {% if block_settings.use_ky_curated_nav %}
+              {% render 'ky-curated-nav', mode: 'bar' %}
             {% else %}
               {% for link in block_settings.menu.links %}
                 <li>
@@ -97,8 +97,8 @@
     %}
 
     {% capture children %}
-      {% if block_settings.use_sf_curated_nav %}
-        {% render 'sf-curated-nav',
+      {% if block_settings.use_ky_curated_nav %}
+        {% render 'ky-curated-nav',
           mode: 'desktop',
           block_settings: block_settings,
           section: section,
@@ -983,8 +983,8 @@
     },
     {
       "type": "checkbox",
-      "id": "use_sf_curated_nav",
-      "label": "t:settings.sf_use_curated_nav",
+      "id": "use_ky_curated_nav",
+      "label": "t:settings.ky_use_curated_nav",
       "default": false
     },
     {

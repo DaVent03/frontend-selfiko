@@ -1,0 +1,1121 @@
+{% comment %}
+  Section contract: Cromatico Crochet-inspired 7-card Spotlight Stack coverflow
+  showcase for @knit_your_self with pure 4:5 Instagram media, minimal Reel badge,
+  zero-lag center-only video playback, native <dialog> lightbox with shoppable product card,
+  and centered follow CTA.
+  @example
+  Configure 7 post blocks in templates/index.json for an overlapping symmetric stack.
+{% endcomment %}
+
+<script src="{{ 'ky-interactive.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign post_blocks = section.blocks | where: 'type', 'post'
+%}
+
+<section
+  id="ky-social-community-{{ section.id }}"
+  class="ky-social spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="ky-social-heading-{{ section.id }}"
+>
+  <span id="ky-social-community" class="ky-anchor-target" aria-hidden="true"></span>
+  <div class="ky-social__inner">
+    <header class="ky-social__header" data-ky-reveal>
+      <a
+        href="{{ section.settings.instagram_url | default: 'https://www.instagram.com/knit_your_self' }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ky-social__profile-pill"
+      >
+        {%- if section.settings.avatar_image != blank -%}
+          {{
+            section.settings.avatar_image
+            | image_url: width: 120
+            | image_tag:
+              width: 36,
+              height: 36,
+              widths: '72, 120',
+              sizes: '36px',
+              loading: 'lazy',
+              class: 'ky-social__avatar',
+              alt: 'Knit your SELF Instagram'
+          }}
+        {%- else -%}
+          <img
+            src="{{ 'ky-social-avatar.jpg' | asset_url }}"
+            alt="Logo @knit_your_self"
+            width="150"
+            height="150"
+            loading="lazy"
+            class="ky-social__avatar"
+          >
+        {%- endif -%}
+        <span class="ky-social__handle">{{ section.settings.handle | default: '@knit_your_self' | escape }}</span>
+        {%- if section.settings.stats_badge != blank -%}
+          <span class="ky-social__stats-badge">{{ section.settings.stats_badge | escape }}</span>
+        {%- endif -%}
+      </a>
+
+      {%- if section.settings.heading != blank -%}
+        <h2 id="ky-social-heading-{{ section.id }}" class="ky-social__heading">
+          {{ section.settings.heading | escape }}
+        </h2>
+      {%- endif -%}
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="ky-social__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+    </header>
+
+    {%- if post_blocks.size > 0 -%}
+      <ky-social-stack class="ky-stack" data-section-id="{{ section.id }}">
+        <div class="ky-stack__stage" data-ky-stack-stage role="region" aria-roledescription="{{ 'ky.social_carousel_role' | t }}" aria-label="{{ 'ky.social_stage_aria' | t }}">
+          {%- for block in post_blocks -%}
+            {% liquid
+              assign asset_index = forloop.index
+              if asset_index > 6
+                assign asset_index = asset_index | modulo: 6
+                if asset_index == 0
+                  assign asset_index = 6
+                endif
+              endif
+              assign fallback_poster = 'ky-social-' | append: asset_index | append: '.jpg'
+              assign post_url = block.settings.post_url | default: section.settings.instagram_url | default: 'https://www.instagram.com/knit_your_self'
+              assign linked_product = block.settings.product
+
+              assign poster_url = fallback_poster | asset_url
+              if block.settings.image != blank
+                assign poster_url = block.settings.image | image_url: width: 900
+              endif
+
+              assign video_src_url = ''
+              assign bundled_video_key = block.settings.bundled_video | default: 'none'
+              case bundled_video_key
+                when 'social-1'
+                  assign video_src_url = 'ky-social-1.mp4' | asset_url
+                when 'social-2'
+                  assign video_src_url = 'ky-social-2.mp4' | asset_url
+                when 'social-3'
+                  assign video_src_url = 'ky-social-3.mp4' | asset_url
+                when 'social-4'
+                  assign video_src_url = 'ky-social-4.mp4' | asset_url
+                when 'social-5'
+                  assign video_src_url = 'ky-social-5.mp4' | asset_url
+                when 'reel-kit'
+                  assign video_src_url = 'ky-reel-kit.mp4' | asset_url
+                  if block.settings.image == blank
+                    assign poster_url = 'ky-cat-kit.jpg' | asset_url
+                    assign fallback_poster = 'ky-cat-kit.jpg'
+                  endif
+                when 'reel-fettucce'
+                  assign video_src_url = 'ky-reel-fettucce.mp4' | asset_url
+                  if block.settings.image == blank
+                    assign poster_url = 'ky-cat-fettucce.jpg' | asset_url
+                    assign fallback_poster = 'ky-cat-fettucce.jpg'
+                  endif
+                when 'reel-filati'
+                  assign video_src_url = 'ky-reel-filati.mp4' | asset_url
+                  if block.settings.image == blank
+                    assign poster_url = 'ky-cat-filati.jpg' | asset_url
+                    assign fallback_poster = 'ky-cat-filati.jpg'
+                  endif
+              endcase
+
+              if block.settings.video != blank
+                assign first_mp4_source = block.settings.video.sources | where: 'format', 'mp4' | first
+                if first_mp4_source != blank
+                  assign video_src_url = first_mp4_source.url
+                elsif block.settings.video.sources.first != blank
+                  assign video_src_url = block.settings.video.sources.first.url
+                endif
+                if block.settings.image == blank and block.settings.video.preview_image != blank
+                  assign poster_url = block.settings.video.preview_image | image_url: width: 900
+                endif
+              endif
+
+              assign has_video = false
+              if block.settings.video != blank or video_src_url != ''
+                assign has_video = true
+              endif
+
+              assign prod_title = ''
+              assign prod_price = ''
+              assign prod_url = ''
+              assign prod_img = ''
+              if linked_product != blank
+                assign prod_title = linked_product.title
+                assign prod_price = linked_product.price | money
+                assign prod_url = linked_product.url
+                if linked_product.featured_media.preview_image != blank
+                  assign prod_img = linked_product.featured_media.preview_image | image_url: width: 160
+                endif
+              endif
+            %}
+
+            <button
+              type="button"
+              class="ky-stack-card"
+              data-ky-stack-card
+              data-post-url="{{ post_url }}"
+              data-creator="{{ block.settings.creator_handle | default: section.settings.handle | default: '@knit_your_self' | escape }}"
+              data-badge="{{ block.settings.badge | escape }}"
+              data-caption="{{ block.settings.caption | escape }}"
+              data-poster="{{ poster_url }}"
+              data-video-src="{{ video_src_url }}"
+              data-product-title="{{ prod_title | escape }}"
+              data-product-price="{{ prod_price | escape }}"
+              data-product-url="{{ prod_url }}"
+              data-product-img="{{ prod_img }}"
+              {%- assign card_aria_label = block.settings.caption -%}
+              {%- if card_aria_label == blank -%}
+                {%- assign card_aria_label = 'ky.social_open_post_default' | t -%}
+              {%- endif -%}
+              aria-label="{{ card_aria_label | truncate: 80 | escape }}"
+              {{ block.shopify_attributes }}
+            >
+              {%- if block.settings.video != blank -%}
+                {{
+                  block.settings.video
+                  | video_tag:
+                    autoplay: false,
+                    loop: true,
+                    muted: true,
+                    playsinline: true,
+                    controls: false,
+                    preload: 'none',
+                    class: 'ky-stack-card__media',
+                    data-ky-stack-video: 'true'
+                }}
+              {%- elsif video_src_url != '' -%}
+                <video
+                  class="ky-stack-card__media"
+                  data-ky-stack-video
+                  loop
+                  muted
+                  playsinline
+                  preload="none"
+                  poster="{{ poster_url }}"
+                  width="432"
+                  height="540"
+                >
+                  <source src="{{ video_src_url }}" type="video/mp4">
+                </video>
+              {%- elsif block.settings.image != blank -%}
+                {{
+                  block.settings.image
+                  | image_url: width: 720
+                  | image_tag:
+                    width: block.settings.image.width,
+                    height: block.settings.image.height,
+                    widths: '240, 360, 540, 720',
+                    sizes: '(min-width: 750px) 320px, 240px',
+                    loading: 'lazy',
+                    class: 'ky-stack-card__media',
+                    alt: block.settings.image.alt | default: block.settings.caption | truncate: 80 | escape
+                }}
+              {%- else -%}
+                <img
+                  src="{{ fallback_poster | asset_url }}"
+                  alt="{{ block.settings.caption | default: 'Community Knit your SELF' | truncate: 80 | escape }}"
+                  width="720"
+                  height="900"
+                  loading="lazy"
+                  class="ky-stack-card__media"
+                >
+              {%- endif -%}
+
+              {%- if has_video -%}
+                <span class="ky-stack-card__reel-badge" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2"/>
+                    <path d="M10 8.5v7l6-3.5-6-3.5Z" fill="currentColor"/>
+                  </svg>
+                </span>
+              {%- endif -%}
+            </button>
+          {%- endfor -%}
+
+          <button
+            type="button"
+            class="ky-stack__arrow ky-stack__arrow--prev"
+            data-ky-stack-prev
+            data-ky-magnetic="4"
+            aria-label="{{ 'accessibility.slideshow_previous' | t }}"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M12.5 5 7.5 10l5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="ky-stack__arrow ky-stack__arrow--next"
+            data-ky-stack-next
+            data-ky-magnetic="4"
+            aria-label="{{ 'accessibility.slideshow_next' | t }}"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M7.5 5 12.5 10l-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="ky-stack__dots" aria-label="{{ 'ky.social_dots_aria' | t }}">
+          {%- for block in post_blocks -%}
+            <button
+              type="button"
+              class="ky-stack__dot"
+              data-ky-stack-dot="{{ forloop.index0 }}"
+              aria-label="{{ 'ky.social_show_post_aria' | t: index: forloop.index | escape }}"
+            ></button>
+          {%- endfor -%}
+        </div>
+
+        <dialog class="ky-social-lightbox" data-ky-social-dialog aria-label="{{ 'ky.social_lightbox_aria' | t }}">
+          <div class="ky-lb__frame">
+            <button type="button" class="ky-lb__nav ky-lb__nav--prev" data-ky-lb-prev aria-label="{{ 'accessibility.slideshow_previous' | t }}">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M12.5 5 7.5 10l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <div class="ky-lb__card">
+              <div class="ky-lb__media" data-ky-lb-media></div>
+              <div class="ky-lb__body">
+                <div class="ky-lb__head">
+                  <div class="ky-lb__creator-wrap">
+                    <span class="ky-lb__creator" data-ky-lb-creator>@knit_your_self</span>
+                    <span class="ky-lb__badge" data-ky-lb-badge></span>
+                  </div>
+                  <button type="button" class="ky-lb__close" data-ky-lb-close aria-label="{{ 'ky.social_close_preview' | t }}">
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <p class="ky-lb__caption" data-ky-lb-caption></p>
+
+                <a href="#" class="ky-lb__product" data-ky-lb-product hidden>
+                  <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="56" height="56" alt="" class="ky-lb__product-img" data-ky-lb-product-img>
+                  <span class="ky-lb__product-meta">
+                    <span class="ky-lb__product-eyebrow">{{ 'ky.social_recommended_yarn' | t }}</span>
+                    <span class="ky-lb__product-title" data-ky-lb-product-title></span>
+                    <span class="ky-lb__product-price" data-ky-lb-product-price></span>
+                  </span>
+                  <span class="ky-lb__product-arrow" aria-hidden="true">&rarr;</span>
+                </a>
+
+                <div class="ky-lb__foot">
+                  <a
+                    href="https://www.instagram.com/knit_your_self"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="ky-lb__ig-link"
+                    data-ky-lb-ig-link
+                  >
+                    {{ 'ky.social_view_instagram' | t }} &nearr;
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="ky-lb__nav ky-lb__nav--next" data-ky-lb-next aria-label="{{ 'accessibility.slideshow_next' | t }}">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M7.5 5 12.5 10l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </dialog>
+      </ky-social-stack>
+    {%- endif -%}
+
+    <div class="ky-social__footer" data-ky-reveal style="--ky-delay: 80ms;">
+      <a
+        href="{{ section.settings.instagram_url | default: 'https://www.instagram.com/knit_your_self' }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="ky-social__cta"
+        data-ky-magnetic="4"
+      >
+        {%- assign social_handle = section.settings.handle | default: '@knit_your_self' -%}
+        <span>{{ 'ky.social_follow_handle' | t: handle: social_handle | escape }}</span>
+      </a>
+
+      {%- if section.settings.tiktok_url != blank or section.settings.youtube_url != blank -%}
+        <div class="ky-social__subchannels">
+          {%- if section.settings.tiktok_url != blank -%}
+            <a href="{{ section.settings.tiktok_url }}" target="_blank" rel="noopener noreferrer" class="ky-social__sublink">
+              TikTok
+            </a>
+          {%- endif -%}
+          {%- if section.settings.youtube_url != blank -%}
+            <a href="{{ section.settings.youtube_url }}" target="_blank" rel="noopener noreferrer" class="ky-social__sublink">
+              {{ 'ky.contact_youtube_label' | t }}
+            </a>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .ky-social {
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+    width: 100%;
+    padding-inline: clamp(1rem, 3.33vw, 3rem);
+    background-color: #ffffff;
+    color: var(--ky-indigo, #353768);
+    border-block: 1px solid var(--ky-border, #E7DFD8);
+    overflow: hidden;
+  }
+
+  .ky-social__inner {
+    max-width: 82rem;
+    margin-inline: auto;
+  }
+
+  .ky-social__header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.7rem;
+    margin-block-end: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .ky-social__profile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    text-decoration: none;
+    color: var(--ky-indigo, #353768);
+    transition: color 0.2s ease, opacity 0.2s ease;
+  }
+
+  .ky-social__profile-pill:hover {
+    color: var(--ky-berry, #C92582);
+  }
+
+  .ky-social__avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    object-fit: cover;
+    display: block;
+    border: 1.5px solid var(--ky-pink, #FF66C4);
+  }
+
+  .ky-social__handle {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .ky-social__stats-badge {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ky-berry, #C92582);
+    padding-inline-start: 8px;
+    border-inline-start: 1px solid var(--ky-border, #E7DFD8);
+  }
+
+  .ky-social__heading {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.85rem, 3vw, 2.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-social__subheading {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: clamp(0.95rem, 1.15vw, 1.0625rem);
+    line-height: 1.45;
+    color: rgb(53 55 104 / 0.72);
+    max-width: 40rem;
+  }
+
+  .ky-stack {
+    display: block;
+    width: 100%;
+  }
+
+  .ky-stack__stage {
+    position: relative;
+    isolation: isolate;
+    height: clamp(320px, 44vw, 455px);
+    display: grid;
+    place-items: center;
+    --ky-card-w: clamp(235px, 23vw, 315px);
+    --ky-step: clamp(128px, 12.2vw, 162px);
+    touch-action: pan-y;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .ky-stack__stage.is-dragging {
+    cursor: grabbing;
+  }
+
+  .ky-stack-card {
+    appearance: none;
+    position: absolute;
+    width: var(--ky-card-w);
+    aspect-ratio: 4 / 5;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ky-radius-card, 12px);
+    overflow: hidden;
+    background-color: var(--ky-lilac, #F4EFF8);
+    cursor: grab;
+    box-shadow: var(--ky-shadow-float, 0 8px 24px rgb(38 40 82 / 0.1));
+    transform:
+      translate3d(calc(var(--ky-offset, 0) * var(--ky-step)), 0, 0)
+      scale(calc(1 - var(--ky-abs, 0) * 0.125));
+    opacity: calc(1 - var(--ky-abs, 0) * 0.12);
+    will-change: transform, opacity;
+    transition: box-shadow 0.3s ease;
+  }
+
+  .ky-stack__stage.is-dragging .ky-stack-card {
+    cursor: grabbing;
+  }
+
+  .ky-stack-card[data-stack-state='center'] {
+    box-shadow: 0 12px 28px rgb(38 40 82 / 0.14);
+  }
+
+  .ky-stack-card[data-stack-state='hidden'] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ky-stack-card:not([data-stack-state='center']):focus {
+    outline: none;
+  }
+
+  .ky-stack-card[data-stack-state='center']:focus-visible,
+  .ky-stack-card:focus-visible {
+    outline: 3px solid var(--ky-pink, #FF66C4);
+    outline-offset: 3px;
+  }
+
+  .ky-stack-card__media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .ky-stack-card__reel-badge {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-end: 0.75rem;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background-color: rgb(38 40 82 / 0.48);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .ky-stack-card__reel-badge svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ky-stack__arrow {
+    position: absolute;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    z-index: 80;
+    width: 42px;
+    height: 42px;
+    border-radius: 9999px;
+    border: 1px solid var(--ky-border, #E7DFD8);
+    background-color: rgb(250 247 244 / 0.94);
+    color: var(--ky-indigo, #353768);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.1));
+    opacity: 0.88;
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+  }
+
+  @media (hover: none) {
+    .ky-stack__arrow {
+      opacity: 1;
+    }
+  }
+
+  .ky-stack__stage:hover .ky-stack__arrow,
+  .ky-stack__stage:focus-within .ky-stack__arrow,
+  .ky-stack__arrow:focus-visible {
+    opacity: 1;
+  }
+
+  .ky-stack__arrow:hover {
+    background-color: var(--ky-pink, #FF66C4);
+    border-color: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-stack__arrow--prev {
+    inset-inline-start: clamp(0.5rem, 15%, 14rem);
+  }
+
+  .ky-stack__arrow--next {
+    inset-inline-end: clamp(0.5rem, 15%, 14rem);
+  }
+
+  .ky-stack__dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-block-start: 0.9rem;
+  }
+
+  .ky-stack__dot {
+    appearance: none;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background-color: rgb(53 55 104 / 0.2);
+    cursor: pointer;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  .ky-stack__dot.is-active {
+    width: 24px;
+    background-color: var(--ky-pink, #FF66C4);
+  }
+
+  .ky-social__footer {
+    margin-block-start: 1.65rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .ky-social__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 28px;
+    border-radius: 8px;
+    background-color: var(--ky-indigo, #353768);
+    color: #ffffff;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .ky-social__cta:hover {
+    background-color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-social__cta:active {
+    transform: scale(0.98);
+  }
+
+  .ky-social__subchannels {
+    display: flex;
+    gap: 16px;
+  }
+
+  .ky-social__sublink {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgb(53 55 104 / 0.72);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .ky-social__sublink:hover {
+    color: var(--ky-berry, #C92582);
+  }
+
+  .ky-social-lightbox {
+    padding: 1rem;
+    border: 0;
+    background: transparent;
+    max-width: 100vw;
+    max-height: 100dvh;
+    width: 100%;
+    margin: auto;
+  }
+
+  .ky-social-lightbox::backdrop {
+    background-color: rgb(38 40 82 / 0.72);
+    backdrop-filter: blur(8px);
+  }
+
+  .ky-lb__frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    max-width: 58rem;
+    margin-inline: auto;
+  }
+
+  .ky-lb__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    background-color: var(--ky-cream, #FAF7F4);
+    border-radius: var(--ky-radius-card, 12px);
+    border: 1px solid var(--ky-border, #E7DFD8);
+    overflow: hidden;
+    width: 100%;
+    max-width: 50rem;
+    box-shadow: var(--ky-shadow-float, 0 8px 24px rgb(38 40 82 / 0.18));
+  }
+
+  .ky-lb__media {
+    aspect-ratio: 4 / 5;
+    background-color: var(--ky-indigo-deep, #262852);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .ky-lb__asset {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ky-lb__body {
+    padding: 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    color: var(--ky-indigo, #353768);
+    min-width: 0;
+  }
+
+  .ky-lb__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .ky-lb__creator-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .ky-lb__creator {
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: 1.15rem;
+  }
+
+  .ky-lb__badge {
+    align-self: flex-start;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ky-lb__close,
+  .ky-lb__nav {
+    appearance: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    border: 1px solid var(--ky-border, #E7DFD8);
+    background-color: #ffffff;
+    color: var(--ky-indigo, #353768);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .ky-lb__close:hover,
+  .ky-lb__nav:hover {
+    background-color: var(--ky-pink, #FF66C4);
+    border-color: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-lb__caption {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .ky-lb__product {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem;
+    border-radius: var(--ky-radius-card, 12px);
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #E7DFD8);
+    text-decoration: none;
+    color: inherit;
+    margin-block-start: auto;
+  }
+
+  .ky-lb__product[hidden] {
+    display: none;
+  }
+
+  .ky-lb__product:hover {
+    border-color: var(--ky-pink, #FF66C4);
+  }
+
+  .ky-lb__product-img {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--ky-radius-sm, 8px);
+    object-fit: contain;
+    background-color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .ky-lb__product-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .ky-lb__product-eyebrow {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ky-berry, #C92582);
+  }
+
+  .ky-lb__product-title {
+    font-weight: 600;
+    font-size: 0.875rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ky-lb__product-price {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ky-lb__foot {
+    padding-block-start: 8px;
+    border-block-start: 1px solid var(--ky-border, #E7DFD8);
+  }
+
+  .ky-lb__ig-link {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ky-indigo, #353768);
+    text-decoration: none;
+  }
+
+  .ky-lb__ig-link:hover {
+    color: var(--ky-berry, #C92582);
+  }
+
+  @media screen and (max-width: 749px) {
+    .ky-stack__stage {
+      height: 300px;
+      --ky-card-w: 215px;
+      --ky-step: 92px;
+    }
+
+    .ky-stack-card {
+      border-radius: 12px;
+    }
+
+    .ky-stack-card[data-stack-state='outer'],
+    .ky-stack-card[data-stack-state='hidden'] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ky-stack__arrow {
+      width: 34px;
+      height: 34px;
+      opacity: 1;
+    }
+
+    .ky-stack__arrow--prev {
+      inset-inline-start: 0.25rem;
+    }
+
+    .ky-stack__arrow--next {
+      inset-inline-end: 0.25rem;
+    }
+
+    .ky-lb__card {
+      grid-template-columns: minmax(0, 1fr);
+      max-height: 86dvh;
+      overflow-y: auto;
+    }
+
+    .ky-lb__nav {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ky-stack-card,
+    .ky-stack__arrow,
+    .ky-stack__dot,
+    .ky-social__cta,
+    .ky-social__profile-pill {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Social Community Atelier",
+  "class": "ky-social-wrapper",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "avatar_image",
+      "label": "Avatar profilo social"
+    },
+    {
+      "type": "text",
+      "id": "handle",
+      "label": "Handle profilo",
+      "default": "@knit_your_self"
+    },
+    {
+      "type": "text",
+      "id": "stats_badge",
+      "label": "Badge follower / studio",
+      "default": "43K+ · SALÒ"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Titolo sezione",
+      "default": "Guarda cosa creiamo insieme"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Sottotitolo sezione",
+      "default": "Tutorial, ordini profumatissimi e lavori reali della community @knit_your_self"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Link Instagram"
+    },
+    {
+      "type": "url",
+      "id": "tiktok_url",
+      "label": "Link TikTok"
+    },
+    {
+      "type": "url",
+      "id": "youtube_url",
+      "label": "Link YouTube"
+    },
+    {
+      "type": "header",
+      "content": "Spaziatura"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Spaziatura superiore",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Spaziatura inferiore",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "post",
+      "name": "Post / Reel",
+      "limit": 9,
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Immagine post"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Video reel opzionale"
+        },
+        {
+          "type": "select",
+          "id": "bundled_video",
+          "label": "Reel reale integrato",
+          "options": [
+            { "value": "none", "label": "Solo immagine" },
+            { "value": "social-1", "label": "Cardigan Granny" },
+            { "value": "social-2", "label": "Borsa AMY 18.6K" },
+            { "value": "social-3", "label": "Mega Ordine Salò" },
+            { "value": "social-4", "label": "Unboxing 15.5K" },
+            { "value": "social-5", "label": "Cotone & Flash 6.3K" },
+            { "value": "reel-kit", "label": "Tutorial Berretto 412K" },
+            { "value": "reel-fettucce", "label": "Borsa Savana 29.7K" },
+            { "value": "reel-filati", "label": "La Vergine Merino" }
+          ],
+          "default": "none"
+        },
+        {
+          "type": "text",
+          "id": "badge",
+          "label": "Etichetta",
+          "default": "REEL"
+        },
+        {
+          "type": "text",
+          "id": "creator_handle",
+          "label": "Handle creator / community"
+        },
+        {
+          "type": "textarea",
+          "id": "caption",
+          "label": "Didascalia",
+          "default": "Tutorial passo passo di Knit your SELF."
+        },
+        {
+          "type": "url",
+          "id": "post_url",
+          "label": "Link al post"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Prodotto collegato"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Social Community Atelier",
+      "blocks": [
+        {
+          "type": "post",
+          "settings": {
+            "bundled_video": "social-1",
+            "badge": "CARDIGAN GRANNY",
+            "caption": "Il cardigan Granny Nuvoletta & Lollipop parte 1: super colorato!"
+          }
+        },
+        {
+          "type": "post",
+          "settings": {
+            "bundled_video": "social-2",
+            "badge": "BORSA AMY · 18.6K",
+            "creator_handle": "@frainodi.crochet",
+            "caption": "Borsa AMY passo passo lavorata dal vivo con i nostri filati."
+          }
+        },
+        {
+          "type": "post",
+          "settings": {
+            "bundled_video": "social-3",
+            "badge": "MEGA ORDINE",
+            "caption": "Una montagna di colori e ispirazioni preparati ogni mattina a Salò."
+          }
+        },
+        {
+          "type": "post",
+          "settings": {
+            "bundled_video": "social-4",
+            "badge": "UNBOXING · 15.5K",
+            "creator_handle": "@vivace.crochet",
+            "caption": "Unboxing ciniglia e lana merino appena arrivati da Knit your SELF."
+          }
+        },
+        {
+          "type": "post",
+          "settings": {
+            "bundled_video": "social-5",
+            "badge": "VOI · 6.3K",
+            "creator_handle": "@orsetto_crochet",
+            "caption": "Il Cotone abbinato al filato Flash: morbidezza e brillantezza."
+          }
+        },
+        {
+          "type": "post",
+          "settings": {
+            "bundled_video": "none",
+            "badge": "VOI · COMMUNITY",
+            "creator_handle": "@camycrochet_",
+            "caption": "Pouch bag in ciniglia realizzata dalle nostre creative su Instagram."
+          }
+        },
+        {
+          "type": "post",
+          "settings": {
+            "bundled_video": "reel-kit",
+            "badge": "TUTORIAL · 412K",
+            "creator_handle": "@vivace.crochet",
+            "caption": "Tutorial berretto all'uncinetto con la nostra lana La Vergine."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

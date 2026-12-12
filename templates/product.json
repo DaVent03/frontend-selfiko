@@ -51,7 +51,7 @@
             "custom_width_mobile": 100,
             "height": "fit",
             "details_position": "flex-start",
-            "gap": 24,
+            "gap": 28,
             "sticky_details_desktop": true,
             "background_media": "none",
             "background_color": "",
@@ -68,7 +68,7 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "group_header": {
+            "group_icgrde": {
               "type": "group",
               "name": "t:names.header",
               "settings": {
@@ -99,6 +99,7 @@
                 "border_opacity": 100,
                 "border_color": "",
                 "border_radius": 0,
+                "link": "",
                 "open_in_new_tab": false,
                 "placeholder": "",
                 "padding-block-start": 0,
@@ -107,7 +108,7 @@
                 "padding-inline-end": 0
               },
               "blocks": {
-                "text_title": {
+                "text_xrnftG": {
                   "type": "text",
                   "name": "t:names.product_title",
                   "settings": {
@@ -133,7 +134,7 @@
                   },
                   "blocks": {}
                 },
-                "price_sf": {
+                "price_tVjtKg": {
                   "type": "price",
                   "settings": {
                     "show_sale_price_first": true,
@@ -157,20 +158,19 @@
                 }
               },
               "block_order": [
-                "text_title",
-                "price_sf"
+                "text_xrnftG",
+                "price_tVjtKg"
               ]
             },
-            "sf_kit_specs": {
-              "type": "sf-kit-specs",
+            "ky_yarn_specs": {
+              "type": "ky-yarn-specs",
               "settings": {
-                "fallback_level": "Principiante assoluto",
-                "fallback_time": "3–4 ore",
-                "fallback_age": "12+ anni",
-                "show_tutorial_link": true
-              }
+                "display_mode": "pills",
+                "show_variant_count": true
+              },
+              "blocks": {}
             },
-            "divider_sf": {
+            "divider_VJhene": {
               "type": "_divider",
               "name": "t:names.divider",
               "settings": {
@@ -183,7 +183,7 @@
               },
               "blocks": {}
             },
-            "variant_picker_sf": {
+            "variant_picker_R3rGDr": {
               "type": "variant-picker",
               "settings": {
                 "variant_style": "buttons",
@@ -205,12 +205,27 @@
               },
               "blocks": {}
             },
-            "buy_buttons_sf": {
+            "product_inventory": {
+              "type": "product-inventory",
+              "settings": {
+                "inventory_threshold": 5,
+                "show_inventory_quantity": true,
+                "show_in_stock_quantity": true,
+                "text_color": "",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "buy_buttons_eYQEYi": {
               "type": "buy-buttons",
               "settings": {
                 "stacking": true,
                 "text_color": "",
                 "show_pickup_availability": false,
+                "show_physical_stores": true,
                 "gift_card_form": true,
                 "recipient_button_style": "default",
                 "recipient_button_background": "{{ settings.color_palette.background }}",
@@ -250,9 +265,9 @@
                   "static": true,
                   "settings": {
                     "style_class": "button",
-                    "custom_button_background": "{{ settings.color_palette.color3 }}",
-                    "custom_button_text": "{{ settings.color_palette.foreground }}",
-                    "custom_button_border": "{{ settings.color_palette.color3 }}"
+                    "custom_button_background": "{{ settings.color_palette.foreground }}",
+                    "custom_button_text": "{{ settings.color_palette.background }}",
+                    "custom_button_border": "{{ settings.color_palette.background }}"
                   },
                   "blocks": {}
                 },
@@ -265,11 +280,23 @@
               },
               "block_order": []
             },
-            "sf_pdp_trust": {
-              "type": "sf-pdp-trust",
-              "settings": {}
+            "ky_yarn_calculator": {
+              "type": "ky-yarn-calculator",
+              "settings": {
+                "heading": "Quanti gomitoli servono?",
+                "open_by_default": false,
+                "show_whatsapp_link": true
+              },
+              "blocks": {}
             },
-            "text_description": {
+            "ky_pdp_extras": {
+              "type": "ky-pdp-extras",
+              "settings": {
+                "upsell_collection": ""
+              },
+              "blocks": {}
+            },
+            "text_aEtTtq": {
               "type": "text",
               "name": "t:names.product_description",
               "settings": {
@@ -295,7 +322,7 @@
               },
               "blocks": {}
             },
-            "accordion_kit_details": {
+            "accordion_yarn_details": {
               "type": "accordion",
               "settings": {
                 "icon": "plus",
@@ -315,98 +342,59 @@
                 "padding-inline-end": 0
               },
               "blocks": {
-                "row_contents": {
+                "row_yarn_specs": {
                   "type": "_accordion-row",
                   "settings": {
-                    "heading": "Cosa c'è nella busta",
-                    "open_by_default": true,
-                    "icon": "none",
-                    "width": 20
-                  },
-                  "blocks": {
-                    "text_contents": {
-                      "type": "text",
-                      "settings": {
-                        "text": "<p>Filato tubolare Simplestitch anti-sfilacciamento già dosato, anello magico già avviato, uncinetto ergonomico 3,5 mm (opzionale senza uncinetto), marcapunti, ago da lana, imbottitura, occhi di sicurezza, schema scritto e cartoncino QR.</p>",
-                        "width": "100%",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "rte"
-                      },
-                      "blocks": {}
-                    }
-                  },
-                  "block_order": [
-                    "text_contents"
-                  ]
-                },
-                "row_tutorials": {
-                  "type": "_accordion-row",
-                  "settings": {
-                    "heading": "Video tutorial e livello",
+                    "heading": "Composizione e ferri consigliati",
                     "open_by_default": false,
-                    "icon": "none",
+                    "icon": "leaf",
                     "width": 20
                   },
                   "blocks": {
-                    "text_tutorials": {
-                      "type": "text",
+                    "ky_yarn_specs_table": {
+                      "type": "ky-yarn-specs",
                       "settings": {
-                        "text": "<p>Adatto a principianti assoluti. Scansiona il QR code nella busta o visita la pagina Video Tutorial (/pages/inizia) per seguire i capitoli passo-passo con visuale per destrorsi e mancini.</p>",
-                        "width": "100%",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "rte"
+                        "display_mode": "table",
+                        "show_variant_count": true
                       },
                       "blocks": {}
                     }
                   },
                   "block_order": [
-                    "text_tutorials"
-                  ]
-                },
-                "row_shipping": {
-                  "type": "_accordion-row",
-                  "settings": {
-                    "heading": "Spedizione e reso entro 15 giorni",
-                    "open_by_default": false,
-                    "icon": "none",
-                    "width": 20
-                  },
-                  "blocks": {
-                    "text_shipping": {
-                      "type": "text",
-                      "settings": {
-                        "text": "<p>Gli ordini confermati entro le 11:30 partono in giornata da Salò (BS) con consegna 24/48h in Italia e 3–5 giorni in Europa. Se non riesci a completare il kit puoi richiedere il reso entro 15 giorni.</p>",
-                        "width": "100%",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "rte"
-                      },
-                      "blocks": {}
-                    }
-                  },
-                  "block_order": [
-                    "text_shipping"
+                    "ky_yarn_specs_table"
                   ]
                 },
                 "row_care": {
                   "type": "_accordion-row",
                   "settings": {
-                    "heading": "Specifiche e cura",
+                    "heading": "Lavaggio e cura",
                     "open_by_default": false,
-                    "icon": "none",
+                    "icon": "washing",
                     "width": 20
                   },
                   "blocks": {
                     "text_care": {
                       "type": "text",
                       "settings": {
-                        "text": "<p>Età consigliata 12+ anni (contiene piccole parti come gli occhi di sicurezza). Pupazzo finito lavabile delicatamente a mano in acqua fredda.</p>",
+                        "text": "<p>Lavaggio delicato a mano in acqua fredda o tiepida con detersivo neutro. Asciugare in piano lontano da fonti di calore dirette.</p>",
                         "width": "100%",
                         "max_width": "normal",
                         "alignment": "left",
-                        "type_preset": "rte"
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
                       },
                       "blocks": {}
                     }
@@ -414,25 +402,65 @@
                   "block_order": [
                     "text_care"
                   ]
+                },
+                "row_shipping": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "Spedizione e lotto di tintura",
+                    "open_by_default": false,
+                    "icon": "truck",
+                    "width": 20
+                  },
+                  "blocks": {
+                    "text_shipping": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>Se ordini più gomitoli dello stesso colore cerchiamo sempre di spedire lo stesso bagno di tintura. Puoi lasciare una nota nel carrello.</p>",
+                        "width": "100%",
+                        "max_width": "normal",
+                        "alignment": "left",
+                        "type_preset": "rte",
+                        "font": "var(--font-body--family)",
+                        "font_size": "1rem",
+                        "line_height": "normal",
+                        "letter_spacing": "normal",
+                        "case": "none",
+                        "wrap": "pretty",
+                        "text_color": "",
+                        "background": false,
+                        "background_color": "#00000026",
+                        "corner_radius": 0,
+                        "padding-block-start": 0,
+                        "padding-block-end": 0,
+                        "padding-inline-start": 0,
+                        "padding-inline-end": 0
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "text_shipping"
+                  ]
                 }
               },
               "block_order": [
-                "row_contents",
-                "row_tutorials",
-                "row_shipping",
-                "row_care"
+                "row_yarn_specs",
+                "row_care",
+                "row_shipping"
               ]
             }
           },
           "block_order": [
-            "group_header",
-            "sf_kit_specs",
-            "divider_sf",
-            "variant_picker_sf",
-            "buy_buttons_sf",
-            "sf_pdp_trust",
-            "text_description",
-            "accordion_kit_details"
+            "group_icgrde",
+            "ky_yarn_specs",
+            "divider_VJhene",
+            "variant_picker_R3rGDr",
+            "product_inventory",
+            "buy_buttons_eYQEYi",
+            "ky_yarn_calculator",
+            "ky_pdp_extras",
+            "text_aEtTtq",
+            "accordion_yarn_details"
           ]
         }
       },
@@ -448,62 +476,166 @@
         "padding-block-end": 56
       }
     },
-    "sf_pdp_reviews": {
-      "type": "sf-reviews-showcase",
+    "1797017694c95699e4": {
+      "type": "_blocks",
       "blocks": {
-        "rev_1": {
+        "judge_me_reviews_review_widget_gpJ8M6": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "review_data": "sample_data",
+            "max_width": 1200,
+            "show_shop_reviews": false,
+            "empty_state": "empty_widget"
+          }
+        }
+      },
+      "block_order": [
+        "judge_me_reviews_review_widget_gpJ8M6"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "ky_pdp_reviews": {
+      "type": "ky-pdp-reviews",
+      "blocks": {
+        "rev_ombretta": {
           "type": "review",
           "settings": {
-            "author": "Giulia R.",
-            "title": "Primo amigurumi finito in due sere",
-            "quote": "Partivo da zero e temevo di bloccarmi sull'anello magico. Trovarlo già avviato nella busta mi ha permesso di finire il lavoro in due sere.",
+            "author": "Ombretta",
+            "title": "L'eccellenza",
+            "quote": "Veronica e Martina, due ragazze fantastiche: tanta disponibilità per qualsiasi domanda. E poi non parliamo dei filati, come dicono loro DA PAURA. Fantastici colori, filati con consistenza ottima. Brave ragazze, continuate così.",
             "rating": 5
           }
         },
-        "rev_2": {
+        "rev_lara": {
           "type": "review",
           "settings": {
-            "author": "Marco T.",
-            "title": "Video chiari anche per mancini",
-            "quote": "I punti con questo filo tubolare si vedono bene e si disfano senza sfilacciare nulla.",
+            "author": "Lara",
+            "title": "Eccellenti in tutto",
+            "quote": "Ho provato quasi tutti i filati Knit your SELF e posso dire che, oltre ad essere belli, ricercati e mai banali, la qualità non delude mai. Il valore aggiunto sono Martina e Veronica, gentilissime, velocissime e sempre pronte a supportarti.",
             "rating": 5
           }
         },
-        "rev_3": {
+        "rev_vany": {
           "type": "review",
           "settings": {
-            "author": "Chiara B.",
-            "title": "Regalo completo con tutto nella busta",
-            "quote": "Dentro la busta c'è tutto l'occorrente già dosato, non serve comprare accessori extra.",
+            "author": "Vany_crochet",
+            "title": "Cordino fucsia",
+            "quote": "Ho acquistato il cordino fucsia per realizzare una borsa e devo dire che è ottimo e si lavora benissimo. Hanno filati di ottima qualità e le ragazze sono molto disponibili. Lo straconsiglio, ormai mi affido a loro per comprare filati.",
+            "rating": 5
+          }
+        },
+        "rev_barboncino": {
+          "type": "review",
+          "settings": {
+            "author": "Il barboncino creativo",
+            "title": "Serietà",
+            "quote": "Vero e Marti super adorabili e professionali. Sempre pronte ad aiutare in qualsiasi momento. Ho avuto bisogno e loro mi hanno subito aiutato. Grazie di cuore!",
+            "rating": 5
+          }
+        },
+        "rev_sonia": {
+          "type": "review",
+          "settings": {
+            "author": "Sonia",
+            "title": "Spedizione e qualità",
+            "quote": "Martina e Veronica sono meravigliose e sempre disponibili. I loro prodotti sono a dir poco fantastici e la velocità di consegna è senza paragoni. Continuate così, ragazze!",
+            "rating": 5
+          }
+        },
+        "rev_letizia": {
+          "type": "review",
+          "settings": {
+            "author": "Letizia",
+            "title": "Filati al top",
+            "quote": "Filati stupendi e Veronica super nei suoi TikTok e tutorial. La mia rafia è stupenda!",
+            "rating": 5
+          }
+        },
+        "rev_erika": {
+          "type": "review",
+          "settings": {
+            "author": "Erika",
+            "title": "Filati per borse spettacolari",
+            "quote": "Ho preso dei filati per borse spettacolari: le ragazze sono disponibilissime e la spedizione è super veloce. Consigliatissima!",
+            "rating": 5
+          }
+        },
+        "rev_nicoletta": {
+          "type": "review",
+          "settings": {
+            "author": "Nicoletta",
+            "title": "Tutto eccellente",
+            "quote": "Martina e Veronica carinissime, preparate e disponibili. I filati top, tutto eccellente, grazie mille.",
+            "rating": 5
+          }
+        },
+        "rev_orietta": {
+          "type": "review",
+          "settings": {
+            "author": "Orietta",
+            "title": "Qualità bellissima",
+            "quote": "La qualità dei filati è davvero bella. Veronica è gentilissima e disponibile nel risponderti.",
             "rating": 5
           }
         }
       },
       "block_order": [
-        "rev_1",
-        "rev_2",
-        "rev_3"
+        "rev_ombretta",
+        "rev_lara",
+        "rev_vany",
+        "rev_barboncino",
+        "rev_sonia",
+        "rev_letizia",
+        "rev_erika",
+        "rev_nicoletta",
+        "rev_orietta"
       ],
+      "disabled": true,
       "settings": {
-        "eyebrow": "Prime creazioni",
-        "heading": "Chi ha completato questo kit",
-        "subheading": "Esperienze di chi partiva da zero",
-        "rating_score": "",
-        "show_rating_summary": false,
-        "show_verified_badge": false,
-        "initial_visible": 3,
-        "padding-block-start": 64,
+        "eyebrow": "Recensioni verificate",
+        "heading": "Cosa dicono le clienti",
+        "subheading": "Opinioni reali delle clienti raccolte su knityourself.com",
+        "rating_score": "5,0",
+        "initial_visible": 6,
+        "padding-block-start": 56,
         "padding-block-end": 64
       }
     },
-    "product_recommendations_sf": {
+    "product_recommendations_qggXJq": {
       "type": "product-recommendations",
       "blocks": {
-        "text_header": {
+        "text_cbcgyb": {
           "type": "text",
           "name": "t:names.header",
           "settings": {
-            "text": "<h3>Altri kit per iniziare</h3>",
+            "text": "<h3>Potrebbe piacerti anche</h3>",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
@@ -537,13 +669,13 @@
             "border_opacity": 100,
             "border_color": "#e7dfd8",
             "border_radius": 12,
-            "padding-block-start": 16,
-            "padding-block-end": 16,
-            "padding-inline-start": 16,
-            "padding-inline-end": 16
+            "padding-block-start": 12,
+            "padding-block-end": 14,
+            "padding-inline-start": 12,
+            "padding-inline-end": 12
           },
           "blocks": {
-            "product_card_gallery_sf": {
+            "product_card_gallery_DNizbJ": {
               "type": "_product-card-gallery",
               "name": "t:names.product_card_media",
               "settings": {
@@ -573,7 +705,7 @@
               },
               "blocks": {}
             },
-            "product_title_rec": {
+            "product_title_M7MJkb": {
               "type": "product-title",
               "name": "t:names.product_title",
               "settings": {
@@ -598,7 +730,7 @@
               },
               "blocks": {}
             },
-            "price_rec": {
+            "price_gLWgA6": {
               "type": "price",
               "settings": {
                 "show_sale_price_first": true,
@@ -622,15 +754,15 @@
             }
           },
           "block_order": [
-            "product_card_gallery_sf",
+            "product_card_gallery_DNizbJ",
             "swatches_rec",
-            "product_title_rec",
-            "price_rec"
+            "product_title_M7MJkb",
+            "price_gLWgA6"
           ]
         }
       },
       "block_order": [
-        "text_header"
+        "text_cbcgyb"
       ],
       "name": "t:names.product_recommendations",
       "settings": {
@@ -642,20 +774,21 @@
         "columns": 4,
         "mobile_columns": "2",
         "columns_gap": 20,
-        "rows_gap": 24,
+        "rows_gap": 32,
         "icons_style": "arrow",
         "icons_shape": "none",
         "section_width": "page-width",
         "gap": 28,
-        "background_color": "#FFF6EE",
-        "padding-block-start": 56,
-        "padding-block-end": 56
+        "background_color": "#f4eff8",
+        "padding-block-start": 64,
+        "padding-block-end": 64
       }
     }
   },
   "order": [
     "main",
-    "sf_pdp_reviews",
-    "product_recommendations_sf"
+    "1797017694c95699e4",
+    "ky_pdp_reviews",
+    "product_recommendations_qggXJq"
   ]
 }

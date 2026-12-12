@@ -19,7 +19,8 @@
       , {{ powered_by_link }}
     {%- endif -%}
   </span>
-  {% render 'dv-footer-logo', id_suffix: block.id %}
+  <span class="footer-utilities__sep" aria-hidden="true">&middot;</span>
+  {% render 'dv-footer-logo', id_suffix: block.id, label: 'Powered by' %}
 </div>
 
 {% stylesheet %}
@@ -28,8 +29,13 @@
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: var(--gap-sm);
+    gap: 4px 6px;
     color: var(--color-utilities, var(--color-foreground-muted));
+  }
+
+  .footer-utilities__sep {
+    opacity: 0.45;
+    user-select: none;
   }
 
   @media screen and (min-width: 750px) {

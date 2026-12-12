@@ -1,0 +1,1527 @@
+{% comment %}
+  Section contract: Editorial Tactile Pop 4-column horizontal product carousel
+  with Plus Jakarta Sans typography, DM Sans tabular metadata, 12px card framing,
+  circular swatch selectors synced to Quick Add, compact touch Quick Add,
+  and real sale/tutorial badge.
+  @example
+  Configure in templates/index.json for I PIÙ AMATI and KIT CON VIDEO TUTORIAL carousels.
+{% endcomment %}
+
+<script src="{{ 'ky-gv.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign curated_products = section.settings.products
+  assign section_collection = section.settings.collection
+  assign filter_tag_down = section.settings.filter_tag | downcase | strip
+  assign raw_view_all_url = section.settings.view_all_url | strip
+  assign using_curated = false
+  assign using_fallback_catalog = false
+  assign active_collection = blank
+
+  if raw_view_all_url == '/collections/kit-completi' and collections['kit-completi'] == blank
+    assign raw_view_all_url = blank
+  endif
+
+  assign resolved_view_all_url = raw_view_all_url
+  assign resolved_kits_col = blank
+  if filter_tag_down == 'kit'
+    capture resolved_kits_handle
+      render 'ky-collection-resolver', slot: 'kits', return: 'handle'
+    endcapture
+    assign resolved_kits_handle = resolved_kits_handle | strip
+    if resolved_kits_handle != blank
+      assign resolved_kits_col = collections[resolved_kits_handle]
+    endif
+    if resolved_view_all_url == blank
+      if resolved_kits_col != blank
+        assign resolved_view_all_url = resolved_kits_col.url
+      else
+        assign resolved_view_all_url = routes.all_products_collection_url
+      endif
+    endif
+  endif
+
+  if curated_products != blank and curated_products.size > 0
+    assign source_products = curated_products
+    assign using_curated = true
+    if section_collection != blank
+      assign active_collection = section_collection
+      assign view_all_url = section_collection.url
+    elsif resolved_view_all_url != blank
+      assign view_all_url = resolved_view_all_url
+      if resolved_kits_col != blank
+        assign active_collection = resolved_kits_col
+      endif
+    else
+      assign view_all_url = routes.all_products_collection_url
+    endif
+  elsif section_collection != blank and section_collection.products_count > 0
+    assign source_products = section_collection.products
+    assign active_collection = section_collection
+    assign view_all_url = section_collection.url
+  elsif resolved_kits_col != blank and resolved_kits_col.products_count > 0
+    assign source_products = resolved_kits_col.products
+    assign active_collection = resolved_kits_col
+    assign view_all_url = resolved_view_all_url | default: resolved_kits_col.url
+  else
+    assign source_products = collections['all'].products
+    assign view_all_url = resolved_view_all_url | default: routes.all_products_collection_url
+    assign using_fallback_catalog = true
+  endif
+
+  assign matched_count = 0
+  if using_fallback_catalog and filter_tag_down != ''
+    for candidate in source_products
+      if candidate.available == false or candidate.featured_media == blank
+        continue
+      endif
+      assign candidate_tags = candidate.tags | join: ',' | downcase
+      assign candidate_is_match = false
+      if candidate_tags contains filter_tag_down
+        assign candidate_is_match = true
+      elsif filter_tag_down == 'kit'
+        assign cand_title_down = candidate.title | downcase
+        assign cand_type_down = candidate.type | downcase
+        if cand_title_down contains 'kit' or cand_type_down contains 'kit' or candidate.metafields.custom.kit_sizes.value != blank or candidate.metafields.custom.kit_components.value != blank or candidate.metafields.custom.kit_products.value != blank
+          assign candidate_is_match = true
+        endif
+      endif
+      if candidate_is_match
+        assign matched_count = matched_count | plus: 1
+      endif
+    endfor
+  endif
+
+  assign products_limit = section.settings.products_limit | default: 8
+  assign fallback_offset = section.settings.fallback_offset | default: 0
+  if using_curated or active_collection != blank or matched_count > 0
+    assign active_offset = 0
+  else
+    assign valid_count = 0
+    if using_fallback_catalog
+      for candidate in source_products
+        if candidate.available and candidate.featured_media != blank
+          assign valid_count = valid_count | plus: 1
+        endif
+      endfor
+    else
+      assign valid_count = source_products.size
+    endif
+
+    assign active_offset = fallback_offset
+    if valid_count <= active_offset
+      assign active_offset = 0
+    endif
+  endif
+%}
+
+<section
+  id="ky-gv-carousel-{{ section.id }}"
+  class="ky-gv-carousel-section spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %} --ky-card-ratio: {{ section.settings.image_ratio | default: '1 / 1' }};"
+  aria-labelledby="ky-gv-carousel-heading-{{ section.id }}"
+>
+  <div class="ky-gv-carousel-section__inner">
+    <div class="ky-gv-carousel-section__header" data-ky-reveal>
+      <div class="ky-gv-carousel-section__title-wrap">
+        {%- if section.settings.index_label != blank -%}
+          <span class="ky-gv-carousel-section__index">{{ section.settings.index_label | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 id="ky-gv-carousel-heading-{{ section.id }}" class="ky-gv-carousel-section__heading">
+            {{ section.settings.heading | escape }}
+          </h2>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.view_all_label != blank -%}
+        <a href="{{ view_all_url }}" class="ky-gv-carousel-section__cta" data-ky-magnetic="4">
+          {{ section.settings.view_all_label | escape }}{% if active_collection != blank and active_collection.products_count > 0 %} ({{ active_collection.products_count }}){% endif %}
+        </a>
+      {%- endif -%}
+    </div>
+
+    <ky-gv-carousel class="ky-gv-carousel">
+      <div class="ky-gv-carousel__viewport">
+        {%- assign carousel_aria = section.settings.heading -%}
+        {%- if carousel_aria == blank -%}
+          {%- assign carousel_aria = 'ky.carousel_products_aria' | t -%}
+        {%- endif -%}
+        <div
+          class="ky-gv-carousel__track"
+          data-ky-gv-track
+          tabindex="0"
+          role="region"
+          aria-label="{{ carousel_aria | escape }}"
+        >
+          {%- if source_products.size > 0 -%}
+            {%- assign rendered_count = 0 -%}
+            {%- for product in source_products offset: active_offset -%}
+              {%- if using_fallback_catalog -%}
+                {%- if product.available == false or product.featured_media == blank -%}
+                  {%- continue -%}
+                {%- endif -%}
+              {%- endif -%}
+              {%- if matched_count > 0 -%}
+                {%- assign product_tags_down = product.tags | join: ',' | downcase -%}
+                {%- assign product_is_match = false -%}
+                {%- if product_tags_down contains filter_tag_down -%}
+                  {%- assign product_is_match = true -%}
+                {%- elsif filter_tag_down == 'kit' -%}
+                  {%- assign prod_title_down = product.title | downcase -%}
+                  {%- assign prod_type_down = product.type | downcase -%}
+                  {%- if prod_title_down contains 'kit' or prod_type_down contains 'kit' or product.metafields.custom.kit_sizes.value != blank or product.metafields.custom.kit_components.value != blank or product.metafields.custom.kit_products.value != blank -%}
+                    {%- assign product_is_match = true -%}
+                  {%- endif -%}
+                {%- endif -%}
+                {%- unless product_is_match -%}
+                  {%- continue -%}
+                {%- endunless -%}
+              {%- endif -%}
+              {%- if rendered_count >= products_limit -%}
+                {%- break -%}
+              {%- endif -%}
+
+              {% liquid
+                assign is_kit_builder = false
+                assign kit_source_mode = blank
+                assign init_size_entry = blank
+                assign kit_sizes_entries = product.metafields.custom.kit_sizes.value
+                assign kit_comp_entries = product.metafields.custom.kit_components.value
+                assign kit_meta_list = product.metafields.custom.kit_products.value
+
+                assign card_available = product.available
+                assign kit_carousel_fallback_media = blank
+                assign kit_builder_swatch_product = blank
+                assign kit_card_price = 0
+                assign kit_card_price_min = 0
+                assign kit_card_price_max = 0
+
+                if kit_sizes_entries != blank
+                  assign first_valid_size = blank
+                  assign ks_min_val = nil
+                  assign ks_max_val = nil
+                  for ks in kit_sizes_entries
+                    assign ks_comps = ks.components.value
+                    if ks_comps == blank
+                      continue
+                    endif
+                    assign size_alloc_str = '|'
+                    assign size_all_ok = true
+                    assign ks_price = 0
+                    assign ks_valid_cnt = 0
+                    for kc in ks_comps
+                      assign kcp = kc.product.value
+                      if kcp == blank or kcp.variants.size == 0
+                        continue
+                      endif
+                      assign ks_valid_cnt = ks_valid_cnt | plus: 1
+                      assign kcq = kc.quantity.value | default: 1 | plus: 0
+                      if kcq < 1
+                        assign kcq = 1
+                      endif
+                      assign kcv_init = blank
+                      for kv in kcp.variants
+                        assign kv_used = 0
+                        assign kv_needle = '|' | append: kv.id | append: ':'
+                        if size_alloc_str contains kv_needle
+                          assign kv_parts = size_alloc_str | split: kv_needle
+                          for ap in kv_parts offset: 1
+                            assign anum = ap | split: '|' | first | plus: 0
+                            assign kv_used = kv_used | plus: anum
+                          endfor
+                        endif
+                        assign kv_req = kv_used | plus: kcq
+                        assign kv_ok = kv.available
+                        if kv_ok and kv.inventory_management == 'shopify' and kv.inventory_policy == 'deny'
+                          if kv.inventory_quantity < kv_req
+                            assign kv_ok = false
+                          endif
+                        endif
+                        if kv_ok
+                          assign kcv_init = kv
+                          break
+                        endif
+                      endfor
+                      if kcv_init != blank
+                        assign size_alloc_str = size_alloc_str | append: kcv_init.id | append: ':' | append: kcq | append: '|'
+                      else
+                        assign size_all_ok = false
+                        assign kcv_init = kcp.selected_or_first_available_variant | default: kcp.variants.first
+                      endif
+                      assign kc_line = kcv_init.price | times: kcq
+                      assign ks_price = ks_price | plus: kc_line
+                    endfor
+                    if ks_valid_cnt > 0
+                      if first_valid_size == blank
+                        assign first_valid_size = ks
+                      endif
+                      if size_all_ok and init_size_entry == blank
+                        assign init_size_entry = ks
+                      endif
+                      if ks_price > 0
+                        if ks_min_val == nil or ks_price < ks_min_val
+                          assign ks_min_val = ks_price
+                        endif
+                        if ks_max_val == nil or ks_price > ks_max_val
+                          assign ks_max_val = ks_price
+                        endif
+                      endif
+                    endif
+                  endfor
+                  if init_size_entry == blank and first_valid_size != blank
+                    assign init_size_entry = first_valid_size
+                  endif
+                  if init_size_entry != blank
+                    assign kit_source_mode = 'sizes'
+                    assign is_kit_builder = true
+                    if ks_min_val != nil
+                      assign kit_card_price = ks_min_val
+                      assign kit_card_price_min = ks_min_val
+                      assign kit_card_price_max = ks_max_val
+                    endif
+                  endif
+                endif
+
+                if is_kit_builder == false and kit_comp_entries != blank
+                  for ke in kit_comp_entries
+                    if ke.product.value != blank and ke.product.value.variants.size > 0
+                      assign kit_source_mode = 'components'
+                      assign is_kit_builder = true
+                      break
+                    endif
+                  endfor
+                endif
+
+                if is_kit_builder == false and kit_meta_list != blank
+                  assign kit_meta_count = 0
+                  for km in kit_meta_list
+                    if km != blank and km.variants.size > 0
+                      assign kit_meta_count = kit_meta_count | plus: 1
+                    endif
+                  endfor
+                  if kit_meta_count > 0
+                    assign kit_qtys_check = product.metafields.custom.kit_quantities.value | default: '' | strip
+                    if product.has_only_default_variant or kit_qtys_check != blank
+                      assign kit_source_mode = 'products'
+                      assign is_kit_builder = true
+                    endif
+                  endif
+                endif
+
+                if is_kit_builder
+                  assign kit_iter = kit_meta_list
+                  if kit_source_mode == 'sizes'
+                    assign kit_iter = init_size_entry.components.value
+                  elsif kit_source_mode == 'components'
+                    assign kit_iter = kit_comp_entries
+                  endif
+                  assign kit_qtys_norm = product.metafields.custom.kit_quantities.value | default: '' | strip | replace: ';', ',' | replace: '/', ','
+                  assign kit_qtys_arr = kit_qtys_norm | split: ','
+                  assign kit_alloc_str = '|'
+                  assign kit_all_available = true
+                  assign kit_valid_components = 0
+                  assign kit_iter_price = 0
+
+                  for kit_row in kit_iter
+                    if kit_source_mode == 'sizes' or kit_source_mode == 'components'
+                      assign comp_product = kit_row.product.value
+                      assign comp_qty = kit_row.quantity.value | default: 1 | plus: 0
+                    else
+                      assign comp_product = kit_row
+                      assign comp_qty = kit_qtys_arr[forloop.index0] | default: '1' | strip | plus: 0
+                    endif
+                    if comp_product == blank or comp_product.variants.size == 0
+                      continue
+                    endif
+                    assign kit_valid_components = kit_valid_components | plus: 1
+                    if comp_qty < 1
+                      assign comp_qty = 1
+                    endif
+
+                    assign comp_init_variant = blank
+                    for v in comp_product.variants
+                      assign v_used = 0
+                      assign v_needle = '|' | append: v.id | append: ':'
+                      if kit_alloc_str contains v_needle
+                        assign v_alloc_parts = kit_alloc_str | split: v_needle
+                        for alloc_part in v_alloc_parts offset: 1
+                          assign alloc_num = alloc_part | split: '|' | first | plus: 0
+                          assign v_used = v_used | plus: alloc_num
+                        endfor
+                      endif
+                      assign v_needed_total = v_used | plus: comp_qty
+                      assign v_ok = v.available
+                      if v_ok and v.inventory_management == 'shopify' and v.inventory_policy == 'deny'
+                        if v.inventory_quantity < v_needed_total
+                          assign v_ok = false
+                        endif
+                      endif
+                      if v_ok
+                        assign comp_init_variant = v
+                        break
+                      endif
+                    endfor
+                    if comp_init_variant != blank
+                      assign kit_alloc_str = kit_alloc_str | append: comp_init_variant.id | append: ':' | append: comp_qty | append: '|'
+                    else
+                      assign kit_all_available = false
+                      assign comp_init_variant = comp_product.selected_or_first_available_variant | default: comp_product.variants.first
+                    endif
+
+                    assign comp_line_price = comp_init_variant.price | times: comp_qty
+                    assign kit_iter_price = kit_iter_price | plus: comp_line_price
+
+                    if kit_carousel_fallback_media == blank and comp_product.featured_media != blank
+                      assign kit_carousel_fallback_media = comp_product.featured_media.preview_image
+                    endif
+                    if kit_builder_swatch_product == blank and comp_product.has_only_default_variant == false and comp_product.variants.size > 1
+                      assign comp_imgs_cnt = comp_product.variants | map: 'featured_image' | compact | size
+                      if comp_imgs_cnt > 0 or comp_product.featured_image != blank
+                        assign kit_builder_swatch_product = comp_product
+                      endif
+                    endif
+                  endfor
+                  if kit_source_mode != 'sizes'
+                    assign kit_card_price = kit_iter_price
+                  endif
+                  if kit_valid_components > 0 and kit_all_available
+                    assign card_available = true
+                  else
+                    assign card_available = false
+                  endif
+                endif
+
+                assign primary_media = product.featured_media.preview_image | default: kit_carousel_fallback_media
+                assign primary_alt = product.featured_media.alt | default: product.title | escape
+                assign secondary_media = blank
+                if product.media.size > 1
+                  assign secondary_media = product.media[1].preview_image
+                endif
+
+                assign badge_text = blank
+                if card_available == false
+                  assign badge_text = 'ky.badge_sold_out' | t
+                elsif section.settings.show_discount_badge
+                  if product.compare_at_price > product.price
+                    assign savings = product.compare_at_price | minus: product.price
+                    assign pct = savings | times: 100 | divided_by: product.compare_at_price
+                    assign badge_text = pct | append: '% OFF'
+                  else
+                    assign title_down = product.title | downcase
+                    for tag in product.tags
+                      assign t_down = tag | downcase
+                      if t_down contains 'kit'
+                        if title_down contains 'kit'
+                          assign badge_text = 'ky.spec_video_tutorial_short' | t
+                        else
+                          assign badge_text = 'Kit'
+                        endif
+                        break
+                      endif
+                    endfor
+                  endif
+                endif
+
+                assign specs_text = ''
+                assign spec_peso = product.metafields.custom.peso.value | default: product.metafields.custom.peso
+                assign spec_metraggio = product.metafields.custom.metraggio.value | default: product.metafields.custom.metraggio
+                assign spec_ferri = product.metafields.custom.ferri.value | default: product.metafields.custom.ferri
+                assign spec_uncinetto = product.metafields.custom.uncinetto.value | default: product.metafields.custom.uncinetto
+                assign spec_comp = product.metafields.custom.composizione.value | default: product.metafields.custom.composizione
+
+                if spec_peso != blank
+                  assign specs_text = specs_text | append: spec_peso | append: ' · '
+                endif
+                if spec_metraggio != blank
+                  assign specs_text = specs_text | append: spec_metraggio | append: ' · '
+                endif
+                if spec_ferri != blank
+                  assign specs_text = specs_text | append: spec_ferri | append: ' · '
+                elsif spec_uncinetto != blank
+                  assign specs_text = specs_text | append: spec_uncinetto | append: ' · '
+                endif
+                if spec_comp != blank
+                  assign specs_text = specs_text | append: spec_comp | append: ' · '
+                endif
+
+                if specs_text != ''
+                  assign specs_text = specs_text | remove_last: ' · '
+                elsif product.type != blank
+                  assign p_type_down = product.type | downcase
+                  assign p_title_down = product.title | downcase
+                  if p_type_down contains 'bors' and p_title_down contains 'scialle' or p_title_down contains 'magl' or p_title_down contains 'top' or p_title_down contains 'berrett' or p_title_down contains 'cappell' or p_title_down contains 'cardigan'
+                    unless p_title_down contains 'bors' or p_title_down contains 'bag' or p_title_down contains 'pochette'
+                      assign specs_text = 'ky.badge_kit_video' | t
+                    else
+                      assign specs_text = product.type
+                    endunless
+                  else
+                    assign specs_text = product.type
+                  endif
+                  if product.variants.size > 1
+                    assign colors_label = 'ky.colors_count' | t: count: product.variants.size
+                    assign specs_text = specs_text | append: ' · ' | append: colors_label
+                  endif
+                elsif product.variants.size > 1
+                  assign specs_text = 'ky.variants_available_count' | t: count: product.variants.size
+                endif
+
+                assign swatch_option = blank
+                assign kit_carousel_source_product = blank
+                assign kit_carousel_source_opt_key = 'option1'
+
+                for option in product.options_with_values
+                  assign opt_swatches = option.values | map: 'swatch' | compact | size
+                  if opt_swatches > 0
+                    assign swatch_option = option
+                    break
+                  endif
+                endfor
+
+                if swatch_option == blank and product.variants.size > 1
+                  for option in product.options_with_values
+                    assign opt_name_down = option.name | downcase
+                    assign opt_variant_imgs = option.values | map: 'variant' | map: 'featured_image' | compact | size
+                    if opt_variant_imgs > 0
+                      if opt_name_down contains 'color' or opt_name_down contains 'tonal' or opt_name_down contains 'variant' or product.options_with_values.size == 1
+                        assign swatch_option = option
+                        break
+                      endif
+                    endif
+                  endfor
+                endif
+
+                if swatch_option == blank and product.variants.size > 1
+                  for option in product.options_with_values
+                    assign kit_option_name = option.name | strip
+                    assign kit_option_last_char = kit_option_name | slice: -1, 1
+                    if kit_option_last_char == ')' and kit_option_name contains '('
+                      assign kit_name_parts = kit_option_name | split: '('
+                      assign kit_inner_opt_raw = kit_name_parts | last
+                      assign kit_inner_opt_len = kit_inner_opt_raw | size | minus: 1
+                      if kit_inner_opt_len > 0
+                        assign kit_inner_opt_down = kit_inner_opt_raw | slice: 0, kit_inner_opt_len | strip | downcase
+                      else
+                        assign kit_inner_opt_down = ''
+                      endif
+
+                      assign kit_suffix_len = kit_inner_opt_raw | size | plus: 1
+                      assign kit_base_len = kit_option_name | size | minus: kit_suffix_len
+                      if kit_base_len > 0
+                        assign kit_base_title = kit_option_name | slice: 0, kit_base_len | strip
+                      else
+                        assign kit_base_title = ''
+                      endif
+
+                      assign kit_src_candidate = blank
+                      if kit_base_title != blank
+                        assign kit_base_title_down = kit_base_title | downcase
+                        assign kit_base_handle = kit_base_title | handleize
+
+                        if product.metafields.custom.kit_products.value != blank
+                          for kit_meta_product in product.metafields.custom.kit_products.value
+                            assign kit_meta_title_down = kit_meta_product.title | default: '' | strip | downcase
+                            if kit_meta_title_down == kit_base_title_down or kit_meta_product.handle == kit_base_handle
+                              assign kit_src_candidate = kit_meta_product
+                              break
+                            endif
+                          endfor
+                        endif
+
+                        if kit_src_candidate == blank and kit_base_handle != blank
+                          assign kit_candidate = all_products[kit_base_handle]
+                          assign kit_candidate_title_down = kit_candidate.title | default: '' | strip | downcase
+                          if kit_candidate != blank and kit_candidate.variants.size > 0 and kit_candidate_title_down == kit_base_title_down
+                            assign kit_src_candidate = kit_candidate
+                          else
+                            assign kit_alt_handle = kit_base_handle | append: '-2'
+                            assign kit_alt_candidate = all_products[kit_alt_handle]
+                            assign kit_alt_title_down = kit_alt_candidate.title | default: '' | strip | downcase
+                            assign kit_use_alt = false
+                            if kit_alt_candidate != blank and kit_alt_candidate.variants.size > 0
+                              if kit_candidate == blank or kit_alt_title_down == kit_base_title_down
+                                assign kit_use_alt = true
+                              endif
+                            endif
+                            if kit_use_alt
+                              assign kit_src_candidate = kit_alt_candidate
+                            elsif kit_candidate != blank and kit_candidate.variants.size > 0
+                              assign kit_src_candidate = kit_candidate
+                            endif
+                          endif
+                        endif
+                      endif
+
+                      if kit_src_candidate != blank and kit_src_candidate.variants.size > 0
+                        assign kit_src_imgs = kit_src_candidate.variants | map: 'featured_image' | compact | size
+                        if kit_src_imgs > 0 or kit_src_candidate.featured_image != blank
+                          assign kit_carousel_source_product = kit_src_candidate
+                          assign kit_matched_opt_key = blank
+                          assign kit_fallback_opt_key = blank
+                          for src_opt in kit_carousel_source_product.options_with_values
+                            assign src_opt_down = src_opt.name | strip | downcase
+                            if kit_inner_opt_down != blank and src_opt_down == kit_inner_opt_down
+                              assign kit_matched_opt_key = 'option' | append: src_opt.position
+                              break
+                            elsif kit_fallback_opt_key == blank
+                              if src_opt_down == 'colore' or src_opt_down == 'color' or src_opt_down == 'colour'
+                                assign kit_fallback_opt_key = 'option' | append: src_opt.position
+                              endif
+                            endif
+                          endfor
+                          assign kit_carousel_source_opt_key = kit_matched_opt_key | default: kit_fallback_opt_key | default: 'option1'
+                          assign swatch_option = option
+                          break
+                        endif
+                      endif
+                    endif
+                  endfor
+                endif
+              %}
+
+              <product-card
+                class="ky-gv-card"
+                data-product-id="{{ product.id }}"
+                data-ky-gv-card
+                data-ky-reveal="scale"
+                style="
+                  --ky-delay: {{ rendered_count | modulo: 4 | times: 60 }}ms;
+                  --quick-add-display: flex;
+                  --quick-add-mobile-display: flex;
+                  --quick-add-mobile-opacity: 1;
+                  --border-radius: 9999px;
+                  --padding-inline-end: 0px;
+                  --padding-block-end: 0px;
+                "
+              >
+                <div class="ky-gv-card__media{% if section.settings.image_fit != 'cover' %} ky-gv-card__media--contain{% endif %}">
+                  {%- if badge_text != blank -%}
+                    <span class="ky-gv-card__badge">{{ badge_text | escape }}</span>
+                  {%- endif -%}
+
+                  <a
+                    href="{{ product.url }}"
+                    class="ky-gv-card__link"
+                    ref="productCardLink"
+                    aria-label="{{ product.title | escape }}"
+                  >
+                    {%- if primary_media != blank -%}
+                      {{
+                        primary_media
+                        | image_url: width: 900
+                        | image_tag:
+                          width: primary_media.width,
+                          height: primary_media.height,
+                          widths: '240, 360, 540, 720, 900',
+                          sizes: '(min-width: 1000px) 23vw, 48vw',
+                          loading: 'lazy',
+                          class: 'ky-gv-card__img ky-gv-card__img--primary',
+                          data-ky-gv-primary: 'true',
+                          alt: primary_alt
+                      }}
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag: 'ky-gv-card__img ky-gv-card__img--primary' }}
+                    {%- endif -%}
+
+                    {%- if secondary_media != blank -%}
+                      {{
+                        secondary_media
+                        | image_url: width: 900
+                        | image_tag:
+                          width: secondary_media.width,
+                          height: secondary_media.height,
+                          widths: '240, 360, 540, 720, 900',
+                          sizes: '(min-width: 1000px) 23vw, 48vw',
+                          loading: 'lazy',
+                          class: 'ky-gv-card__img ky-gv-card__img--secondary',
+                          alt: ''
+                      }}
+                    {%- endif -%}
+                  </a>
+
+                  {%- if card_available -%}
+                    <div class="ky-gv-card__quick-add">
+                      {% render 'quick-add', product: product, section_id: section.id %}
+                    </div>
+                  {%- endif -%}
+                </div>
+
+                <div class="ky-gv-card__info">
+                  <div class="ky-gv-card__row">
+                    <a href="{{ product.url }}" class="ky-gv-card__title">{{ product.title | escape }}</a>
+                    <div class="ky-gv-card__price">
+                      {%- if is_kit_builder and kit_card_price > 0 -%}
+                        {%- if kit_source_mode == 'sizes' and kit_card_price_max > kit_card_price_min -%}
+                          <span>{{ kit_card_price_min | money }} &ndash; {{ kit_card_price_max | money }}</span>
+                        {%- else -%}
+                          <span>{{ kit_card_price | money }}</span>
+                        {%- endif -%}
+                      {%- else -%}
+                        <span>{{ product.price | money }}</span>
+                        {%- if product.compare_at_price > product.price -%}
+                          <s class="ky-gv-card__compare">{{ product.compare_at_price | money }}</s>
+                        {%- endif -%}
+                      {%- endif -%}
+                    </div>
+                  </div>
+
+                  {%- if specs_text != blank -%}
+                    <div class="ky-gv-card__spec">{{ specs_text | escape }}</div>
+                  {%- endif -%}
+
+                  {%- if swatch_option != blank -%}
+                    <div class="ky-gv-card__controls">
+                      <div class="ky-gv-card__swatches" role="group" aria-label="{{ swatch_option.name | escape }}">
+                        {%- for value in swatch_option.values limit: 6 -%}
+                          {% liquid
+                            assign swatch_style = ''
+                            if value.swatch.image != blank
+                              assign swatch_img_url = value.swatch.image | image_url: width: 64
+                              assign swatch_style = 'background-image: url(' | append: swatch_img_url | append: '); background-size: cover; background-position: center;'
+                            elsif value.swatch.color != blank
+                              assign swatch_style = 'background-color: ' | append: value.swatch.color | append: ';'
+                            elsif value.variant.featured_image != blank
+                              assign swatch_img_url = value.variant.featured_image | image_url: width: 64
+                              assign swatch_style = 'background-image: url(' | append: swatch_img_url | append: '); background-size: cover; background-position: center;'
+                            endif
+                            assign variant_img_url = ''
+                            if value.variant.featured_image != blank
+                              assign variant_img_url = value.variant.featured_image | image_url: width: 720
+                            endif
+
+                            if swatch_style == '' and kit_carousel_source_product != blank
+                              assign target_val_exact = value.name | strip
+                              assign target_val_down = target_val_exact | downcase
+                              assign kit_swatch_img = blank
+
+                              for src_v in kit_carousel_source_product.variants
+                                assign src_v_val = src_v[kit_carousel_source_opt_key] | strip
+                                if src_v_val == target_val_exact and src_v.featured_image != blank
+                                  assign kit_swatch_img = src_v.featured_image
+                                  break
+                                endif
+                              endfor
+
+                              if kit_swatch_img == blank
+                                for src_v in kit_carousel_source_product.variants
+                                  assign src_v_val_down = src_v[kit_carousel_source_opt_key] | strip | downcase
+                                  if src_v_val_down == target_val_down and src_v.featured_image != blank
+                                    assign kit_swatch_img = src_v.featured_image
+                                    break
+                                  endif
+                                endfor
+                              endif
+
+                              if kit_swatch_img == blank
+                                assign kit_swatch_img = kit_carousel_source_product.featured_image
+                              endif
+
+                              if kit_swatch_img != blank
+                                assign swatch_img_url = kit_swatch_img | image_url: width: 64
+                                assign swatch_style = 'background-image: url(' | append: swatch_img_url | append: '); background-size: cover; background-position: center;'
+                                assign variant_img_url = kit_swatch_img | image_url: width: 720
+                              endif
+                            endif
+                          %}
+                          {%- if swatch_style != '' -%}
+                            <button
+                              type="button"
+                              class="ky-gv-card__swatch{% if forloop.first %} is-active{% endif %}"
+                              style="{{ swatch_style }}"
+                              data-ky-gv-swatch
+                              data-variant-id="{{ value.variant.id }}"
+                              data-variant-available="{{ value.variant.available }}"
+                              {% if variant_img_url != blank %}
+                                data-variant-image="{{ variant_img_url }}"
+                              {% endif %}
+                              aria-label="{{ value.name | escape }}"
+                              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                              title="{{ value.name | escape }}"
+                            ></button>
+                          {%- endif -%}
+                        {%- endfor -%}
+                        {%- if swatch_option.values.size > 6 -%}
+                          <span class="ky-gv-card__swatch-more">+{{ swatch_option.values.size | minus: 6 }}</span>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  {%- elsif kit_builder_swatch_product != blank -%}
+                    <div class="ky-gv-card__controls">
+                      <div class="ky-gv-card__swatches" role="group" aria-label="{{ kit_builder_swatch_product.title | escape }}">
+                        {%- for comp_v in kit_builder_swatch_product.variants limit: 6 -%}
+                          {%- liquid
+                            assign kb_swatch_img = comp_v.featured_image | default: kit_builder_swatch_product.featured_image
+                            assign kb_swatch_style = ''
+                            assign kb_variant_img_url = ''
+                            if kb_swatch_img != blank
+                              assign kb_swatch_img_url = kb_swatch_img | image_url: width: 64
+                              assign kb_swatch_style = 'background-image: url(' | append: kb_swatch_img_url | append: '); background-size: cover; background-position: center;'
+                              assign kb_variant_img_url = kb_swatch_img | image_url: width: 720
+                            endif
+                          -%}
+                          {%- if kb_swatch_style != '' -%}
+                            <button
+                              type="button"
+                              class="ky-gv-card__swatch{% if forloop.first %} is-active{% endif %}"
+                              style="{{ kb_swatch_style }}"
+                              data-ky-gv-swatch
+                              data-variant-id="{{ comp_v.id }}"
+                              data-variant-available="{{ comp_v.available }}"
+                              {% if kb_variant_img_url != blank %}
+                                data-variant-image="{{ kb_variant_img_url }}"
+                              {% endif %}
+                              aria-label="{{ comp_v.title | escape }}"
+                              aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                              title="{{ comp_v.title | escape }}"
+                            ></button>
+                          {%- endif -%}
+                        {%- endfor -%}
+                        {%- if kit_builder_swatch_product.variants.size > 6 -%}
+                          <span class="ky-gv-card__swatch-more">+{{ kit_builder_swatch_product.variants.size | minus: 6 }}</span>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  {%- endif -%}
+                </div>
+              </product-card>
+
+              {%- assign rendered_count = rendered_count | plus: 1 -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- for i in (1..4) -%}
+              <div class="ky-gv-card" data-ky-gv-card data-ky-reveal style="--ky-delay: {{ forloop.index0 | times: 60 }}ms;">
+                <div class="ky-gv-card__media{% if section.settings.image_fit != 'cover' %} ky-gv-card__media--contain{% endif %}">
+                  {{ 'product-' | append: i | placeholder_svg_tag: 'ky-gv-card__img ky-gv-card__img--primary' }}
+                </div>
+                <div class="ky-gv-card__info">
+                  <div class="ky-gv-card__row">
+                    <span class="ky-gv-card__title">{{ 'ky.placeholder_yarn_title' | t }}</span>
+                    <div class="ky-gv-card__price"><span>&euro;24,00</span></div>
+                  </div>
+                </div>
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+
+        <button
+          type="button"
+          class="ky-gv-carousel__arrow ky-gv-carousel__arrow--prev"
+          data-ky-gv-prev
+          data-ky-magnetic="4"
+          aria-label="{{ 'accessibility.slideshow_previous' | t }}"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M12.5 5L7.5 10l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="ky-gv-carousel__arrow ky-gv-carousel__arrow--next"
+          data-ky-gv-next
+          data-ky-magnetic="4"
+          aria-label="{{ 'accessibility.slideshow_next' | t }}"
+        >
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7.5 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="ky-gv-carousel__progress" data-ky-gv-progress aria-hidden="true">
+        <span class="ky-gv-carousel__progress-fill"></span>
+      </div>
+    </ky-gv-carousel>
+  </div>
+</section>
+
+{% render 'quick-add-modal-styles' %}
+{% render 'quantity-selector-styles' %}
+{% render 'swatch-styles' %}
+{% render 'add-to-cart-button-styles' %}
+{% render 'fly-to-cart-styles' %}
+
+{% stylesheet %}
+  .ky-gv-carousel-section {
+    width: 100%;
+    padding-inline: clamp(1.25rem, 3.33vw, 3rem);
+    background-color: var(--ky-cream, #FAF7F4);
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-gv-carousel-section__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+  }
+
+  .ky-gv-carousel-section__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .ky-gv-carousel-section__title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .ky-gv-carousel-section__index {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--ky-indigo, #353768);
+    opacity: 0.72;
+  }
+
+  .ky-gv-carousel-section__heading {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(1.85rem, 3vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: var(--ky-indigo, #353768);
+  }
+
+  .ky-gv-carousel-section__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: 1.5px solid var(--ky-indigo, #353768);
+    background-color: transparent;
+    color: var(--ky-indigo, #353768);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .ky-gv-carousel-section__cta:hover {
+    background-color: var(--ky-indigo, #353768);
+    color: #ffffff;
+  }
+
+  .ky-gv-carousel-section__cta:active {
+    transform: scale(0.98);
+  }
+
+  .ky-gv-carousel-section__cta:focus-visible {
+    outline: 2px solid var(--ky-berry, #C92582);
+    outline-offset: 2px;
+  }
+
+  .ky-gv-carousel {
+    display: block;
+    position: relative;
+  }
+
+  .ky-gv-carousel__viewport {
+    position: relative;
+  }
+
+  .ky-gv-carousel__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 14px) / 2);
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-block: 4px 10px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ky-gv-carousel__track {
+      grid-auto-columns: 74%;
+    }
+  }
+
+  @media screen and (min-width: 1000px) {
+    .ky-gv-carousel__track {
+      grid-auto-columns: calc((100% - 48px) / 4);
+      gap: 16px;
+    }
+  }
+
+  .ky-gv-carousel__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ky-gv-card {
+    scroll-snap-align: start;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--ky-surface, #FFFFFF);
+    border: 1px solid var(--ky-border, #E7DFD8);
+    border-radius: var(--ky-radius-card, 12px);
+    overflow: hidden;
+    transition:
+      border-color 0.2s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      box-shadow 0.2s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .ky-gv-card:hover {
+    border-color: rgb(53 55 104 / 0.24);
+    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.08));
+  }
+
+  .ky-gv-card__media {
+    position: relative;
+    aspect-ratio: var(--ky-card-ratio, 1 / 1);
+    width: 100%;
+    overflow: hidden;
+    background-color: #ffffff;
+    border-block-end: 1px solid var(--ky-border, #E7DFD8);
+  }
+
+  .ky-gv-card__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .ky-gv-card__media--contain .ky-gv-card__link {
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  .ky-gv-card__link:focus-visible {
+    outline: 2px solid var(--ky-pink, #FF66C4);
+    outline-offset: -2px;
+  }
+
+  .ky-gv-card__badge {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-start: 12px;
+    z-index: 2;
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  .ky-gv-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.22s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  .ky-gv-card__media--contain .ky-gv-card__img {
+    object-fit: contain;
+  }
+
+  .ky-gv-card__img--secondary {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .ky-gv-card__media--contain .ky-gv-card__img--secondary {
+    padding: 10px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+  }
+
+  .ky-gv-card:hover .ky-gv-card__img--secondary {
+    opacity: 1;
+  }
+
+  .ky-gv-card__quick-add {
+    position: absolute;
+    inset-block-end: 10px;
+    inset-inline: 10px;
+    z-index: 3;
+    transform: translateY(calc(100% + 12px));
+    opacity: 0;
+    transition:
+      transform 0.24s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity 0.2s ease;
+  }
+
+  .ky-gv-card:is(:hover, :focus-within) .ky-gv-card__quick-add {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  @media (hover: none), (max-width: 749px) {
+    .ky-gv-card__quick-add {
+      inset-inline-start: auto;
+      inset-inline-end: 8px;
+      inset-block-end: 8px;
+      width: 38px;
+      height: 38px;
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .ky-gv-card__quick-add .quick-add {
+    position: static;
+    inset: auto;
+    pointer-events: auto;
+    width: 100%;
+  }
+
+  .ky-gv-card__quick-add .quick-add__product-form-component,
+  .ky-gv-card__quick-add .quick-add__product-form-component .shopify-product-form,
+  .ky-gv-card__quick-add add-to-cart-component {
+    height: auto;
+    width: 100%;
+    display: block;
+  }
+
+  .ky-gv-card__quick-add button.quick-add__button {
+    position: static;
+    inset: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    max-inline-size: 100%;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 0;
+    background: var(--ky-indigo, #353768);
+    color: #ffffff;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    opacity: 1;
+    backdrop-filter: none;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .ky-gv-card__quick-add [data-quick-add-button='add'] .quick-add__button--choose,
+  .ky-gv-card__quick-add [data-quick-add-button='choose'] add-to-cart-component {
+    display: none;
+  }
+
+  .ky-gv-card__quick-add button.quick-add__button:hover:not(:disabled),
+  .ky-gv-card__quick-add button.quick-add__button:focus-visible:not(:disabled) {
+    width: 100%;
+    padding: 0 16px;
+    scale: 1;
+    background: var(--ky-pink, #FF66C4);
+    color: var(--ky-indigo-deep, #262852);
+  }
+
+  .ky-gv-card__quick-add button.quick-add__button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .ky-gv-card__quick-add button.quick-add__button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: -3px;
+  }
+
+  .ky-gv-card__quick-add button.quick-add__button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .ky-gv-card__quick-add button.quick-add__button[data-added='true'] {
+    width: 100%;
+    background: var(--ky-indigo, #353768);
+    color: transparent;
+  }
+
+  .ky-gv-card__quick-add button.quick-add__button[data-added='true'] .add-to-cart__added {
+    color: #ffffff;
+  }
+
+  .ky-gv-card__quick-add .quick-add__button > .add-to-cart-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  @media (hover: none), (max-width: 749px) {
+    .ky-gv-card__quick-add button.quick-add__button,
+    .ky-gv-card__quick-add button.quick-add__button:hover:not(:disabled),
+    .ky-gv-card__quick-add button.quick-add__button:focus-visible:not(:disabled),
+    .ky-gv-card__quick-add button.quick-add__button[data-added='true'] {
+      width: 38px;
+      min-width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 9999px;
+      font-size: 0;
+      gap: 0;
+      box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.14));
+    }
+
+    .ky-gv-card__quick-add .add-to-cart-text {
+      gap: 0;
+      font-size: 0;
+    }
+
+    .ky-gv-card__quick-add .quick-add__button > .add-to-cart-icon {
+      width: 17px;
+      height: 17px;
+    }
+
+    .ky-gv-card__quick-add .add-to-cart-text__content {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+  }
+
+  .ky-gv-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.85rem 0.95rem 0.95rem;
+    flex: 1 1 auto;
+  }
+
+  .ky-gv-card__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .ky-gv-card__title {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ky-indigo, #353768);
+    text-decoration: none;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ky-gv-card__title:hover {
+    color: var(--ky-berry, #C92582);
+  }
+
+  .ky-gv-card__price {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    flex-shrink: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ky-indigo, #353768);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ky-gv-card__compare {
+    color: rgb(53 55 104 / 0.45);
+    font-weight: 400;
+  }
+
+  .ky-gv-card__spec {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.6875rem;
+    line-height: 1.35;
+    color: rgb(53 55 104 / 0.62);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ky-gv-card__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-start: auto;
+    padding-block-start: 0.35rem;
+  }
+
+  .ky-gv-card__swatches {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .ky-gv-card__swatch {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 9999px;
+    border: 1px solid rgb(53 55 104 / 0.25);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .ky-gv-card__swatch:hover,
+  .ky-gv-card__swatch[aria-pressed='true'],
+  .ky-gv-card__swatch.is-active {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--ky-indigo, #353768);
+  }
+
+  .ky-gv-card__swatch:focus-visible {
+    outline: 2px solid var(--ky-pink, #FF66C4);
+    outline-offset: 2px;
+  }
+
+  .ky-gv-card__swatch-more {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: rgb(53 55 104 / 0.65);
+    padding-inline-start: 4px;
+  }
+
+  .ky-gv-carousel__arrow {
+    position: absolute;
+    inset-block-start: 38%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    border: 1px solid var(--ky-border, #E7DFD8);
+    background-color: rgb(250 247 244 / 0.94);
+    color: var(--ky-indigo, #353768);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.1));
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ky-gv-carousel__arrow {
+      display: inline-flex;
+      opacity: 0.6;
+    }
+
+    .ky-gv-carousel__viewport:hover .ky-gv-carousel__arrow:not(:disabled),
+    .ky-gv-carousel__arrow:focus-visible:not(:disabled) {
+      opacity: 1;
+    }
+  }
+
+  .ky-gv-carousel__arrow--prev {
+    inset-inline-start: 16px;
+  }
+
+  .ky-gv-carousel__arrow--next {
+    inset-inline-end: 16px;
+  }
+
+  .ky-gv-carousel__arrow:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ky-gv-carousel__arrow svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ky-gv-carousel__progress {
+    width: 180px;
+    height: 3px;
+    margin: 1.75rem auto 0;
+    background-color: rgb(53 55 104 / 0.14);
+    border-radius: 9999px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ky-gv-carousel__progress-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: 9999px;
+    background-color: var(--ky-pink, #FF66C4);
+    transform-origin: left center;
+    transform: scaleX(var(--ky-progress, 0.35));
+    transition: transform 0.15s ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ky-gv-carousel-section__cta,
+    .ky-gv-card,
+    .ky-gv-card__img,
+    .ky-gv-card__quick-add,
+    .ky-gv-card__quick-add button.quick-add__button,
+    .ky-gv-card__swatch,
+    .ky-gv-carousel__arrow,
+    .ky-gv-carousel__progress-fill {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Carosello Editoriale KY",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "index_label",
+      "label": "Editorial index label",
+      "default": "Best seller"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "I più amati"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "Button label",
+      "default": "Vedi tutto"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Prodotti selezionati (priorità sulla collezione)",
+      "limit": 12
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:settings.collection"
+    },
+    {
+      "type": "url",
+      "id": "view_all_url",
+      "label": "Link alternativo 'Vedi tutto'"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Proporzione foto prodotto",
+      "options": [
+        { "value": "1 / 1", "label": "Quadrato (1:1)" },
+        { "value": "4 / 5", "label": "Verticale (4:5)" }
+      ],
+      "default": "1 / 1"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Adattamento foto prodotto",
+      "options": [
+        { "value": "contain", "label": "Intero centrato (consigliato per filati)" },
+        { "value": "cover", "label": "Riempi cornice" }
+      ],
+      "default": "contain"
+    },
+    {
+      "type": "text",
+      "id": "filter_tag",
+      "label": "Tag filter"
+    },
+    {
+      "type": "range",
+      "id": "fallback_offset",
+      "label": "Fallback offset",
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Numero prodotti",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "checkbox",
+      "id": "show_discount_badge",
+      "label": "Mostra badge sconto / kit / risparmio",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Carosello Editoriale KY"
+    }
+  ]
+}
+{% endschema %}

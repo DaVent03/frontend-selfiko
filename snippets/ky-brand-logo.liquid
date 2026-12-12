@@ -1,0 +1,63 @@
+{%- doc -%}
+  Renders the transparent high-resolution Knit your SELF brand logo PNG
+  for header navbar (navy SELF) and dark indigo footer (white SELF).
+
+  @param {string} [variant] - 'default' (navy SELF on cream) or 'inverse' (white SELF on dark indigo).
+  @param {string} [size] - 'header' or 'footer'.
+
+  @example
+  {% render 'ky-brand-logo', variant: 'inverse', size: 'footer' %}
+{%- enddoc -%}
+
+{% liquid
+  assign lockup_variant = variant | default: 'default'
+  assign lockup_size = size | default: 'header'
+  assign logo_asset = 'ky-logo-header.png'
+  if lockup_variant == 'inverse'
+    assign logo_asset = 'ky-logo-footer.png'
+  endif
+%}
+
+<span class="ky-brand-logo ky-brand-logo--{{ lockup_size }}">
+  <img
+    src="{{ logo_asset | asset_url }}"
+    alt="{{ shop.name | escape }}"
+    width="800"
+    height="459"
+    loading="eager"
+    {% if lockup_size == 'header' %}fetchpriority="high"{% endif %}
+    class="ky-brand-logo__img ky-brand-logo__img--{{ lockup_size }}"
+  >
+</span>
+
+{% stylesheet %}
+  .ky-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    padding-block: 2px;
+    background: transparent;
+    line-height: 0;
+    user-select: none;
+  }
+
+  .ky-brand-logo__img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .ky-brand-logo__img--header {
+    height: 44px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ky-brand-logo__img--header {
+      height: 52px;
+    }
+  }
+
+  .ky-brand-logo__img--footer {
+    height: 64px;
+  }
+{% endstylesheet %}

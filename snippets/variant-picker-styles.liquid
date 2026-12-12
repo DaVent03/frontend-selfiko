@@ -524,49 +524,55 @@
     background-color: inherit;
   }
 
-  .sf-swatch-filter {
+  .ky-swatch-filter {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 0.65rem;
     width: 100%;
   }
 
-  .sf-swatch-filter__bar {
+  .ky-swatch-filter__bar {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 0.5rem;
   }
 
-  .sf-swatch-filter__input {
+  .ky-swatch-filter__input {
     flex: 1 1 auto;
     min-width: 0;
-    padding: 8px 12px;
-    border-radius: var(--sf-radius-sm, 8px);
-    border: 1px solid var(--sf-border, #E7DFD8);
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--ky-radius-sm, 8px);
+    border: 1px solid var(--ky-border, #E7DFD8);
     background-color: #ffffff;
-    color: var(--sf-ink, #24232A);
-    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    color: var(--ky-indigo, #353768);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.875rem;
   }
 
-  .sf-swatch-filter__input:focus-visible {
-    outline: 2px solid var(--sf-ink, #24232A);
+  @media screen and (max-width: 749px) {
+    .ky-swatch-filter__input {
+      font-size: 1rem;
+    }
+  }
+
+  .ky-swatch-filter__input:focus-visible {
+    outline: 2px solid var(--ky-berry, #C92582);
     outline-offset: 1px;
   }
 
-  .sf-swatch-filter__count {
-    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+  .ky-swatch-filter__count {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
-    padding: 6px 10px;
-    border-radius: var(--sf-radius-sm, 8px);
-    background-color: var(--sf-tint, #FFF6EE);
-    color: var(--sf-ink, #24232A);
+    padding: 0.42rem 0.65rem;
+    border-radius: var(--ky-radius-sm, 8px);
+    background-color: var(--ky-lilac, #F4EFF8);
+    color: var(--ky-indigo, #353768);
     white-space: nowrap;
   }
 
-  .sf-swatch-filter__list {
+  .ky-swatch-filter__list {
     display: flex;
     flex-wrap: wrap;
     gap: var(--options-gap-swatch, 10px);
@@ -576,15 +582,15 @@
     scrollbar-width: thin;
   }
 
-  .sf-swatch-filter__list > .variant-option__button-label[hidden] {
+  .ky-swatch-filter__list > .variant-option__button-label[hidden] {
     display: none;
   }
 
-  .sf-swatch-filter__empty {
+  .ky-swatch-filter__empty {
     margin: 0;
-    font-family: var(--sf-font-sans, 'DM Sans', sans-serif);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
-    color: rgb(36 35 42 / 0.72);
+    color: rgb(53 55 104 / 0.7);
   }
 
   variant-picker .variant-option--swatches {
@@ -594,12 +600,44 @@
   }
 
   variant-picker .variant-option--swatches .swatch--variant-image {
-    border: 1px solid rgb(36 35 42 / 0.22);
+    border: 1px solid rgb(53 55 104 / 0.22);
     background-color: #ffffff;
   }
 
   .variant-option--swatches .variant-option__button-label--has-swatch:has(:checked) {
-    outline: 2px solid var(--sf-ink, #24232A);
+    outline: 2px solid var(--ky-indigo, #353768);
     outline-offset: 2px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-information--pdp variant-picker .variant-option--swatches legend {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-block-end: 8px;
+      font-size: 0.875rem;
+    }
+
+    .product-information--pdp variant-picker .variant-option--swatches .variant-option__swatch-value {
+      padding-inline-start: 2px;
+      font-weight: 600;
+      color: var(--ky-indigo, #353768);
+    }
+
+    .product-information--pdp variant-picker .ky-swatch-filter {
+      gap: 0.5rem;
+    }
+
+    .product-information--pdp variant-picker .ky-swatch-filter__input {
+      padding: 0.42rem 0.7rem;
+      font-size: 0.9375rem;
+    }
+
+    .product-information--pdp variant-picker .ky-swatch-filter__list {
+      max-height: 144px;
+      gap: 8px;
+      padding: 3px;
+    }
   }
 {% endstylesheet %}

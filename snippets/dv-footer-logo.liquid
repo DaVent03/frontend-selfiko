@@ -1,10 +1,11 @@
 {% doc %}
-  Renders the animated Davide Venturelli portfolio logo link for the footer.
+  Renders the animated Davide Venturelli portfolio credit link for the footer.
 
   @param {string} [id_suffix] - Optional unique suffix appended to the SVG mask ID
+  @param {string} [label] - Optional text prefix rendered before the logo (e.g. "Powered by")
 
   @example
-  {% render 'dv-footer-logo', id_suffix: block.id %}
+  {% render 'dv-footer-logo', id_suffix: block.id, label: 'Powered by' %}
 {% enddoc %}
 
 {% liquid
@@ -12,16 +13,20 @@
   if id_suffix != blank
     assign mask_id = mask_id | append: '-' | append: id_suffix
   endif
+  assign credit_label = label | default: 'Powered by' | strip
 %}
 
 <a
   href="https://davideventurelli.it"
   target="_blank"
   rel="noopener noreferrer"
-  aria-label="Davide Venturelli — Portfolio"
-  title="Davide Venturelli"
+  aria-label="{% if credit_label != blank %}{{ credit_label | escape }} {% endif %}Davide Venturelli"
+  title="{% if credit_label != blank %}{{ credit_label | escape }} {% endif %}Davide Venturelli"
   class="dv-footer-logo"
 >
+  {%- if credit_label != blank -%}
+    <span class="dv-footer-logo__label">{{ credit_label | escape }}</span>
+  {%- endif -%}
   <span class="dv-logo-wrapper">
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -72,13 +77,21 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
-    padding: 4px;
-    border-radius: 4px;
+    gap: 5px;
+    padding: 3px 6px;
+    border-radius: 6px;
     color: var(--color-utilities, var(--color-foreground-muted));
     text-decoration: none;
     user-select: none;
     transition: color 200ms ease, background-color 200ms ease;
+  }
+
+  .dv-footer-logo__label {
+    font-size: 0.75rem;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    opacity: 0.85;
+    transition: opacity 200ms ease;
   }
 
   .dv-footer-logo:is(:hover, :focus-visible) {
@@ -86,7 +99,12 @@
     background-color: rgb(var(--color-foreground-rgb) / var(--opacity-5));
   }
 
+  .dv-footer-logo:is(:hover, :focus-visible) .dv-footer-logo__label {
+    opacity: 1;
+  }
+
   .dv-logo-wrapper {
+    font-size: 16px;
     width: 1.55em;
     height: 1.25em;
     min-width: 1.55em;

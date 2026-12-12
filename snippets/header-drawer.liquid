@@ -105,8 +105,8 @@
           class="menu-drawer__menu has-submenu"
           role="list"
         >
-          {%- if block_settings.use_sf_curated_nav -%}
-            {% render 'sf-curated-nav', mode: 'drawer', block_settings: block_settings %}
+          {%- if block_settings.use_ky_curated_nav -%}
+            {% render 'ky-curated-nav', mode: 'drawer', block_settings: block_settings %}
           {%- comment -%}
             Handle menus with fewer than 3 levels of links
           {%- endcomment -%}
@@ -1474,7 +1474,7 @@
     font-size: var(--menu-localization-font-size);
   }
 
-  .menu-drawer__localization:has(.sf-lang-switch--drawer, .sf-lang-menu--drawer) {
+  .menu-drawer__localization:has(.ky-lang-switch--drawer, .ky-lang-menu--drawer) {
     width: 100%;
     padding-inline-end: var(--padding-xl);
     padding-block: 12px 8px;

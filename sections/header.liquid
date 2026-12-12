@@ -1177,7 +1177,7 @@
     border-radius: 12px;
     transition-property: display, opacity, translate;
     transition-duration: 180ms;
-    transition-timing-function: var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transition-timing-function: var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
     transition-behavior: allow-discrete;
     translate: 0 6px;
     opacity: 0;
@@ -1200,21 +1200,21 @@
     background-color: transparent;
   }
 
-  dropdown-localization-component:has(.sf-lang-menu) .dropdown-localization__button {
+  dropdown-localization-component:has(.ky-lang-menu) .dropdown-localization__button {
     height: 36px;
     padding-inline: 10px;
     margin-inline: 0;
     border-radius: 8px;
-    border: 1px solid var(--sf-border, #e7dfd8);
+    border: 1px solid var(--ky-border, #e7dfd8);
     font-size: 0.75rem;
     font-weight: 500;
-    transition: background-color 160ms var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: background-color 160ms var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
-  dropdown-localization-component:has(.sf-lang-menu) .dropdown-localization__button:hover,
-  dropdown-localization-component:has(.sf-lang-menu) .dropdown-localization__button[aria-expanded='true'] {
-    background-color: var(--sf-tint, #fff6ee);
-    border-color: var(--sf-border, #e7dfd8);
+  dropdown-localization-component:has(.ky-lang-menu) .dropdown-localization__button:hover,
+  dropdown-localization-component:has(.ky-lang-menu) .dropdown-localization__button[aria-expanded='true'] {
+    background-color: var(--ky-lilac, #f4eff8);
+    border-color: var(--ky-border, #e7dfd8);
   }
 
   dropdown-localization-component .country-filter {
@@ -1231,9 +1231,9 @@
   }
 
   dropdown-localization-component .localization-wrapper {
-    box-shadow: 0 8px 24px rgb(36 35 42 / 0.08);
-    border: 1px solid var(--sf-border, #e7dfd8);
-    background-color: var(--sf-cream, #faf7f4);
+    box-shadow: 0 8px 24px rgb(38 40 82 / 0.08);
+    border: 1px solid var(--ky-border, #e7dfd8);
+    background-color: var(--ky-cream, #faf7f4);
     max-height: 27.5rem;
     position: absolute;
     top: calc(100% + 8px);

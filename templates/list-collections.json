@@ -9,18 +9,18 @@
  */
 {
   "sections": {
-    "sf_collection_hero": {
-      "type": "sf-collection-hero",
+    "ky_collection_hero": {
+      "type": "ky-collection-hero",
       "settings": {
-        "eyebrow": "Collezioni Selfiko",
-        "fallback_heading": "Tutte le collezioni",
-        "fallback_description": "Esplora i kit amigurumi per principianti, i bundle risparmio e le serie speciali.",
+        "eyebrow": "Collezioni · Knit your SELF",
+        "fallback_heading": "Le Nostre Collezioni",
+        "fallback_description": "Filati, fettucce, cordini e kit completi con video tutorial.",
         "show_quick_pills": true,
         "padding-block-start": 0,
         "padding-block-end": 0
       }
     },
-    "collection_list_sf": {
+    "collection_list_Wfgh3m": {
       "type": "main-collection-list",
       "blocks": {
         "static-collection-card": {
@@ -31,7 +31,7 @@
             "placement": "below_image",
             "horizontal_alignment": "flex-start",
             "vertical_alignment": "flex-start",
-            "collection_card_gap": 12,
+            "collection_card_gap": 10,
             "background_color": "#ffffff",
             "border": "solid",
             "border_width": 1,
@@ -40,7 +40,7 @@
             "border_radius": 12
           },
           "blocks": {
-            "collection_title_sf": {
+            "collection_title_7YgBPU": {
               "type": "collection-title",
               "name": "t:names.collection_title",
               "settings": {
@@ -83,7 +83,7 @@
             }
           },
           "block_order": [
-            "collection_title_sf"
+            "collection_title_7YgBPU"
           ]
         }
       },
@@ -103,12 +103,12 @@
         "gap": 12,
         "background_color": "#faf7f4",
         "padding-block-start": 28,
-        "padding-block-end": 64
+        "padding-block-end": 72
       }
     }
   },
   "order": [
-    "sf_collection_hero",
-    "collection_list_sf"
+    "ky_collection_hero",
+    "collection_list_Wfgh3m"
   ]
 }

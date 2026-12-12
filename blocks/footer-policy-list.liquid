@@ -5,7 +5,7 @@
     assign root_prefix = routes.root_url | remove_last: '/'
   endif
 
-  assign privacy_url = settings.sf_privacy_policy_url
+  assign privacy_url = settings.ky_privacy_policy_url
   if privacy_url == blank
     if pages['privacy-policy'] != blank
       assign privacy_url = pages['privacy-policy'].url
@@ -16,7 +16,7 @@
     endif
   endif
 
-  assign cookie_url = settings.sf_cookie_policy_url
+  assign cookie_url = settings.ky_cookie_policy_url
   if cookie_url == blank
     if pages['cookie-policy'] != blank
       assign cookie_url = pages['cookie-policy'].url
@@ -50,7 +50,7 @@
 %}
 
 <ul
-  class="sf-footer-policies list-unstyled custom-typography{% if block.settings.font_size != '' %} custom-font-size{% endif %}"
+  class="ky-footer-policies list-unstyled custom-typography{% if block.settings.font_size != '' %} custom-font-size{% endif %}"
   style="
     {% render 'typography-style', preset: 'custom', settings: block.settings %}
     {% if block.settings.text_color != blank %}--color-utilities: {{ block.settings.text_color }};{% endif %}
@@ -71,13 +71,13 @@
         {%- if is_consent_item -%}
           <button
             type="button"
-            class="sf-footer-policies__btn button-unstyled"
-            data-sf-open-cookie-prefs
+            class="ky-footer-policies__btn button-unstyled"
+            data-ky-open-cookie-prefs
           >
             {{- policy.title | escape -}}
           </button>
         {%- else -%}
-          <a href="{{ policy.url }}" class="sf-footer-policies__link">
+          <a href="{{ policy.url }}" class="ky-footer-policies__link">
             {{- policy.title | escape -}}
           </a>
         {%- endif -%}
@@ -87,16 +87,16 @@
 
   {%- unless has_privacy_link -%}
     <li>
-      <a href="{{ privacy_url }}" class="sf-footer-policies__link">
-        {{ 'sf.privacy_policy_label' | t }}
+      <a href="{{ privacy_url }}" class="ky-footer-policies__link">
+        {{ 'ky.privacy_policy_label' | t }}
       </a>
     </li>
   {%- endunless -%}
 
   {%- unless has_cookie_link -%}
     <li>
-      <a href="{{ cookie_url }}" class="sf-footer-policies__link">
-        {{ 'sf.cookie_policy_label' | t }}
+      <a href="{{ cookie_url }}" class="ky-footer-policies__link">
+        {{ 'ky.cookie_policy_label' | t }}
       </a>
     </li>
   {%- endunless -%}
@@ -105,50 +105,49 @@
     <li>
       <button
         type="button"
-        class="sf-footer-policies__btn button-unstyled"
-        data-sf-open-cookie-prefs
+        class="ky-footer-policies__btn button-unstyled"
+        data-ky-open-cookie-prefs
       >
-        {{ 'sf.cookie_manage_label' | t }}
+        {{ 'ky.cookie_manage_label' | t }}
       </button>
     </li>
   {%- endunless -%}
 </ul>
 
 {% stylesheet %}
-  .sf-footer-policies {
+  .ky-footer-policies {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 8px 16px;
+    gap: 0.4rem 0.95rem;
     margin: 0;
     padding: 0;
     text-wrap: wrap;
   }
 
-  .sf-footer-policies__link,
-  .sf-footer-policies__btn {
-    color: var(--color-utilities, rgb(250 247 244 / 0.85));
+  .ky-footer-policies__link,
+  .ky-footer-policies__btn {
+    color: var(--color-utilities, rgb(250 247 244 / 0.72));
     font-size: var(--font-size, 0.75rem);
     text-transform: var(--text-transform, none);
-    text-decoration: underline;
-    text-decoration-color: rgb(250 247 244 / 0.28);
+    text-decoration: none;
     text-underline-offset: 3px;
     cursor: pointer;
-    transition:
-      color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-      text-decoration-color 0.16s var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: color 0.2s ease, opacity 0.2s ease;
   }
 
-  .sf-footer-policies__link:hover,
-  .sf-footer-policies__btn:hover {
-    color: var(--sf-orange, #ff914d);
-    text-decoration-color: var(--sf-orange, #ff914d);
+  .ky-footer-policies__link:hover,
+  .ky-footer-policies__btn:hover,
+  .ky-footer-policies__link:focus-visible,
+  .ky-footer-policies__btn:focus-visible {
+    color: var(--ky-pink, #ff66c4);
+    text-decoration: underline;
   }
 
-  .sf-footer-policies__link:focus-visible,
-  .sf-footer-policies__btn:focus-visible {
-    outline: 2px solid var(--sf-orange, #ff914d);
+  .ky-footer-policies__link:focus-visible,
+  .ky-footer-policies__btn:focus-visible {
+    outline: 2px solid var(--ky-pink, #ff66c4);
     outline-offset: 2px;
   }
 {% endstylesheet %}

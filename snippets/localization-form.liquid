@@ -241,7 +241,7 @@
     {% if show_language %}
       {% if show_country == false and localization.available_languages.size == 2 %}
         <div
-          class="sf-lang-switch sf-lang-switch--{{ localization_style }}"
+          class="ky-lang-switch ky-lang-switch--{{ localization_style }}"
           role="group"
           aria-label="{{ 'content.language' | t }}"
         >
@@ -257,7 +257,7 @@
                 value="{{ language.iso_code }}"
               {% endunless %}
               lang="{{ language.iso_code }}"
-              class="sf-lang-switch__btn{% if is_current %} is-active{% endif %}"
+              class="ky-lang-switch__btn{% if is_current %} is-active{% endif %}"
               {% if is_current %}aria-current="true"{% endif %}
               aria-label="{{ language.endonym_name | capitalize }}"
               title="{{ language.endonym_name | capitalize }}"
@@ -272,7 +272,7 @@
         </div>
       {% elsif show_country == false and localization.available_languages.size > 2 %}
         <ul
-          class="sf-lang-menu sf-lang-menu--{{ localization_style }} list-unstyled"
+          class="ky-lang-menu ky-lang-menu--{{ localization_style }} list-unstyled"
           role="list"
           aria-label="{{ 'content.language' | t }}"
         >
@@ -289,14 +289,14 @@
                   value="{{ language.iso_code }}"
                 {% endunless %}
                 lang="{{ language.iso_code }}"
-                class="sf-lang-menu__item{% if is_current %} is-active{% endif %}"
+                class="ky-lang-menu__item{% if is_current %} is-active{% endif %}"
                 {% if is_current %}aria-current="true"{% endif %}
               >
-                <span class="sf-lang-menu__check" aria-hidden="true">
+                <span class="ky-lang-menu__check" aria-hidden="true">
                   {{- 'icon-checkmark.svg' | inline_asset_content -}}
                 </span>
-                <span class="sf-lang-menu__name">{{ language.endonym_name | capitalize }}</span>
-                <span class="sf-lang-menu__code">{{ language.iso_code | slice: 0, 2 | upcase }}</span>
+                <span class="ky-lang-menu__name">{{ language.endonym_name | capitalize }}</span>
+                <span class="ky-lang-menu__code">{{ language.iso_code | slice: 0, 2 | upcase }}</span>
               </button>
             </li>
           {%- endfor -%}
@@ -648,29 +648,29 @@
     display: none;
   }
 
-  /* Selfiko Tactile Language Switch & Menu */
-  .sf-lang-switch {
+  /* Knit your SELF Tactile Language Switch & Menu (/unslop-ui-ux) */
+  .ky-lang-switch {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     padding: 4px;
     border-radius: 10px;
-    background-color: var(--sf-tint, #fff6ee);
-    border: 1px solid var(--sf-border, #e7dfd8);
-    font-family: var(--menu-localization-font, var(--sf-font-sans, 'DM Sans', sans-serif));
+    background-color: var(--ky-lilac, #f4eff8);
+    border: 1px solid var(--ky-border, #e7dfd8);
+    font-family: var(--menu-localization-font, var(--ky-font-sans, 'DM Sans', sans-serif));
   }
 
-  .sf-lang-switch--dropdown {
+  .ky-lang-switch--dropdown {
     height: 36px;
   }
 
-  .sf-lang-switch--drawer {
+  .ky-lang-switch--drawer {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
   }
 
-  .sf-lang-switch__btn {
+  .ky-lang-switch__btn {
     appearance: none;
     border: 0;
     margin: 0;
@@ -691,69 +691,69 @@
     white-space: nowrap;
     cursor: pointer;
     transition:
-      color 160ms var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-      background-color 160ms var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-      transform 140ms var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+      color 160ms var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color 160ms var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 140ms var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
-  .sf-lang-switch--drawer .sf-lang-switch__btn {
+  .ky-lang-switch--drawer .ky-lang-switch__btn {
     height: 40px;
     padding-inline: 12px;
     font-size: 0.875rem;
     letter-spacing: 0;
   }
 
-  .sf-lang-switch__btn:not(.is-active):hover {
-    color: var(--color-foreground, #24232a);
+  .ky-lang-switch__btn:not(.is-active):hover {
+    color: var(--color-foreground, #353768);
     background-color: rgb(var(--color-foreground-rgb) / 0.06);
   }
 
-  .sf-lang-switch__btn:not(.is-active):active {
+  .ky-lang-switch__btn:not(.is-active):active {
     transform: scale(0.97);
   }
 
-  .sf-lang-switch__btn.is-active {
+  .ky-lang-switch__btn.is-active {
     background-color: #ffffff;
-    color: var(--color-foreground, #24232a);
-    box-shadow: 0 1px 2px rgb(36 35 42 / 0.08);
+    color: var(--color-foreground, #353768);
+    box-shadow: 0 1px 2px rgb(38 40 82 / 0.08);
     cursor: default;
   }
 
-  .sf-lang-switch__btn:focus-visible,
-  .sf-lang-menu__item:focus-visible {
-    outline: 2px solid var(--sf-ink, #24232a);
+  .ky-lang-switch__btn:focus-visible,
+  .ky-lang-menu__item:focus-visible {
+    outline: 2px solid var(--ky-berry, #c92582);
     outline-offset: 2px;
   }
 
-  #header-component[transparent] .sf-lang-switch {
+  #header-component[transparent] .ky-lang-switch {
     background-color: rgb(var(--color-foreground-rgb) / 0.08);
     border-color: rgb(var(--color-foreground-rgb) / 0.16);
   }
 
-  #header-component[transparent] .sf-lang-switch__btn.is-active {
+  #header-component[transparent] .ky-lang-switch__btn.is-active {
     background-color: var(--color-background);
   }
 
-  .sf-lang-menu {
+  .ky-lang-menu {
     min-width: 168px;
     margin: 0;
     padding: 4px;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    font-family: var(--menu-localization-font, var(--sf-font-sans, 'DM Sans', sans-serif));
+    font-family: var(--menu-localization-font, var(--ky-font-sans, 'DM Sans', sans-serif));
   }
 
-  .sf-lang-menu--drawer {
+  .ky-lang-menu--drawer {
     min-width: 0;
     width: 100%;
     padding: 4px;
     border-radius: 12px;
-    background-color: var(--sf-cream, #faf7f4);
-    border: 1px solid var(--sf-border, #e7dfd8);
+    background-color: var(--ky-cream, #faf7f4);
+    border: 1px solid var(--ky-border, #e7dfd8);
   }
 
-  .sf-lang-menu__item {
+  .ky-lang-menu__item {
     appearance: none;
     border: 0;
     width: 100%;
@@ -761,7 +761,7 @@
     padding: 0 12px;
     border-radius: 8px;
     background-color: transparent;
-    color: var(--color-foreground, #24232a);
+    color: var(--color-foreground, #353768);
     display: grid;
     grid-template-columns: 16px minmax(0, 1fr) auto;
     align-items: center;
@@ -773,49 +773,49 @@
     line-height: 1.25;
     cursor: pointer;
     transition:
-      background-color 160ms var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-      color 160ms var(--sf-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+      background-color 160ms var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      color 160ms var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 
-  .sf-lang-menu--drawer .sf-lang-menu__item {
+  .ky-lang-menu--drawer .ky-lang-menu__item {
     min-height: 40px;
   }
 
-  .sf-lang-menu__item:not(.is-active):hover {
-    background-color: var(--sf-tint, #fff6ee);
+  .ky-lang-menu__item:not(.is-active):hover {
+    background-color: var(--ky-lilac, #f4eff8);
   }
 
-  .sf-lang-menu__item.is-active {
-    background-color: var(--sf-tint, #fff6ee);
+  .ky-lang-menu__item.is-active {
+    background-color: var(--ky-lilac, #f4eff8);
     cursor: default;
   }
 
-  .sf-lang-menu__check {
+  .ky-lang-menu__check {
     width: 16px;
     height: 16px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--color-foreground, #24232a);
+    color: var(--color-foreground, #353768);
     visibility: hidden;
   }
 
-  .sf-lang-menu__check svg {
+  .ky-lang-menu__check svg {
     width: 14px;
     height: 14px;
   }
 
-  .sf-lang-menu__item.is-active .sf-lang-menu__check {
+  .ky-lang-menu__item.is-active .ky-lang-menu__check {
     visibility: visible;
   }
 
-  .sf-lang-menu__name {
+  .ky-lang-menu__name {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .sf-lang-menu__code {
+  .ky-lang-menu__code {
     font-size: 0.75rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
@@ -823,8 +823,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sf-lang-switch__btn,
-    .sf-lang-menu__item {
+    .ky-lang-switch__btn,
+    .ky-lang-menu__item {
       transition: none;
       transform: none;
     }

@@ -19,8 +19,8 @@
 >
 
 {%- liquid
-  assign fallback_og_title = 'sf.meta_fallback_title' | t
-  assign fallback_og_description = 'sf.meta_fallback_description' | t
+  assign fallback_og_title = 'ky.meta_fallback_title' | t
+  assign fallback_og_description = 'ky.meta_fallback_description' | t
 
   assign use_fallback_title = false
   if request.page_type == 'password'
@@ -110,7 +110,7 @@
   >
 {%- else -%}
   {%- liquid
-    assign fallback_og_image_url = 'sf-og-share.jpg' | asset_url
+    assign fallback_og_image_url = 'ky-og-share.jpg' | asset_url
     unless fallback_og_image_url contains '://'
       assign fallback_og_image_url = fallback_og_image_url | prepend: 'https:'
     endunless

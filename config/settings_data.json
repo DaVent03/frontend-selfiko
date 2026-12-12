@@ -10,13 +10,14 @@
 {
   "current": {
     "logo": "",
-    "logo_height": 42,
-    "logo_height_mobile": 36,
+    "logo_height": 56,
+    "logo_height_mobile": 42,
+    "favicon": "shopify://shop_images/knit_your.png",
     "page_text_color": "{{ settings.color_palette.foreground }}",
     "type_body_font": "dm_sans_n4",
     "type_subheading_font": "dm_sans_n5",
-    "type_heading_font": "plus_jakarta_sans_n6",
-    "type_accent_font": "plus_jakarta_sans_n5",
+    "type_heading_font": "plus_jakarta_sans_n7",
+    "type_accent_font": "plus_jakarta_sans_n6",
     "type_size_paragraph": "16",
     "type_line_height_paragraph": "body-loose",
     "type_font_h1": "heading",
@@ -51,14 +52,14 @@
     "card_hover_effect": "none",
     "badge_position": "top-right",
     "badge_corner_radius": 6,
-    "badge_sale_background_color": "{{ settings.color_palette.color4 }}",
-    "badge_sale_text_color": "#b84d0e",
-    "badge_sold_out_background_color": "{{ settings.color_palette.color2 }}",
+    "badge_sale_background_color": "{{ settings.color_palette.color3 }}",
+    "badge_sale_text_color": "{{ settings.color_palette.color1 }}",
+    "badge_sold_out_background_color": "{{ settings.color_palette.color4 }}",
     "badge_sold_out_text_color": "{{ settings.color_palette.foreground }}",
     "badge_text_transform": "none",
-    "palette_primary_button_background": "{{ settings.color_palette.color3 }}",
-    "palette_primary_button_text": "{{ settings.color_palette.foreground }}",
-    "palette_primary_button_border": "{{ settings.color_palette.color3 }}",
+    "palette_primary_button_background": "{{ settings.color_palette.foreground }}",
+    "palette_primary_button_text": "{{ settings.color_palette.background }}",
+    "palette_primary_button_border": "{{ settings.color_palette.foreground }}",
     "primary_button_border_width": 0,
     "button_border_radius_primary": 8,
     "palette_secondary_button_background": "rgba(0,0,0,0)",
@@ -73,13 +74,9 @@
     "show_cart_note": true,
     "show_add_discount_code": true,
     "enable_free_shipping_bar": true,
-    "free_shipping_threshold": 49,
-    "enable_free_gift_bar": true,
-    "free_gift_threshold": 69,
-    "free_gift_label": "Rosa all'uncinetto",
+    "free_shipping_threshold": 99,
+    "enable_dye_lot_checkbox": true,
     "whatsapp_number": "390365517097",
-    "support_email": "info@gugoltex.com",
-    "enable_whatsapp_float": true,
     "cart_thumbnail_border_radius": 8,
     "drawer_background_color": "{{ settings.color_palette.background }}",
     "drawer_text_color": "{{ settings.color_palette.foreground }}",
@@ -118,15 +115,27 @@
     "variant_button_border_width": 1,
     "variant_button_radius": 8,
     "variant_button_width": "equal-width-buttons",
-    "sf_cookie_banner_enabled": true,
+    "ky_cookie_banner_enabled": true,
     "content_for_index": [],
+    "blocks": {
+      "11502817661673146621": {
+        "type": "shopify://apps/releasit-cod-fee/blocks/app-embed/019a066b-bc34-792e-8460-8aae1d0bdf53",
+        "disabled": false,
+        "settings": {}
+      },
+      "14060646107696862457": {
+        "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+        "disabled": false,
+        "settings": {}
+      }
+    },
     "color_palette": {
       "background": "#faf7f4",
-      "foreground": "#24232a",
-      "color1": "#24232a",
+      "foreground": "#353768",
+      "color1": "#262852",
       "color2": "#e7dfd8",
-      "color3": "#ff914d",
-      "color4": "#fff6ee"
+      "color3": "#ff66c4",
+      "color4": "#f4eff8"
     }
   },
   "presets": {
