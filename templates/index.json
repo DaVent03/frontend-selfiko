@@ -145,25 +145,6 @@
         "padding-block-end": 48
       }
     },
-    "sf_bundle_builder": {
-      "type": "sf-bundle-builder",
-      "settings": {
-        "eyebrow": "Bundle Tris",
-        "heading": "Crea il tuo Tris: scegli 3 kit",
-        "subheading": "Tocca i personaggi che vuoi aggiungere, anche più copie dello stesso.",
-        "collection": "",
-        "bundle_size": 3,
-        "bundle_price": 0,
-        "products_limit": 8,
-        "price_label": "Prezzo Tris",
-        "count_label": "Totale Tris",
-        "cta_label": "Aggiungi il Tris al carrello",
-        "pending_label": "Scegli ancora {n} kit",
-        "clear_label": "Azzera",
-        "padding-block-start": 48,
-        "padding-block-end": 48
-      }
-    },
     "ky_how_kits_work": {
       "type": "ky-how-kits-work",
       "blocks": {
@@ -173,31 +154,31 @@
             "icon": "yarn",
             "media_type": "image",
             "bundled_media": "amigurumi",
-            "caption": "Filato e accessori già dosati per un personaggio completo",
-            "title": "Scegli il personaggio",
-            "description": "Nella busta trovi filato tubolare, anello iniziale già avviato, imbottitura, uncinetto e marcapunti."
+            "caption": "Filato tubolare, anello avviato, uncinetto, imbottitura e accessori già pronti",
+            "title": "Apri la busta e parti subito",
+            "description": "Trovi già il filo dosato per il personaggio, l'anello magico avviato, l'uncinetto ergonomico, l'imbottitura e i marcapunti."
           }
         },
         "step_2": {
           "type": "step",
           "settings": {
-            "icon": "parcel",
+            "icon": "video",
             "media_type": "image",
-            "bundled_media": "studio",
-            "caption": "Spedizione tracciata da Salò (BS)",
-            "title": "Ricevi il kit a casa",
-            "description": "Prepariamo e spediamo ogni ordine dal nostro magazzino sul Lago di Garda in Italia ed Europa."
+            "bundled_media": "kit",
+            "caption": "Video guida in italiano, visuale destrorsi e mancini",
+            "title": "Segui il video giro dopo giro",
+            "description": "Ogni passaggio dura pochi minuti, con la vista dedicata sia a destrorsi sia a mancini. Metti pausa e riprendi quando vuoi."
           }
         },
         "step_3": {
           "type": "step",
           "settings": {
-            "icon": "video",
+            "icon": "whatsapp",
             "media_type": "image",
-            "bundled_media": "kit",
-            "caption": "Video guida in italiano, destrorsi e mancini",
-            "title": "Lavora con il video",
-            "description": "Apri la guida del tuo personaggio, metti pausa quando vuoi e scrivici su WhatsApp se un giro non ti torna."
+            "bundled_media": "studio",
+            "caption": "Dal primo giro al personaggio finito, con il team di Salò su WhatsApp",
+            "title": "Completa il tuo personaggio",
+            "description": "Il filo tubolare non si sfilaccia se devi disfare un punto. E se ti fermi a metà, ci mandi una foto su WhatsApp e ti aiutiamo noi."
           }
         }
       },
@@ -214,25 +195,25 @@
         "cta_link": "",
         "support_label": "Hai un dubbio su un kit? Scrivici su WhatsApp",
         "support_link": "",
-        "padding-block-start": 64,
-        "padding-block-end": 64
+        "padding-block-start": 56,
+        "padding-block-end": 56
       }
     },
-    "ky_gv_kits": {
-      "type": "ky-gv-carousel",
+    "sf_bundle_builder": {
+      "type": "sf-bundle-builder",
       "settings": {
-        "index_label": "Collezione",
-        "heading": "Kit con video tutorial",
-        "view_all_label": "Vedi i kit",
-        "products": [],
+        "eyebrow": "Bundle Tris",
+        "heading": "Crea il tuo Tris: scegli 3 kit",
+        "subheading": "Tocca i personaggi che vuoi aggiungere, anche più copie dello stesso.",
         "collection": "",
-        "view_all_url": "",
-        "image_ratio": "1 / 1",
-        "image_fit": "contain",
-        "filter_tag": "kit",
-        "fallback_offset": 4,
+        "bundle_size": 3,
+        "bundle_price": 0,
         "products_limit": 8,
-        "show_discount_badge": true,
+        "price_label": "Prezzo Tris",
+        "count_label": "Totale Tris",
+        "cta_label": "Aggiungi il Tris al carrello",
+        "pending_label": "Scegli ancora {n} kit",
+        "clear_label": "Azzera",
         "padding-block-start": 48,
         "padding-block-end": 48
       }
@@ -296,9 +277,8 @@
     "sf_hero_carousel",
     "sf_trust_strip",
     "ky_gv_bestsellers",
-    "sf_bundle_builder",
     "ky_how_kits_work",
-    "ky_gv_kits",
+    "sf_bundle_builder",
     "ky_story_salo",
     "ky_gv_newsletter"
   ]

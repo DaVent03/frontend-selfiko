@@ -131,8 +131,8 @@ function buildPreviewCatalog(isItalian) {
       featured_media: makeMedia('/assets/sf-hero-pengu.jpg', 'Pengu — Kit amigurumi Pinguino'),
       media: [
         makeMedia('/assets/sf-hero-pengu.jpg', 'Pengu — vista frontale'),
-        makeMedia('/assets/ky-cat-kit.jpg', 'Contenuto completo del kit Selfiko'),
-        makeMedia('/assets/ky-cat-filati.jpg', 'Filato tubolare anti-sfilacciamento'),
+        makeMedia('/assets/sf-step-unbox.jpg', 'Contenuto completo del kit Selfiko'),
+        makeMedia('/assets/sf-step-tutorial.jpg', 'Video guida passo-passo'),
       ],
       metafields: {
         custom: {
@@ -162,22 +162,22 @@ function buildPreviewCatalog(isItalian) {
           id: 10011,
           title: isItalian ? 'Azzurro Ghiaccio' : 'Ice Blue',
           available: true,
-          price: 2990,
-          featured_media: makeMedia('/assets/ky-cat-amigurumi.jpg', 'Azzurro Ghiaccio'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-hero-pengu.jpg', 'Azzurro Ghiaccio'),
         },
         {
           id: 10012,
           title: isItalian ? 'Arancio Selfiko' : 'Selfiko Orange',
           available: true,
-          price: 2990,
-          featured_media: makeMedia('/assets/ky-cat-kit.jpg', 'Arancio Selfiko'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-step-unbox.jpg', 'Arancio Selfiko'),
         },
         {
           id: 10013,
           title: isItalian ? 'Antracite' : 'Charcoal',
           available: true,
-          price: 2990,
-          featured_media: makeMedia('/assets/ky-cat-filati.jpg', 'Antracite'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-step-tutorial.jpg', 'Antracite'),
         },
       ],
     },
@@ -192,12 +192,12 @@ function buildPreviewCatalog(isItalian) {
       compare_at_price: 0,
       tags: ['kit', 'principianti', 'video-tutorial'],
       description: isItalian
-        ? 'Il ranocchio amigurumi perfetto per iniziare: filato tubolare anti-sfilacciamento, anello iniziale già pronto e video lezioni divise in brevi capitoli.'
+        ? 'Il ranocchio amigurumi ideale per iniziare: filo tubolare che non si sfilaccia, anello iniziale già pronto e video lezioni divise in brevi capitoli.'
         : 'The beginner frog amigurumi kit with split-free tubular yarn, pre-started magic ring, and bite-sized video chapters.',
       featured_media: makeMedia('/assets/sf-hero-froggo.jpg', 'Froggo — Kit amigurumi Ranocchio'),
       media: [
         makeMedia('/assets/sf-hero-froggo.jpg', 'Froggo — Kit amigurumi Ranocchio'),
-        makeMedia('/assets/ky-cat-amigurumi.jpg', 'Dettaglio punti amigurumi'),
+        makeMedia('/assets/sf-step-unbox.jpg', 'Contenuto completo del kit'),
       ],
       metafields: {
         custom: {
@@ -209,14 +209,14 @@ function buildPreviewCatalog(isItalian) {
               ? 'Filato tubolare, anello avviato, imbottitura, accessori e video tutorial'
               : 'Tubular yarn, pre-started ring, stuffing, accessories & video tutorial',
           },
-          tutorial_slug: { value: 'volpe' },
+          tutorial_slug: { value: 'froggo' },
         },
       },
       options_with_values: [
         {
           name: isItalian ? 'Colore' : 'Color',
           values: [
-            { name: isItalian ? 'Ruggine' : 'Rust', swatch: { color: '#C85A26' } },
+            { name: isItalian ? 'Verde Prato' : 'Meadow Green', swatch: { color: '#4E9A51' } },
             { name: isItalian ? 'Panna' : 'Cream', swatch: { color: '#EFE5D8' } },
           ],
         },
@@ -224,17 +224,17 @@ function buildPreviewCatalog(isItalian) {
       variants: [
         {
           id: 10021,
-          title: isItalian ? 'Ruggine' : 'Rust',
+          title: isItalian ? 'Verde Prato' : 'Meadow Green',
           available: true,
-          price: 2990,
-          featured_media: makeMedia('/assets/ky-cat-kit.jpg', 'Ruggine'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-hero-froggo.jpg', 'Verde Prato'),
         },
         {
           id: 10022,
           title: isItalian ? 'Panna' : 'Cream',
           available: true,
-          price: 2990,
-          featured_media: makeMedia('/assets/ky-cat-amigurumi.jpg', 'Panna'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-step-unbox.jpg', 'Panna'),
         },
       ],
     },
@@ -254,7 +254,7 @@ function buildPreviewCatalog(isItalian) {
       featured_media: makeMedia('/assets/sf-hero-bunnyko.jpg', 'Bunnyko — Kit amigurumi Coniglietto'),
       media: [
         makeMedia('/assets/sf-hero-bunnyko.jpg', 'Bunnyko — Kit amigurumi Coniglietto'),
-        makeMedia('/assets/ky-cat-fettucce.jpg', 'Dettaglio filato tubolare'),
+        makeMedia('/assets/sf-step-unbox.jpg', 'Contenuto del kit'),
       ],
       metafields: {
         custom: {
@@ -266,40 +266,32 @@ function buildPreviewCatalog(isItalian) {
               ? 'Filato tubolare, anello avviato, imbottitura, accessori e video tutorial'
               : 'Tubular yarn, pre-started ring, stuffing, accessories & video tutorial',
           },
-          tutorial_slug: { value: 'balena' },
+          tutorial_slug: { value: 'bunnyko' },
         },
       },
       options_with_values: [
         {
           name: isItalian ? 'Colore' : 'Color',
           values: [
-            { name: isItalian ? 'Blu Mare' : 'Sea Blue', swatch: { color: '#3E6B89' } },
+            { name: isItalian ? 'Rosa Cipria' : 'Blush Pink', swatch: { color: '#E89AB0' } },
             { name: isItalian ? 'Salvia' : 'Sage', swatch: { color: '#7D9B84' } },
-            { name: isItalian ? 'Rosa Cipria' : 'Blush', swatch: { color: '#E2A6A0' } },
           ],
         },
       ],
       variants: [
         {
           id: 10031,
-          title: isItalian ? 'Blu Mare' : 'Sea Blue',
+          title: isItalian ? 'Rosa Cipria' : 'Blush Pink',
           available: true,
-          price: 2890,
-          featured_media: makeMedia('/assets/ky-cat-filati.jpg', 'Blu Mare'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-hero-bunnyko.jpg', 'Rosa Cipria'),
         },
         {
           id: 10032,
           title: isItalian ? 'Salvia' : 'Sage',
           available: true,
-          price: 2890,
-          featured_media: makeMedia('/assets/ky-cat-fettucce.jpg', 'Salvia'),
-        },
-        {
-          id: 10033,
-          title: isItalian ? 'Rosa Cipria' : 'Blush',
-          available: true,
-          price: 2890,
-          featured_media: makeMedia('/assets/ky-cat-amigurumi.jpg', 'Rosa Cipria'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-step-unbox.jpg', 'Salvia'),
         },
       ],
     },
@@ -319,14 +311,66 @@ function buildPreviewCatalog(isItalian) {
       featured_media: makeMedia('/assets/sf-hero-capybaby.jpg', 'Capybaby — Kit amigurumi Capibara'),
       media: [
         makeMedia('/assets/sf-hero-capybaby.jpg', 'Capybaby — Kit amigurumi Capibara'),
-        makeMedia('/assets/ky-social-1.jpg', 'Creazione completata'),
+        makeMedia('/assets/sf-story-salo.jpg', 'Collezione Selfiko'),
+      ],
+      metafields: {
+        custom: {
+          livello: { value: isItalian ? 'Principiante assoluto' : 'Complete beginner' },
+          tempo_stimato: { value: isItalian ? '2–3 ore' : '2–3 hours' },
+          eta_consigliata: { value: '10+' },
+          tutorial_slug: { value: 'capybaby' },
+        },
+      },
+      options_with_values: [
+        {
+          name: isItalian ? 'Colore' : 'Color',
+          values: [
+            { name: isItalian ? 'Nocciola' : 'Hazelnut', swatch: { color: '#A97142' } },
+            { name: isItalian ? 'Cacao' : 'Cocoa', swatch: { color: '#6E4B32' } },
+          ],
+        },
+      ],
+      variants: [
+        {
+          id: 10041,
+          title: isItalian ? 'Nocciola' : 'Hazelnut',
+          available: true,
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-hero-capybaby.jpg', 'Nocciola'),
+        },
+        {
+          id: 10042,
+          title: isItalian ? 'Cacao' : 'Cocoa',
+          available: true,
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-story-salo.jpg', 'Cacao'),
+        },
+      ],
+    },
+    {
+      id: 1005,
+      handle: 'kit-amigurumi-chicko',
+      title: isItalian ? 'Chicko · Kit Pulcino' : 'Chicko · Chick Kit',
+      type: 'Kit Amigurumi',
+      url: `/products/kit-amigurumi-chicko${isItalian ? '' : '?lang=en'}`,
+      available: true,
+      price: 2490,
+      compare_at_price: 0,
+      tags: ['kit', 'principianti', 'video-tutorial'],
+      description: isItalian
+        ? 'Un pulcino rapido e lineare, perfetto per prendere confidenza con i primi giri e finire il progetto in un pomeriggio.'
+        : 'A quick, approachable chick kit designed to master your first rounds and finish in one afternoon.',
+      featured_media: makeMedia('/assets/sf-kit-chicko.jpg', 'Chicko — Kit amigurumi Pulcino'),
+      media: [
+        makeMedia('/assets/sf-kit-chicko.jpg', 'Chicko — Kit amigurumi Pulcino'),
+        makeMedia('/assets/sf-step-unbox.jpg', 'Contenuto completo del kit'),
       ],
       metafields: {
         custom: {
           livello: { value: isItalian ? 'Principiante assoluto' : 'Complete beginner' },
           tempo_stimato: { value: isItalian ? '2 ore' : '2 hours' },
           eta_consigliata: { value: '10+' },
-          tutorial_slug: { value: 'pulcino' },
+          tutorial_slug: { value: 'chicko' },
         },
       },
       options_with_values: [
@@ -334,128 +378,76 @@ function buildPreviewCatalog(isItalian) {
           name: isItalian ? 'Colore' : 'Color',
           values: [
             { name: isItalian ? 'Giallo Sole' : 'Sun Yellow', swatch: { color: '#F2C14E' } },
-            { name: isItalian ? 'Pesca' : 'Peach', swatch: { color: '#F39C6B' } },
-          ],
-        },
-      ],
-      variants: [
-        {
-          id: 10041,
-          title: isItalian ? 'Giallo Sole' : 'Sun Yellow',
-          available: true,
-          price: 2890,
-          featured_media: makeMedia('/assets/ky-cat-fettucce.jpg', 'Giallo Sole'),
-        },
-        {
-          id: 10042,
-          title: isItalian ? 'Pesca' : 'Peach',
-          available: true,
-          price: 2890,
-          featured_media: makeMedia('/assets/ky-social-1.jpg', 'Pesca'),
-        },
-      ],
-    },
-    {
-      id: 1005,
-      handle: 'kit-amigurumi-dinosauro',
-      title: isItalian ? 'Kit amigurumi Dinosauro' : 'Dinosaur Amigurumi Kit',
-      type: 'Kit Amigurumi',
-      url: `/products/kit-amigurumi-dinosauro${isItalian ? '' : '?lang=en'}`,
-      available: true,
-      price: 3190,
-      compare_at_price: 0,
-      tags: ['kit', 'principianti', 'video-tutorial'],
-      description: isItalian
-        ? 'Kit amigurumi completo con dettagli divertenti e spiegazione video punto per punto.'
-        : 'Complete amigurumi kit with playful details and stitch-by-stitch video guidance.',
-      featured_media: makeMedia('/assets/ky-social-2.jpg', 'Kit amigurumi Dinosauro'),
-      media: [
-        makeMedia('/assets/ky-social-2.jpg', 'Kit amigurumi Dinosauro'),
-        makeMedia('/assets/ky-cat-kit.jpg', 'Scatola completa del kit'),
-      ],
-      metafields: {
-        custom: {
-          livello: { value: isItalian ? 'Principiante' : 'Beginner' },
-          tempo_stimato: { value: isItalian ? '3–4 ore' : '3–4 hours' },
-          eta_consigliata: { value: '12+' },
-          tutorial_slug: { value: 'dinosauro' },
-        },
-      },
-      options_with_values: [
-        {
-          name: isItalian ? 'Colore' : 'Color',
-          values: [
-            { name: isItalian ? 'Verde Bosco' : 'Forest Green', swatch: { color: '#4E7A5B' } },
-            { name: isItalian ? 'Ocra' : 'Ochre', swatch: { color: '#D49A3A' } },
+            { name: isItalian ? 'Arancio Selfiko' : 'Selfiko Orange', swatch: { color: '#FF914D' } },
           ],
         },
       ],
       variants: [
         {
           id: 10051,
-          title: isItalian ? 'Verde Bosco' : 'Forest Green',
+          title: isItalian ? 'Giallo Sole' : 'Sun Yellow',
           available: true,
-          price: 3190,
-          featured_media: makeMedia('/assets/ky-social-2.jpg', 'Verde Bosco'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-kit-chicko.jpg', 'Giallo Sole'),
         },
         {
           id: 10052,
-          title: isItalian ? 'Ocra' : 'Ochre',
+          title: isItalian ? 'Arancio Selfiko' : 'Selfiko Orange',
           available: true,
-          price: 3190,
-          featured_media: makeMedia('/assets/ky-cat-kit.jpg', 'Ocra'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-step-unbox.jpg', 'Arancio Selfiko'),
         },
       ],
     },
     {
       id: 1006,
-      handle: 'kit-amigurumi-orso',
-      title: isItalian ? 'Kit amigurumi Orsetto' : 'Bear Amigurumi Kit',
+      handle: 'kit-amigurumi-owlko',
+      title: isItalian ? 'Owlko · Kit Gufetto' : 'Owlko · Owl Kit',
       type: 'Kit Amigurumi',
-      url: `/products/kit-amigurumi-orso${isItalian ? '' : '?lang=en'}`,
+      url: `/products/kit-amigurumi-owlko${isItalian ? '' : '?lang=en'}`,
       available: true,
-      price: 2990,
+      price: 2490,
       compare_at_price: 0,
       tags: ['kit', 'principianti', 'video-tutorial'],
       description: isItalian
-        ? 'Un grande classico morbido da regalare o tenere sulla scrivania, completo di filato guidato e video tutorial.'
-        : 'A soft classic to gift or keep on your desk, complete with guided yarn and video tutorial.',
-      featured_media: makeMedia('/assets/ky-social-3.jpg', 'Kit amigurumi Orsetto'),
+        ? 'Un gufetto bicolore morbido da regalare o tenere sulla scrivania, completo di filato guidato e video lezioni.'
+        : 'A soft two-tone little owl to gift or keep on your desk, complete with guided yarn and video lessons.',
+      featured_media: makeMedia('/assets/sf-kit-owlko.jpg', 'Owlko — Kit amigurumi Gufetto'),
       media: [
-        makeMedia('/assets/ky-social-3.jpg', 'Kit amigurumi Orsetto'),
-        makeMedia('/assets/ky-cat-amigurumi.jpg', 'Dettaglio lavorazione'),
+        makeMedia('/assets/sf-kit-owlko.jpg', 'Owlko — Kit amigurumi Gufetto'),
+        makeMedia('/assets/sf-step-tutorial.jpg', 'Lavorazione con video guida'),
       ],
       metafields: {
         custom: {
           livello: { value: isItalian ? 'Principiante' : 'Beginner' },
           tempo_stimato: { value: isItalian ? '3 ore' : '3 hours' },
           eta_consigliata: { value: '12+' },
-          tutorial_slug: { value: 'orso' },
+          tutorial_slug: { value: 'owlko' },
         },
       },
       options_with_values: [
         {
           name: isItalian ? 'Colore' : 'Color',
           values: [
-            { name: isItalian ? 'Caramello' : 'Caramel', swatch: { color: '#A97142' } },
-            { name: isItalian ? 'Sabbia' : 'Sand', swatch: { color: '#D6C1A3' } },
+            { name: isItalian ? 'Castagna' : 'Chestnut', swatch: { color: '#8C5230' } },
+            { name: isItalian ? 'Sabbia' : 'Sand', swatch: { color: '#E2D4C0' } },
           ],
         },
       ],
       variants: [
         {
           id: 10061,
-          title: isItalian ? 'Caramello' : 'Caramel',
+          title: isItalian ? 'Castagna' : 'Chestnut',
           available: true,
-          price: 2990,
-          featured_media: makeMedia('/assets/ky-social-3.jpg', 'Caramello'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-kit-owlko.jpg', 'Castagna'),
         },
         {
           id: 10062,
           title: isItalian ? 'Sabbia' : 'Sand',
           available: true,
-          price: 2990,
-          featured_media: makeMedia('/assets/ky-cat-amigurumi.jpg', 'Sabbia'),
+          price: 2490,
+          featured_media: makeMedia('/assets/sf-step-tutorial.jpg', 'Sabbia'),
         },
       ],
     },
@@ -1216,8 +1208,8 @@ async function renderPage(reqUrl) {
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    :root { --spacing-scale: 0.65; }
-    @media (min-width: 750px) { :root { --spacing-scale: 1; } }
+    :root { --spacing-scale: 0.65; --header-group-height: 92px; }
+    @media (min-width: 750px) { :root { --spacing-scale: 1; --header-group-height: 102px; } }
     html, body {
       margin: 0;
       padding: 0;
@@ -1390,7 +1382,7 @@ async function renderPage(reqUrl) {
     .sf-preview-grid .ky-gv-card:hover .ky-gv-card__img { transform: scale(1.03); }
     .sf-preview-grid .ky-gv-card__badge { position: absolute; top: 10px; left: 10px; background: rgb(255 255 255 / 0.94); border: 1px solid #E7DFD8; color: #24232A; font-size: 0.75rem; font-weight: 500; padding: 3px 8px; border-radius: 6px; }
     .sf-card-quick-add { position: absolute; bottom: 10px; right: 10px; margin: 0; }
-    .sf-card-quick-add__btn { appearance: none; width: 38px; height: 38px; border-radius: 9999px; border: 1px solid #E7DFD8; background: #FFFFFF; color: #24232A; font-size: 1.25rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgb(36 35 42 / 0.12); }
+    .sf-card-quick-add__btn { appearance: none; width: 44px; height: 44px; border-radius: 9999px; border: 1px solid #E7DFD8; background: #FFFFFF; color: #24232A; font-size: 1.25rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgb(36 35 42 / 0.12); }
     .sf-card-quick-add__btn:hover { background: #FF914D; border-color: #FF914D; }
     .sf-preview-grid .ky-gv-card__body { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
     .sf-preview-grid .ky-gv-card__title { color: #24232A; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }

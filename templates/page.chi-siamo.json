@@ -5,11 +5,12 @@
       "settings": {
         "eyebrow": "Chi siamo · Gugoltex Group S.r.l.",
         "heading": "Selfiko in Italia e in Europa",
-        "body": "<p>Portiamo i kit uncinetto completi Selfiko in Italia e in Europa dalla nostra sede di Salò, sul Lago di Garda. Ogni kit riunisce tutto l'occorrente e video tutorial chiari in italiano, accompagnati dall'assistenza diretta su WhatsApp del team Gugoltex Group S.r.l.</p>",
-        "primary_label": "Scopri i kit",
-        "primary_link": "/collections/all",
-        "secondary_label": "Contattaci",
-        "secondary_link": "/pages/contact"
+        "body": "<p>Distribuiamo i kit amigurumi Selfiko dalla nostra sede di Salò, sul Lago di Garda. Ci occupiamo di logistica europea, traduzione dei video corsi e assistenza diretta.</p><p>Quando apri una busta Selfiko trovi già i materiali contati per finire il progetto. Se ti fermi su un punto, ci scrivi su WhatsApp e ti risponde il nostro team da Salò.</p>",
+        "signature": "Gugoltex Group S.r.l. · Salò (BS)",
+        "primary_cta_label": "Scopri i kit",
+        "primary_cta_link": "/collections/all",
+        "secondary_cta_label": "Contattaci",
+        "secondary_cta_link": "/pages/contact"
       }
     },
     "faq_brand": {
@@ -18,40 +19,88 @@
         "faq_complete": {
           "type": "faq",
           "settings": {
-            "question": "Cosa contiene ogni kit Selfiko?",
-            "answer": "<p>Ogni kit contiene tutto il necessario indicato nella scheda prodotto — filato, imbottitura, accessori e uncinetto quando previsto — insieme all'accesso ai video tutorial passo-passo.</p>"
+            "question": "Cosa trovo nella busta del kit?",
+            "answer": "<p>Filato tubolare nella quantità esatta per il personaggio, imbottitura, accessori coordinati, strumenti indicati nella scheda prodotto e accesso ai video tutorial in italiano.</p>"
           }
         },
         "faq_support": {
           "type": "faq",
           "settings": {
-            "question": "Come funziona l'assistenza clienti?",
-            "answer": "<p>Il team di Gugoltex Group S.r.l. da Salò (BS) offre supporto diretto via WhatsApp, telefono ed email dal lunedì al venerdì.</p>"
+            "question": "Chi risponde quando chiedo aiuto?",
+            "answer": "<p>Il team di Gugoltex Group S.r.l. da Salò (BS), via WhatsApp, telefono o email dal lunedì al venerdì.</p>"
           }
         },
-        "faq_returns": {
+        "faq_shipping": {
           "type": "faq",
           "settings": {
-            "question": "Come funziona il diritto di recesso?",
-            "answer": "<p>Puoi esercitare il diritto di recesso legale entro 14 giorni dalla consegna sui kit integri nella loro confezione originale.</p>"
+            "question": "Da dove partono gli ordini?",
+            "answer": "<p>Dal nostro magazzino italiano di Salò (BS), con spedizione tracciata verso tutta l'Italia e l'Unione Europea.</p>"
           }
         }
       },
       "block_order": [
         "faq_complete",
         "faq_support",
-        "faq_returns"
+        "faq_shipping"
       ],
       "settings": {
-        "eyebrow": "Trasparenza e supporto",
-        "heading": "Le risposte più richieste su Selfiko",
+        "eyebrow": "Come lavoriamo",
+        "heading": "Domande su Selfiko Italia",
         "open_first": true,
         "show_whatsapp_cta": true
       }
     },
     "trust_bar": {
-      "type": "ky-gv-trust-bar",
-      "settings": {}
+      "type": "sf-trust-strip",
+      "blocks": {
+        "item_shipping": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Spedizione gratuita da {shipping_threshold}",
+            "fallback_title": "Spedizione dall'Italia",
+            "text": "Gli ordini partono dal magazzino di Salò (BS) con corriere tracciato.",
+            "fallback_text": "Gli ordini partono dal magazzino di Salò (BS) con corriere tracciato verso Italia ed Europa."
+          }
+        },
+        "item_gift": {
+          "type": "item",
+          "settings": {
+            "icon": "gift",
+            "title": "{gift_label} in omaggio da {gift_threshold}",
+            "fallback_title": "Tutto pronto nella busta",
+            "text": "Si aggiunge in automatico nel carrello al raggiungimento della soglia.",
+            "fallback_text": "Filato tubolare, imbottitura e accessori già dosati per il personaggio."
+          }
+        },
+        "item_tutorial": {
+          "type": "item",
+          "settings": {
+            "icon": "video",
+            "title": "Video lezioni incluse",
+            "fallback_title": "Video lezioni incluse",
+            "text": "Ogni giro spiegato con calma in italiano, per destrorsi e per mancini."
+          }
+        },
+        "item_whatsapp": {
+          "type": "item",
+          "settings": {
+            "icon": "whatsapp",
+            "title": "Una mano su WhatsApp",
+            "fallback_title": "Una mano su WhatsApp",
+            "text": "Bloccato su un punto? Scrivici e ti aiutiamo a riprendere il filo."
+          }
+        }
+      },
+      "block_order": [
+        "item_shipping",
+        "item_gift",
+        "item_tutorial",
+        "item_whatsapp"
+      ],
+      "settings": {
+        "aria_label": "Servizi Selfiko Italia"
+      }
     }
   },
   "order": [

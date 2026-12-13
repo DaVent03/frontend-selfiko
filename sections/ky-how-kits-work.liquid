@@ -47,23 +47,23 @@
               {% liquid
                 case block.settings.bundled_media
                   when 'studio'
-                    assign step_asset = 'ky-social-4.jpg'
+                    assign step_asset = 'sf-kit-chicko.jpg'
                   when 'kit'
-                    assign step_asset = 'ky-cat-kit.jpg'
+                    assign step_asset = 'sf-step-tutorial.jpg'
                   when 'fettucce'
-                    assign step_asset = 'ky-cat-fettucce.jpg'
+                    assign step_asset = 'sf-kit-owlko.jpg'
                   when 'amigurumi'
-                    assign step_asset = 'ky-cat-amigurumi.jpg'
+                    assign step_asset = 'sf-step-unbox.jpg'
                   when 'filati'
-                    assign step_asset = 'ky-cat-filati.jpg'
+                    assign step_asset = 'sf-step-unbox.jpg'
                   else
                     case forloop.index
                       when 2
-                        assign step_asset = 'ky-social-4.jpg'
+                        assign step_asset = 'sf-step-tutorial.jpg'
                       when 3
-                        assign step_asset = 'ky-cat-kit.jpg'
+                        assign step_asset = 'sf-kit-chicko.jpg'
                       else
-                        assign step_asset = 'ky-cat-filati.jpg'
+                        assign step_asset = 'sf-step-unbox.jpg'
                     endcase
                 endcase
 
@@ -124,7 +124,7 @@
           {%- else -%}
             <figure class="ky-kits-guide__slide is-active" data-ky-kit-slide="0" aria-hidden="false">
               <img
-                src="{{ 'ky-cat-amigurumi.jpg' | asset_url }}"
+                src="{{ 'sf-step-unbox.jpg' | asset_url }}"
                 alt="{{ section.settings.heading | default: 'Selfiko Italia' | escape }}"
                 width="720"
                 height="900"
@@ -262,12 +262,19 @@
 
   .ky-kits-guide__frame {
     position: relative;
-    aspect-ratio: 4 / 5;
-    max-height: 560px;
+    aspect-ratio: 4 / 3;
+    max-height: 300px;
     width: 100%;
     border-radius: var(--ky-radius-card, 12px);
     overflow: hidden;
     background-color: var(--ky-lilac, #FFF6EE);
+  }
+
+  @media screen and (min-width: 900px) {
+    .ky-kits-guide__frame {
+      aspect-ratio: 4 / 5;
+      max-height: 560px;
+    }
   }
 
   .ky-kits-guide__slide {
@@ -488,7 +495,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px 28px;
+    gap: 14px 28px;
+    width: 100%;
   }
 
   .ky-kits-guide__cta {
@@ -496,7 +504,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 44px;
+    min-height: 46px;
     padding: 12px 24px;
     border-radius: 8px;
     background-color: var(--ky-indigo, #24232A);
@@ -507,6 +515,12 @@
     font-weight: 500;
     text-decoration: none;
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  @media screen and (max-width: 519px) {
+    .ky-kits-guide__cta {
+      width: 100%;
+    }
   }
 
   .ky-kits-guide__cta:hover {
