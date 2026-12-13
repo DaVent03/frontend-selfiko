@@ -126,12 +126,13 @@
             <button type="button" class="sf-bundle__clear" data-sf-bundle-clear hidden>
               {{ section.settings.clear_label | default: 'Azzera' | escape }}
             </button>
+            {%- capture pending_default -%}Scegli ancora {n} kit{%- endcapture -%}
             <button
               type="button"
               class="sf-bundle__submit"
               data-sf-bundle-submit
               data-ready-label="{{ section.settings.cta_label | default: 'Aggiungi il Tris al carrello' | escape }}"
-              data-pending-label="{{ section.settings.pending_label | default: 'Scegli ancora {n} kit' | escape }}"
+              data-pending-label="{{ section.settings.pending_label | default: pending_default | escape }}"
               data-loading-label="Aggiunta in corso..."
               data-added-label="Tris aggiunto al carrello."
               disabled
@@ -577,7 +578,7 @@
     {
       "type": "number",
       "id": "bundle_price",
-      "label": "Prezzo promozionale Tris in € (lascia 0 per mostrare la somma reale dei kit)",
+      "label": "Prezzo promozionale Tris in € (0 = somma reale dei kit)",
       "default": 0
     },
     {
