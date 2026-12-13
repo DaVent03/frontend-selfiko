@@ -640,13 +640,10 @@ function buildSectionContext(sectionId, sectionConfig) {
 }
 
 function renderBrandWordmark(variant = 'default', size = 'header') {
-  const color = variant === 'inverse' ? '#FFFFFF' : '#FF914D';
-  const height = size === 'footer' ? '38px' : '32px';
-  return `<span class="ky-brand-logo ky-brand-logo--${size}" style="color:${color};display:inline-flex;align-items:center;line-height:0;" aria-label="Selfiko">
-    <svg viewBox="0 0 184 44" width="184" height="44" style="height:${height};width:auto;display:block;overflow:visible;" role="img" aria-hidden="true">
-      <text x="0" y="33" fill="currentColor" font-family="'Plus Jakarta Sans','DM Sans',system-ui,sans-serif" font-size="36" font-weight="700" letter-spacing="-0.04em">selfiko</text>
-      <circle cx="144" cy="8.5" r="3.4" fill="currentColor" opacity="0.92"></circle>
-    </svg>
+  const src = variant === 'inverse' ? '/assets/sf-logo-footer.png' : '/assets/sf-logo-header.png';
+  const height = size === 'footer' ? '38px' : '34px';
+  return `<span class="ky-brand-logo ky-brand-logo--${size}" style="display:inline-flex;align-items:center;line-height:0;">
+    <img src="${src}" alt="Selfiko" width="164" height="50" style="height:${height};width:auto;display:block;object-fit:contain;">
   </span>`;
 }
 
@@ -803,8 +800,8 @@ function renderCartDrawer(isItalian, globalSettings) {
           <p class="sf-cart-drawer__note">
             ${
               isItalian
-                ? 'Spedizione e imposte calcolate al checkout · Diritto di recesso legale di 14 giorni su kit integri.'
-                : 'Shipping and taxes calculated at checkout · 14-day legal withdrawal right on intact kits.'
+                ? 'Spedizione e imposte calcolate al checkout.'
+                : 'Shipping and taxes calculated at checkout.'
             }
           </p>
           <a href="/collections/all${isItalian ? '' : '?lang=en'}" class="sf-cart-drawer__cta" data-sf-cart-checkout>
@@ -828,8 +825,8 @@ function renderFooter(isItalian, globalSettings) {
           <p>
             ${
               isItalian
-                ? 'Kit amigurumi per principianti con filato tubolare anti-sfilacciamento, anello iniziale pronto e video guida passo-passo. Distribuzione ufficiale Italia ed Europa: Gugoltex Group S.r.l., Salò (BS).'
-                : 'Beginner amigurumi crochet kits with split-free tubular yarn, pre-started magic ring, and step-by-step video lessons. Official EU distributor: Gugoltex Group S.r.l., Salò (Italy).'
+                ? 'Kit amigurumi pronti per iniziare da zero: filo tubolare che non si apre, anello avviato e video in italiano. Distribuzione ufficiale Italia ed Europa: Gugoltex Group S.r.l., Salò (BS).'
+                : 'Beginner crochet kits with split-free tubular yarn, a pre-started ring, and clear video lessons. Official EU distributor: Gugoltex Group S.r.l., Salò (Italy).'
             }
           </p>
         </div>
@@ -944,7 +941,7 @@ async function renderPreviewPdp(engine, baseScope, product, isItalian) {
   }
 
   // Extract accordion rows directly from templates/product.json
-  const accBlock = detailsBlocks.accordion_fP797L;
+  const accBlock = detailsBlocks.accordion_yarn_details || detailsBlocks.accordion_fP797L;
   const accRows = [];
   if (accBlock?.blocks) {
     const rowOrder = accBlock.block_order || Object.keys(accBlock.blocks);

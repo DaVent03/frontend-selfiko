@@ -1,7 +1,7 @@
 {%- doc -%}
-  Fallback vector Selfiko brand wordmark rendered ONLY when no logo image is uploaded
-  in Shopify Theme Settings (settings.logo / settings.logo_inverse always take priority
-  in blocks/_header-logo.liquid and blocks/logo.liquid).
+  Renders the official Selfiko brand logo asset as default/fallback when no custom
+  logo image is uploaded in Shopify Theme Settings (settings.logo / settings.logo_inverse
+  always take priority in blocks/_header-logo.liquid and blocks/logo.liquid).
 
   @param {string} [variant] - 'default' (Selfiko orange on cream) or 'inverse' (white on dark charcoal).
   @param {string} [size] - 'header' or 'footer'.
@@ -14,29 +14,23 @@
   assign lockup_variant = variant | default: 'default'
   assign lockup_size = size | default: 'header'
   assign brand_label = shop.name | default: 'Selfiko'
+  if lockup_variant == 'inverse'
+    assign logo_asset = 'sf-logo-footer.png'
+  else
+    assign logo_asset = 'sf-logo-header.png'
+  endif
 %}
 
-<span class="ky-brand-logo ky-brand-logo--{{ lockup_size }} ky-brand-logo--{{ lockup_variant }}" aria-label="{{ brand_label | escape }}">
-  <svg
-    class="ky-brand-logo__svg ky-brand-logo__svg--{{ lockup_size }}"
-    viewBox="0 0 184 44"
-    width="184"
-    height="44"
-    role="img"
-    aria-hidden="true"
-    focusable="false"
+<span class="ky-brand-logo ky-brand-logo--{{ lockup_size }} ky-brand-logo--{{ lockup_variant }}">
+  <img
+    src="{{ logo_asset | asset_url }}"
+    alt="{{ brand_label | escape }}"
+    class="ky-brand-logo__img ky-brand-logo__img--{{ lockup_size }}"
+    width="164"
+    height="50"
+    loading="eager"
+    decoding="async"
   >
-    <text
-      x="0"
-      y="33"
-      fill="currentColor"
-      font-family="'Plus Jakarta Sans', 'DM Sans', system-ui, -apple-system, sans-serif"
-      font-size="36"
-      font-weight="700"
-      letter-spacing="-0.04em"
-    >selfiko</text>
-    <circle cx="144" cy="8.5" r="3.4" fill="currentColor" opacity="0.92" />
-  </svg>
 </span>
 
 {% stylesheet %}
@@ -47,31 +41,26 @@
     background: transparent;
     line-height: 0;
     user-select: none;
-    color: var(--ky-pink, #ff914d);
   }
 
-  .ky-brand-logo--inverse {
-    color: #ffffff;
-  }
-
-  .ky-brand-logo__svg {
+  .ky-brand-logo__img {
     display: block;
     width: auto;
     max-width: 100%;
-    overflow: visible;
+    object-fit: contain;
   }
 
-  .ky-brand-logo__svg--header {
+  .ky-brand-logo__img--header {
     height: 30px;
   }
 
   @media screen and (min-width: 750px) {
-    .ky-brand-logo__svg--header {
+    .ky-brand-logo__img--header {
       height: 36px;
     }
   }
 
-  .ky-brand-logo__svg--footer {
-    height: 40px;
+  .ky-brand-logo__img--footer {
+    height: 38px;
   }
 {% endstylesheet %}

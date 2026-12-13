@@ -71,7 +71,7 @@
             "text_brand_manifesto": {
               "type": "text",
               "settings": {
-                "text": "<p>Selfiko Italia · Kit all'uncinetto amigurumi completi per principianti con video tutorial passo-passo. Distribuzione ufficiale Italia ed Europa a cura di Gugoltex Group S.r.l., Salò (BS).<br>Tel. <a href=\"tel:+390365517097\">+39 0365 51 70 97</a> · <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a></p>",
+                "text": "<p>Kit amigurumi pronti per iniziare da zero, distribuiti in Italia e in Europa da Gugoltex Group S.r.l., Salò (BS).<br>Tel. <a href=\"tel:+390365517097\">+39 0365 51 70 97</a> · <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a></p>",
                 "width": "100%",
                 "max_width": "narrow",
                 "alignment": "left",

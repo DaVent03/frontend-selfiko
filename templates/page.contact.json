@@ -15,43 +15,43 @@
         "faq_shipping": {
           "type": "faq",
           "settings": {
-            "question": "In quanto tempo arriva il mio ordine?",
-            "answer": "<p>Tutti gli ordini vengono preparati e spediti dal nostro magazzino di <strong>Salò (BS)</strong> con corriere tracciato verso Italia ed Europa. Tempi stimati, spese di spedizione ed eventuali soglie gratuite attive sono sempre mostrati chiaramente al checkout.</p>"
+            "question": "In quanto tempo arriva l'ordine?",
+            "answer": "<p>Prepariamo gli ordini nel nostro magazzino di <strong>Salò (BS)</strong> e spediamo con corriere tracciato in Italia e in Europa. Costi, tempi stimati ed eventuali soglie gratuite attive compaiono sempre al checkout.</p>"
           }
         },
         "faq_undo": {
           "type": "faq",
           "settings": {
             "question": "Cosa succede se sbaglio un punto e devo disfare?",
-            "answer": "<p>Il filato tubolare Selfiko è pensato proprio per chi parte da zero: non si divide e non si sfilaccia, così puoi disfare e riprendere il punto con facilità tutte le volte che ti serve. E se ti blocchi, puoi scriverci direttamente su WhatsApp.</p>"
+            "answer": "<p>Il filato tubolare non si apre nei singoli capi e non si sfilaccia, quindi puoi disfare e riprendere il giro quante volte vuoi. Se un passaggio non ti torna, mandaci una foto su WhatsApp.</p>"
           }
         },
         "faq_included": {
           "type": "faq",
           "settings": {
             "question": "Devo comprare altro oltre al kit?",
-            "answer": "<p>No, nella busta trovi già tutto l'occorrente per completare il personaggio: filato tubolare nella quantità necessaria, anello magico pre-avviato, imbottitura, accessori coordinati e accesso ai video tutorial passo-passo.</p>"
+            "answer": "<p>No. Nella busta hai già il filato dosato per il personaggio, l'anello magico avviato, l'imbottitura, gli accessori e i video tutorial in italiano.</p>"
           }
         },
         "faq_left_handed": {
           "type": "faq",
           "settings": {
-            "question": "I video tutorial sono adatti anche a chi è mancino?",
-            "answer": "<p>Sì. Nella sezione <a href=\"/pages/inizia\">Inizia / Video Tutorial</a> trovi le lezioni guidate passo-passo con modalità dedicata sia a destrorsi sia a mancini.</p>"
+            "question": "I video tutorial vanno bene anche per chi è mancino?",
+            "answer": "<p>Sì. Nella pagina <a href=\"/pages/inizia\">Video Tutorial</a> scegli subito la visuale per destrorsi o per mancini.</p>"
           }
         },
         "faq_returns": {
           "type": "faq",
           "settings": {
-            "question": "Come funzionano il diritto di recesso e il supporto WhatsApp?",
-            "answer": "<p>Puoi esercitare il diritto di recesso legale entro <strong>14 giorni</strong> dalla consegna sui kit integri nella loro confezione originale. Per assistenza su un punto o sul tuo ordine puoi scriverci su WhatsApp al <strong>+39 0365 51 70 97</strong> o a <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a>.</p>"
+            "question": "Come funziona il reso?",
+            "answer": "<p>Puoi chiedere il reso entro <strong>14 giorni</strong> dalla consegna sui kit integri, scrivendo a <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a> o su WhatsApp al <strong>+39 0365 51 70 97</strong>.</p>"
           }
         },
         "faq_b2b": {
           "type": "faq",
           "settings": {
-            "question": "Ho un negozio e vorrei diventare rivenditore Selfiko: come faccio?",
-            "answer": "<p>Selfiko Italia è distribuito da <strong>Gugoltex Group S.r.l.</strong>. Visita la pagina <a href=\"/pages/rivenditori\">Rivenditori</a> oppure invia la tua richiesta tramite il modulo qui sopra selezionando l'argomento dedicato.</p>"
+            "question": "Ho un negozio: come divento rivenditore Selfiko?",
+            "answer": "<p>Visita la pagina <a href=\"/pages/rivenditori\">Rivenditori</a> oppure usa il modulo qui sopra scegliendo l'argomento B2B: ti risponderà l'ufficio commerciale di <strong>Gugoltex Group S.r.l.</strong></p>"
           }
         }
       },
@@ -64,11 +64,11 @@
         "faq_b2b"
       ],
       "settings": {
-        "eyebrow": "Assistenza clienti",
+        "eyebrow": "Assistenza",
         "heading": "Contatta Selfiko Italia",
-        "subheading": "Il team Selfiko Italia (Gugoltex Group S.r.l., Salò BS) ti aiuta a scegliere il kit più adatto, seguire la spedizione o attivare forniture per rivenditori.",
-        "wa_title": "Hai un dubbio su un kit o un tutorial?",
-        "wa_text": "Scrivici su WhatsApp per ricevere supporto diretto sui kit uncinetto completi, sui video tutorial o sul tuo ordine.",
+        "subheading": "Ti rispondiamo dalla sede Gugoltex Group S.r.l. di Salò (BS) per dubbi sui kit, spedizioni, tutorial o forniture per negozi.",
+        "wa_title": "Hai un dubbio su un kit o un passaggio?",
+        "wa_text": "Scrivici su WhatsApp: ti aiutiamo a scegliere il personaggio o a riprendere un giro del tutorial.",
         "hours": "Lun–Ven 09:00–17:30",
         "email": "info@gugoltex.com",
         "form_heading": "Scrivici un messaggio",

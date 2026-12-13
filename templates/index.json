@@ -18,7 +18,7 @@
             "bundled_image": "pengu",
             "eyebrow": "Kit principianti",
             "heading": "Pengu, il pinguino da lavorare punto dopo punto",
-            "subheading": "Filato tubolare che non si sfilaccia, anello magico già avviato e video guida passo-passo.",
+            "subheading": "Apri la busta e parti subito: il primo giro è già avviato e il video ti accompagna dall'inizio alla fine.",
             "primary_label": "Scopri i kit",
             "primary_link": "shopify://collections/all",
             "secondary_label": "Crea il tuo Tris",
@@ -29,9 +29,9 @@
           "type": "slide",
           "settings": {
             "bundled_image": "froggo",
-            "eyebrow": "Il preferito dei principianti",
-            "heading": "Froggo, il ranocchio pronto in un pomeriggio",
-            "subheading": "Tutto incluso nella busta: filato guidato, imbottitura, uncinetto e video tutorial per destrorsi e mancini.",
+            "eyebrow": "Facile da iniziare",
+            "heading": "Froggo, il ranocchio che prendi in mano e finisci",
+            "subheading": "Filato tubolare morbido che non si apre tra le dita: vedi bene ogni maglia e se sbagli disfi senza rovinare il filo.",
             "primary_label": "Scopri i kit",
             "primary_link": "shopify://collections/all",
             "secondary_label": "Crea il tuo Tris",
@@ -42,9 +42,9 @@
           "type": "slide",
           "settings": {
             "bundled_image": "bunnyko",
-            "eyebrow": "Idea regalo creativa",
-            "heading": "Bunnyko, morbido da creare anche da zero",
-            "subheading": "Punti chiari e facili da contare, video lezioni brevi e assistenza diretta su WhatsApp.",
+            "eyebrow": "Idea regalo",
+            "heading": "Bunnyko, il coniglietto da creare o regalare",
+            "subheading": "Tutto già dosato nella busta: filato, imbottitura, uncinetto e accessori, senza dover comprare altro.",
             "primary_label": "Scopri i kit",
             "primary_link": "shopify://collections/all",
             "secondary_label": "Crea il tuo Tris",
@@ -56,8 +56,8 @@
           "settings": {
             "bundled_image": "capybaby",
             "eyebrow": "Collezione Selfiko",
-            "heading": "Capybaby, il compagno rilassante all'uncinetto",
-            "subheading": "Spedizione tracciata dall'Italia e video tutorial sempre inclusi per lavorare al tuo ritmo.",
+            "heading": "Capybaby, un paio d'ore di relax all'uncinetto",
+            "subheading": "Video lezioni brevi per destrorsi e mancini e supporto diretto su WhatsApp se ti serve una mano.",
             "primary_label": "Scopri i kit",
             "primary_link": "shopify://collections/all",
             "secondary_label": "Crea il tuo Tris",
@@ -86,7 +86,7 @@
             "icon": "truck",
             "title": "Spedizione gratuita da {shipping_threshold}",
             "fallback_title": "Spedizione tracciata dall'Italia",
-            "text": "Ordini preparati e spediti dal magazzino di Salò (BS) verso Italia ed Europa."
+            "text": "Partenza dal nostro magazzino di Salò (BS) verso Italia ed Europa."
           }
         },
         "trust_kit": {
@@ -95,16 +95,16 @@
             "icon": "gift",
             "title": "{gift_label} in omaggio da {gift_threshold}",
             "fallback_title": "Tutto incluso nella busta",
-            "text": "Si attiva automaticamente nel carrello al raggiungimento della soglia.",
-            "fallback_text": "Filato tubolare guidato, anello magico già avviato, uncinetto, imbottitura e video guida."
+            "text": "Si aggiunge in automatico nel carrello al raggiungimento della soglia.",
+            "fallback_text": "Filato tubolare, anello già avviato, uncinetto, imbottitura e accessori."
           }
         },
-        "trust_returns": {
+        "trust_video": {
           "type": "item",
           "settings": {
-            "icon": "shield",
-            "title": "Recesso legale entro 14 giorni",
-            "text": "Diritto di recesso di 14 giorni dalla consegna sui kit integri nella confezione originale."
+            "icon": "video",
+            "title": "Video tutorial passo-passo",
+            "text": "Lezioni brevi in italiano con vista dedicata a destrorsi e mancini."
           }
         },
         "trust_whatsapp": {
@@ -112,18 +112,18 @@
           "settings": {
             "icon": "whatsapp",
             "title": "Supporto diretto su WhatsApp",
-            "text": "Risposte su punti, passaggi video e spedizioni in italiano e inglese."
+            "text": "Ti blocchi su un giro? Rispondiamo noi in italiano e inglese."
           }
         }
       },
       "block_order": [
         "trust_shipping",
         "trust_kit",
-        "trust_returns",
+        "trust_video",
         "trust_whatsapp"
       ],
       "settings": {
-        "aria_label": "Garanzie e servizi Selfiko"
+        "aria_label": "Punti di forza Selfiko"
       }
     },
     "ky_gv_bestsellers": {
@@ -150,7 +150,7 @@
       "settings": {
         "eyebrow": "Bundle Tris",
         "heading": "Crea il tuo Tris: scegli 3 kit",
-        "subheading": "Tocca i personaggi che preferisci, anche in più copie dello stesso kit.",
+        "subheading": "Tocca i personaggi che vuoi aggiungere, anche più copie dello stesso.",
         "collection": "",
         "bundle_size": 3,
         "bundle_price": 0,
@@ -173,9 +173,9 @@
             "icon": "yarn",
             "media_type": "image",
             "bundled_media": "amigurumi",
-            "caption": "Filato guidato e accessori già dosati in ogni kit",
-            "title": "Scegli il tuo kit amigurumi",
-            "description": "Ogni kit include il filato guidato, gli accessori coordinati e tutto il necessario per completare il personaggio."
+            "caption": "Filato e accessori già dosati per un personaggio completo",
+            "title": "Scegli il personaggio",
+            "description": "Nella busta trovi filato tubolare, anello iniziale già avviato, imbottitura, uncinetto e marcapunti."
           }
         },
         "step_2": {
@@ -184,9 +184,9 @@
             "icon": "parcel",
             "media_type": "image",
             "bundled_media": "studio",
-            "caption": "Spedizione tracciata dal magazzino di Salò (BS)",
-            "title": "Ricevi tutto pronto dall'Italia",
-            "description": "Prepariamo il tuo ordine dal magazzino italiano di Gugoltex Group S.r.l. con spedizione tracciata verso Italia ed Europa."
+            "caption": "Spedizione tracciata da Salò (BS)",
+            "title": "Ricevi il kit a casa",
+            "description": "Prepariamo e spediamo ogni ordine dal nostro magazzino sul Lago di Garda in Italia ed Europa."
           }
         },
         "step_3": {
@@ -195,9 +195,9 @@
             "icon": "video",
             "media_type": "image",
             "bundled_media": "kit",
-            "caption": "Video tutorial passo-passo in italiano",
-            "title": "Segui il video tutorial passo-passo",
-            "description": "Accedi al portale tutorial per lavorare al tuo ritmo e, se hai dubbi su un punto, scrivici su WhatsApp."
+            "caption": "Video guida in italiano, destrorsi e mancini",
+            "title": "Lavora con il video",
+            "description": "Apri la guida del tuo personaggio, metti pausa quando vuoi e scrivici su WhatsApp se un giro non ti torna."
           }
         }
       },
@@ -207,12 +207,12 @@
         "step_3"
       ],
       "settings": {
-        "eyebrow": "In 3 passaggi",
-        "heading": "Come funzionano i kit Selfiko",
-        "subheading": "Filato guidato nella quantità corretta, accessori inclusi e video tutorial passo-passo per iniziare anche da zero.",
+        "eyebrow": "Come si inizia",
+        "heading": "Dalla busta al tuo amigurumi, in 3 passi",
+        "subheading": "Non serve esperienza né materiale extra: scegli il personaggio e segui i video al tuo ritmo.",
         "cta_label": "Esplora tutti i kit",
         "cta_link": "",
-        "support_label": "Hai dubbi su un kit? Scrivici su WhatsApp",
+        "support_label": "Hai un dubbio su un kit? Scrivici su WhatsApp",
         "support_link": "",
         "padding-block-start": 64,
         "padding-block-end": 64
@@ -221,7 +221,7 @@
     "ky_gv_kits": {
       "type": "ky-gv-carousel",
       "settings": {
-        "index_label": "Kit e Video",
+        "index_label": "Collezione",
         "heading": "Kit con video tutorial",
         "view_all_label": "Vedi i kit",
         "products": [],
@@ -250,15 +250,15 @@
         "fact_2": {
           "type": "highlight",
           "settings": {
-            "label": "Logistica",
+            "label": "Magazzino",
             "value": "Salò (BS) · Italia"
           }
         },
         "fact_3": {
           "type": "highlight",
           "settings": {
-            "label": "Supporto",
-            "value": "Tutorial e WhatsApp"
+            "label": "Assistenza",
+            "value": "Video guida e WhatsApp"
           }
         }
       },
@@ -269,10 +269,10 @@
       ],
       "settings": {
         "image_caption": "Selfiko Italia · Gugoltex Group S.r.l., Salò (BS)",
-        "eyebrow": "Selfiko Italia · Salò (BS)",
-        "heading": "Kit amigurumi pensati per chi inizia da zero",
-        "body": "<p>Selfiko Italia porta in Italia e in Europa i kit uncinetto completi con distribuzione ufficiale Gugoltex Group S.r.l. da Salò, sul Lago di Garda.</p><p>Ogni kit include filato guidato, accessori coordinati e video tutorial passo-passo in italiano, con assistenza diretta su WhatsApp e diritto di recesso legale di 14 giorni sui kit integri.</p>",
-        "signature": "Selfiko Italia — Distribuzione ufficiale Gugoltex Group S.r.l., Salò (BS)",
+        "eyebrow": "Salò · Lago di Garda",
+        "heading": "Un kit fatto per riuscire al primo tentativo",
+        "body": "<p>Selfiko nasce per togliere gli ostacoli che fanno mollare chi prova l'uncinetto per la prima volta: il filo che si divide, l'anello magico difficile da avviare e gli schemi scritti impossibili da leggere.</p><p>In Italia e in Europa i kit sono distribuiti ufficialmente da Gugoltex Group S.r.l., dal nostro magazzino di Salò sul Lago di Garda. Se un passaggio non ti torna, ci scrivi su WhatsApp e lo sblocchiamo insieme.</p>",
+        "signature": "Selfiko Italia — Gugoltex Group S.r.l., Salò (BS)",
         "primary_cta_label": "Scopri tutti i kit",
         "primary_cta_link": "",
         "secondary_cta_label": "Chi siamo",
@@ -284,11 +284,11 @@
     "ky_gv_newsletter": {
       "type": "ky-gv-newsletter",
       "settings": {
-        "heading": "Resta aggiornato sui nuovi kit",
-        "subheading": "Nuovi personaggi, edizioni stagionali e tutorial direttamente da Selfiko Italia.",
+        "heading": "Nuovi personaggi in arrivo",
+        "subheading": "Ti scriviamo solo quando escono nuovi kit, edizioni stagionali o nuovi tutorial.",
         "placeholder": "La tua e-mail",
         "button_label": "Iscriviti",
-        "disclaimer": "Iscrivendoti accetti la nostra informativa sulla privacy. Puoi disiscriverti in qualsiasi momento."
+        "disclaimer": "Iscrivendoti accetti l'informativa privacy. Puoi cancellarti quando vuoi."
       }
     }
   },

@@ -358,7 +358,7 @@
                 "row_care": {
                   "type": "_accordion-row",
                   "settings": {
-                    "heading": "Video tutorial e assistenza WhatsApp",
+                    "heading": "Video tutorial e supporto",
                     "open_by_default": false,
                     "icon": "none",
                     "width": 20
@@ -367,7 +367,7 @@
                     "text_care": {
                       "type": "text",
                       "settings": {
-                        "text": "<p>Ogni kit Selfiko include il video tutorial passo-passo in italiano disponibile sul portale tutorial, pensato anche per chi parte da zero. Per qualsiasi dubbio su un passaggio, il nostro team risponde direttamente su WhatsApp.</p>",
+                        "text": "<p>Nel portale tutorial trovi i video di ogni giro in italiano, con la visuale per destrorsi e per mancini. Se ti blocchi su un passaggio, scrivici su WhatsApp e ti aiutiamo a ripartire.</p>",
                         "width": "100%",
                         "max_width": "normal",
                         "alignment": "left",
@@ -397,7 +397,7 @@
                 "row_shipping": {
                   "type": "_accordion-row",
                   "settings": {
-                    "heading": "Spedizione e diritto di recesso",
+                    "heading": "Spedizione e reso",
                     "open_by_default": false,
                     "icon": "truck",
                     "width": 20
@@ -406,7 +406,7 @@
                     "text_shipping": {
                       "type": "text",
                       "settings": {
-                        "text": "<p>Spedizione tracciata dall'Italia (Salò, BS) e in Europa. Hai diritto al recesso legale entro 14 giorni dalla consegna sui kit integri nella loro confezione originale.</p>",
+                        "text": "<p>Spediamo dal magazzino di Salò (BS) con corriere tracciato verso Italia ed Europa. Se cambi idea, il reso è previsto entro 14 giorni dalla consegna sui kit integri.</p>",
                         "width": "100%",
                         "max_width": "normal",
                         "alignment": "left",

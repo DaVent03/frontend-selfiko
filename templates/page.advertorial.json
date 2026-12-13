@@ -4,27 +4,65 @@
       "type": "ky-hero-editorial",
       "settings": {
         "use_bundled_video": false,
-        "eyebrow": "Selfiko Italia · Kit uncinetto completi",
-        "title": "Impara l'uncinetto creando il tuo primo progetto",
-        "subtitle": "Tutto l'occorrente in un solo kit con video tutorial passo-passo in italiano e assistenza diretta su WhatsApp.",
-        "primary_label": "Scopri i kit disponibili",
-        "primary_link": "/collections/all",
-        "secondary_label": "Guarda i video tutorial",
-        "secondary_link": "/pages/inizia"
+        "eyebrow": "Selfiko Italia",
+        "heading": "Il tuo primo amigurumi, senza complicazioni",
+        "subheading": "Apri la busta, trovi l'anello magico già avviato e segui i brevi video in italiano. Quando hai un dubbio, ti rispondiamo su WhatsApp.",
+        "cta_label": "Scegli il tuo kit",
+        "cta_link": "/collections/all",
+        "secondary_cta_label": "Guarda i video tutorial",
+        "secondary_cta_link": "/pages/inizia"
       }
     },
     "adv_how_it_works": {
       "type": "ky-how-kits-work",
-      "settings": {}
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "bundled_media": "amigurumi",
+            "title": "Scegli il personaggio",
+            "description": "Nella busta trovi filato tubolare già dosato, imbottitura, accessori e anello iniziale pronto."
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "bundled_media": "kit",
+            "title": "Segui i capitoli video",
+            "description": "Ogni giro dura pochi minuti, con la visuale per destrorsi e per mancini."
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "bundled_media": "studio",
+            "title": "Chiedi aiuto se serve",
+            "description": "Un punto non torna? Mandaci una foto su WhatsApp e ti aiutiamo da Salò."
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3"
+      ],
+      "settings": {
+        "eyebrow": "In 3 passaggi",
+        "heading": "Come funziona un kit Selfiko",
+        "subheading": "Niente materiali da cercare a parte e nessuna sigla complicata da decifrare.",
+        "cta_label": "Vedi tutti i kit",
+        "cta_link": "/collections/all",
+        "support_label": "Scrivici su WhatsApp"
+      }
     },
     "adv_catalog": {
       "type": "ky-gv-carousel",
       "settings": {
-        "eyebrow": "Catalogo Selfiko",
-        "heading": "Scegli il tuo kit",
-        "cta_label": "Vedi tutti i kit",
-        "cta_link": "/collections/all",
-        "limit": 8
+        "index_label": "Catalogo",
+        "heading": "Da quale personaggio inizi?",
+        "view_all_label": "Vedi tutti i kit",
+        "view_all_url": "/collections/all",
+        "products_limit": 8
       }
     },
     "adv_faq": {
@@ -33,15 +71,15 @@
         "adv_faq_1": {
           "type": "faq",
           "settings": {
-            "question": "Riesco a completarlo anche se parto da zero?",
-            "answer": "<p>I kit Selfiko nascono proprio per chi inizia: ogni passaggio è spiegato in video in italiano e puoi scriverci su WhatsApp se hai bisogno di una mano.</p>"
+            "question": "Ce la faccio anche se non ho mai usato l'uncinetto?",
+            "answer": "<p>Sì. Il filo tubolare resta compatto e lascia vedere bene ogni asola, l'anello magico è già avviato e i video mostrano ogni movimento da vicino.</p>"
           }
         },
         "adv_faq_2": {
           "type": "faq",
           "settings": {
-            "question": "Come funzionano spedizione e reso?",
-            "answer": "<p>Spediamo con corriere tracciato dall'Italia (Salò, BS). Hai diritto al recesso legale entro 14 giorni dalla consegna sui kit integri nella confezione originale.</p>"
+            "question": "Da dove viene spedito il mio ordine?",
+            "answer": "<p>Dal magazzino di Gugoltex Group S.r.l. a Salò (BS), con corriere tracciato verso Italia ed Europa.</p>"
           }
         }
       },
@@ -50,15 +88,63 @@
         "adv_faq_2"
       ],
       "settings": {
-        "eyebrow": "Dubbi prima di iniziare?",
+        "eyebrow": "Prima di iniziare",
         "heading": "Domande frequenti",
         "open_first": true,
         "show_whatsapp_cta": true
       }
     },
     "adv_trust": {
-      "type": "ky-gv-trust-bar",
-      "settings": {}
+      "type": "sf-trust-strip",
+      "blocks": {
+        "item_shipping": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Spedizione gratuita da {shipping_threshold}",
+            "fallback_title": "Spedizione dall'Italia",
+            "text": "Partenza dal magazzino di Salò (BS) con corriere tracciato.",
+            "fallback_text": "Partenza dal magazzino di Salò (BS) con corriere tracciato verso Italia ed Europa."
+          }
+        },
+        "item_gift": {
+          "type": "item",
+          "settings": {
+            "icon": "gift",
+            "title": "{gift_label} in omaggio da {gift_threshold}",
+            "fallback_title": "Tutto pronto nella busta",
+            "text": "Si aggiunge in automatico nel carrello al raggiungimento della soglia.",
+            "fallback_text": "Filato tubolare, imbottitura e accessori già dosati per il personaggio."
+          }
+        },
+        "item_tutorial": {
+          "type": "item",
+          "settings": {
+            "icon": "video",
+            "title": "Video lezioni incluse",
+            "fallback_title": "Video lezioni incluse",
+            "text": "Ogni giro spiegato con calma in italiano, per destrorsi e per mancini."
+          }
+        },
+        "item_whatsapp": {
+          "type": "item",
+          "settings": {
+            "icon": "whatsapp",
+            "title": "Una mano su WhatsApp",
+            "fallback_title": "Una mano su WhatsApp",
+            "text": "Bloccato su un punto? Scrivici e ti aiutiamo a riprendere il filo."
+          }
+        }
+      },
+      "block_order": [
+        "item_shipping",
+        "item_gift",
+        "item_tutorial",
+        "item_whatsapp"
+      ],
+      "settings": {
+        "aria_label": "Servizi Selfiko Italia"
+      }
     }
   },
   "order": [
