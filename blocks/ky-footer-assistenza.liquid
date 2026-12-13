@@ -31,17 +31,39 @@
   elsif pages['contact'] != blank
     assign contact_url = pages['contact'].url
   endif
+
+  assign tutorial_url = routes.root_url | append: '#ky-how-kits-work' | replace: '//#', '/#'
+  if pages['inizia'] != blank
+    assign tutorial_url = pages['inizia'].url
+  elsif pages['tutorial'] != blank
+    assign tutorial_url = pages['tutorial'].url
+  endif
+
+  assign about_url = ''
+  if pages['chi-siamo'] != blank
+    assign about_url = pages['chi-siamo'].url
+  elsif pages['about-us'] != blank
+    assign about_url = pages['about-us'].url
+  endif
+
+  assign b2b_url = 'https://www.gugoltex.com/'
+  assign b2b_external = true
+  if pages['rivenditori'] != blank
+    assign b2b_url = pages['rivenditori'].url
+    assign b2b_external = false
+  elsif pages['stockists'] != blank
+    assign b2b_url = pages['stockists'].url
+    assign b2b_external = false
+  endif
 %}
 {%- capture yarns_handle -%}{%- render 'ky-collection-resolver', slot: 'yarns', return: 'handle' -%}{%- endcapture -%}
 {%- capture bags_handle -%}{%- render 'ky-collection-resolver', slot: 'bags', return: 'handle' -%}{%- endcapture -%}
 {%- capture kits_handle -%}{%- render 'ky-collection-resolver', slot: 'kits', return: 'handle' -%}{%- endcapture -%}
-{%- capture amigurumi_handle -%}{%- render 'ky-collection-resolver', slot: 'amigurumi', return: 'handle' -%}{%- endcapture -%}
 {%- capture accessories_handle -%}{%- render 'ky-collection-resolver', slot: 'accessories', return: 'handle' -%}{%- endcapture -%}
 {% liquid
   assign yarns_handle = yarns_handle | strip
   assign bags_handle = bags_handle | strip
   assign kits_handle = kits_handle | strip
-  assign amigurumi_handle = amigurumi_handle | strip
   assign accessories_handle = accessories_handle | strip
 
   assign has_distinct_yarns = false
@@ -50,16 +72,8 @@
   endif
 
   assign has_distinct_bags = false
-  if bags_handle != blank and collections[bags_handle] != blank and bags_handle != yarns_handle and bags_handle != kits_handle and bags_handle != accessories_handle
+  if bags_handle != blank and collections[bags_handle] != blank and bags_handle != yarns_handle and bags_handle != kits_handle
     assign has_distinct_bags = true
-  endif
-
-  assign how_kits_url = routes.root_url | append: '#ky-how-kits-work' | replace: '//#', '/#'
-  assign kits_url = how_kits_url
-  if kits_handle != blank and collections[kits_handle] != blank
-    assign kits_url = collections[kits_handle].url
-  elsif amigurumi_handle != blank and collections[amigurumi_handle] != blank
-    assign kits_url = collections[amigurumi_handle].url
   endif
 
   assign accessories_url = blank
@@ -122,26 +136,33 @@
           {%- if has_distinct_yarns -%}
             <li class="ky-footer-assistenza__item">
               <a href="{{ collections[yarns_handle].url }}" class="ky-footer-assistenza__link">
-                {{ 'ky.catalog_self_yarns' | t }}
+                {{ collections[yarns_handle].title | default: 'ky.catalog_self_yarns' | t }}
               </a>
             </li>
           {%- endif -%}
           {%- if has_distinct_bags -%}
             <li class="ky-footer-assistenza__item">
               <a href="{{ collections[bags_handle].url }}" class="ky-footer-assistenza__link">
-                {{ 'ky.nav_bags' | t }}
+                {{ collections[bags_handle].title | default: 'ky.nav_bags' | t }}
               </a>
             </li>
           {%- endif -%}
           <li class="ky-footer-assistenza__item">
-            <a href="{{ kits_url }}" class="ky-footer-assistenza__link">
+            <a href="{{ tutorial_url }}" class="ky-footer-assistenza__link">
               {{ 'ky.nav_kits_tutorial' | t }}
             </a>
           </li>
           {%- if accessories_url != blank -%}
             <li class="ky-footer-assistenza__item">
               <a href="{{ accessories_url }}" class="ky-footer-assistenza__link">
-                {{ 'ky.nav_accessories' | t }}
+                {{ collections[accessories_handle].title | default: 'ky.nav_accessories' | t }}
+              </a>
+            </li>
+          {%- endif -%}
+          {%- if about_url != blank -%}
+            <li class="ky-footer-assistenza__item">
+              <a href="{{ about_url }}" class="ky-footer-assistenza__link">
+                {{ 'ky.nav_community' | t }}
               </a>
             </li>
           {%- endif -%}
@@ -171,9 +192,8 @@
           </li>
           <li class="ky-footer-assistenza__item">
             <a
-              href="https://www.gugoltex.com/"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="{{ b2b_url }}"
+              {% if b2b_external %}target="_blank" rel="noopener noreferrer"{% endif %}
               class="ky-footer-assistenza__link"
             >
               {{ 'ky.footer_b2b_supplies' | t }}
@@ -185,23 +205,24 @@
             </a>
           </li>
           <li class="ky-footer-assistenza__item">
-            {%- if shop.terms_of_service != blank -%}
-              <a href="{{ shop.terms_of_service.url }}" class="ky-footer-assistenza__link">
-                {{ 'ky.footer_terms' | t }}
-              </a>
-            {%- elsif cookie_url != blank -%}
+            {%- if cookie_url != blank -%}
               <a href="{{ cookie_url }}" class="ky-footer-assistenza__link">
                 {{ 'ky.cookie_policy_label' | t }}
               </a>
-            {%- else -%}
-              <button
-                type="button"
-                class="ky-footer-assistenza__btn button-unstyled"
-                data-ky-open-cookie-prefs
-              >
-                {{ 'ky.cookie_manage_label' | t }}
-              </button>
+            {%- elsif shop.terms_of_service != blank -%}
+              <a href="{{ shop.terms_of_service.url }}" class="ky-footer-assistenza__link">
+                {{ 'ky.footer_terms' | t }}
+              </a>
             {%- endif -%}
+          </li>
+          <li class="ky-footer-assistenza__item">
+            <button
+              type="button"
+              class="ky-footer-assistenza__btn button-unstyled"
+              data-ky-open-cookie-prefs
+            >
+              {{ 'ky.cookie_manage_label' | t }}
+            </button>
           </li>
         {%- endif -%}
       </ul>
@@ -298,13 +319,13 @@
   .ky-footer-assistenza__btn:hover,
   .ky-footer-assistenza__btn:focus-visible {
     text-decoration: underline;
-    color: var(--ky-pink, #ff66c4);
+    color: var(--ky-pink, #ff914d);
   }
 
   .ky-footer-assistenza__link:focus-visible,
   .ky-footer-assistenza__btn:focus-visible,
   .ky-footer-assistenza__summary:focus-visible {
-    outline: 2px solid var(--ky-pink, #ff66c4);
+    outline: 2px solid var(--ky-pink, #ff914d);
     outline-offset: 2px;
   }
 

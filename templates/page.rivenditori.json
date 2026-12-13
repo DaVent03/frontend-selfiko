@@ -1,0 +1,56 @@
+{
+  "sections": {
+    "contact_b2b": {
+      "type": "ky-contact-atelier",
+      "blocks": {
+        "faq_b2b_1": {
+          "type": "faq",
+          "settings": {
+            "question": "Chi può diventare rivenditore autorizzato Selfiko?",
+            "answer": "<p>Collaboriamo con negozi di hobby creativo, cartolerie, librerie, concept store e negozi di giocattoli in Italia e in Europa interessati a proporre i kit uncinetto completi Selfiko.</p>"
+          }
+        },
+        "faq_b2b_2": {
+          "type": "faq",
+          "settings": {
+            "question": "Come si richiedono catalogo e listino rivenditori?",
+            "answer": "<p>Compila il modulo qui sopra selezionando l'argomento <strong>Fornitura rivenditori / B2B</strong> indicando ragione sociale, città e tipo di punto vendita: il team commerciale di Gugoltex Group S.r.l. ti risponderà con tutti i dettagli.</p>"
+          }
+        },
+        "faq_b2b_3": {
+          "type": "faq",
+          "settings": {
+            "question": "Da dove partono le forniture B2B?",
+            "answer": "<p>Tutte le spedizioni partono dal nostro magazzino italiano di <strong>Salò (BS)</strong>, gestito da Gugoltex Group S.r.l., con logistica dedicata per Italia ed Europa.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_b2b_1",
+        "faq_b2b_2",
+        "faq_b2b_3"
+      ],
+      "settings": {
+        "eyebrow": "Rivenditori e B2B · Gugoltex Group S.r.l.",
+        "heading": "Porta Selfiko nel tuo negozio",
+        "subheading": "Gugoltex Group S.r.l. è il distributore ufficiale Selfiko per l'Italia e l'Europa. Richiedi il catalogo rivenditori, gli espositori da banco e le condizioni di fornitura.",
+        "wa_title": "Contatto diretto ufficio commerciale",
+        "wa_text": "Preferisci un confronto rapido su assortimento, espositori o tempi di riassortimento? Scrivici su WhatsApp oppure chiama la nostra sede di Salò (BS).",
+        "hours": "Lun–Ven 09:00–17:30",
+        "email": "info@gugoltex.com",
+        "form_heading": "Richiedi il listino rivenditori",
+        "faq_heading": "Domande frequenti per rivenditori",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "trust_bar": {
+      "type": "ky-gv-trust-bar",
+      "settings": {}
+    }
+  },
+  "order": [
+    "contact_b2b",
+    "trust_bar"
+  ]
+}

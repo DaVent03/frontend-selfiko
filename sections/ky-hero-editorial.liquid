@@ -235,15 +235,7 @@
           <source src="{{ 'ky-hero-loop.mp4' | asset_url }}" type="video/mp4">
         </video>
       {%- else -%}
-        <img
-          src="{{ 'ky-hero-desktop-1.jpg' | asset_url }}"
-          width="1920"
-          height="1080"
-          loading="eager"
-          fetchpriority="high"
-          class="ky-hero-full__image ky-hero-full__image--ambient"
-          alt="{{ section.settings.heading | escape }}"
-        >
+        <div class="ky-hero-full__backdrop" aria-hidden="true"></div>
       {%- endif -%}
     </div>
 
@@ -306,15 +298,7 @@
           <source src="{{ mobile_bundled_mp4 | asset_url }}" type="video/mp4">
         </video>
       {%- else -%}
-        <img
-          src="{{ mobile_bundled_poster | asset_url }}"
-          width="720"
-          height="1280"
-          loading="eager"
-          fetchpriority="high"
-          class="ky-hero-full__image ky-hero-full__image--ambient"
-          alt="{{ section.settings.heading | escape }}"
-        >
+        <div class="ky-hero-full__backdrop" aria-hidden="true"></div>
       {%- endif -%}
     </div>
 
@@ -500,11 +484,11 @@
   .ky-hero-full {
     position: relative;
     width: 100%;
-    min-height: clamp(560px, calc(100svh - 110px), 860px);
+    min-height: clamp(540px, calc(100svh - 110px), 840px);
     display: grid;
     place-items: center;
     overflow: hidden;
-    background-color: var(--ky-indigo-deep, #262852);
+    background-color: var(--ky-indigo-deep, #18171d);
   }
 
   .ky-hero-full__media,
@@ -512,6 +496,15 @@
     position: absolute;
     inset: 0;
     z-index: 0;
+  }
+
+  .ky-hero-full__backdrop {
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(circle at 78% 22%, rgb(255 145 77 / 0.24) 0%, rgb(255 145 77 / 0) 48%),
+      radial-gradient(circle at 18% 82%, rgb(255 145 77 / 0.14) 0%, rgb(255 145 77 / 0) 44%),
+      linear-gradient(135deg, #24232a 0%, #2d2726 52%, #18171d 100%);
   }
 
   .ky-hero-full__layer--desktop {
@@ -538,7 +531,7 @@
     gap: 2px;
     width: 100%;
     height: 100%;
-    background-color: var(--ky-indigo-deep, #262852);
+    background-color: var(--ky-indigo-deep, #18171d);
   }
 
   .ky-hero-full__panel {
@@ -546,7 +539,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background-color: var(--ky-indigo-deep, #262852);
+    background-color: var(--ky-indigo-deep, #18171d);
   }
 
   .ky-hero-full__image,
@@ -567,9 +560,9 @@
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgb(38 40 82 / 0.36) 0%,
-      rgb(38 40 82 / 0.52) 52%,
-      rgb(38 40 82 / 0.66) 100%
+      rgb(24 23 29 / 0.54) 0%,
+      rgb(24 23 29 / 0.68) 52%,
+      rgb(24 23 29 / 0.80) 100%
     );
     pointer-events: none;
   }
@@ -613,7 +606,7 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background-color: var(--ky-pink, #ff66c4);
+    background-color: var(--ky-pink, #ff914d);
   }
 
   .ky-hero-full__video-toggle {
@@ -625,7 +618,7 @@
     height: 40px;
     border-radius: 9999px;
     border: 1px solid rgb(250 247 244 / 0.36);
-    background-color: rgb(38 40 82 / 0.82);
+    background-color: rgb(24 23 29 / 0.84);
     color: #faf7f4;
     display: inline-flex;
     align-items: center;
@@ -644,9 +637,9 @@
   }
 
   .ky-hero-full__video-toggle:hover {
-    background-color: var(--ky-pink, #ff66c4);
-    border-color: var(--ky-pink, #ff66c4);
-    color: var(--ky-indigo-deep, #262852);
+    background-color: var(--ky-pink, #ff914d);
+    border-color: var(--ky-pink, #ff914d);
+    color: var(--ky-indigo-deep, #18171d);
   }
 
   .ky-hero-full__video-toggle:focus-visible {
@@ -679,7 +672,7 @@
     z-index: 2;
     width: 100%;
     min-height: inherit;
-    padding-inline: clamp(1.25rem, 3.33vw, 3rem);
+    padding-inline: clamp(1.5rem, 4vw, 3.5rem);
     padding-block: clamp(3.5rem, 7vw, 5rem);
     display: flex;
     flex-direction: column;
@@ -693,7 +686,7 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    max-width: 800px;
+    max-width: 780px;
     min-width: 0;
   }
 
@@ -701,28 +694,28 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
     text-transform: none;
-    color: rgb(255 255 255 / 0.85);
-    margin-block-end: 16px;
+    color: var(--ky-pink, #ff914d);
+    margin-block-end: 14px;
   }
 
   .ky-hero-full__heading {
     margin: 0;
     font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
-    font-weight: 600;
-    font-size: clamp(2.75rem, 2.1rem + 3.4vw, 5rem);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 2rem + 3vw, 4.5rem);
     line-height: 1.08;
     letter-spacing: -0.025em;
     text-transform: none;
     color: #ffffff;
     text-wrap: balance;
-    text-shadow: 0 2px 16px rgb(38 40 82 / 0.28);
+    text-shadow: 0 2px 18px rgb(24 23 29 / 0.45);
   }
 
   @media screen and (max-width: 749px) {
     .ky-hero-full__heading {
-      font-size: clamp(2.125rem, 8.2vw, 2.75rem);
+      font-size: clamp(2rem, 8vw, 2.625rem);
       line-height: 1.14;
     }
   }
@@ -733,13 +726,14 @@
     font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
     font-weight: 400;
     line-height: 1.55;
-    color: rgb(250 247 244 / 0.94);
-    max-width: 50ch;
+    color: rgb(250 247 244 / 0.96);
+    max-width: 52ch;
     text-wrap: pretty;
+    text-shadow: 0 1px 10px rgb(24 23 29 / 0.35);
   }
 
   .ky-hero-full__actions {
-    margin-block-start: 24px;
+    margin-block-start: 28px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -757,7 +751,7 @@
     border-radius: var(--ky-radius-sm, 8px);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.9375rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.01em;
     text-transform: none;
     text-decoration: none;
@@ -773,15 +767,15 @@
   }
 
   .ky-hero-full__cta--primary {
-    background-color: var(--ky-pink, #ff66c4);
-    color: var(--ky-indigo-deep, #262852);
-    border: 1px solid var(--ky-pink, #ff66c4);
+    background-color: var(--ky-pink, #ff914d);
+    color: var(--ky-indigo, #24232a);
+    border: 1px solid var(--ky-pink, #ff914d);
   }
 
   .ky-hero-full__cta--primary:hover {
     background-color: #ffffff;
     border-color: #ffffff;
-    color: var(--ky-indigo-deep, #262852);
+    color: var(--ky-indigo, #24232a);
   }
 
   .ky-hero-full__cta-arrow {
@@ -793,14 +787,15 @@
   }
 
   .ky-hero-full__cta--secondary {
-    background-color: rgb(38 40 82 / 0.8);
-    color: #faf7f4;
-    border: 1px solid rgb(250 247 244 / 0.65);
+    background-color: rgb(24 23 29 / 0.82);
+    color: #ffffff;
+    border: 1px solid rgb(255 255 255 / 0.72);
   }
 
   .ky-hero-full__cta--secondary:hover {
-    background-color: var(--ky-indigo, #353768);
-    border-color: #faf7f4;
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: var(--ky-indigo, #24232a);
   }
 
   .ky-hero-full__cta:focus-visible {
@@ -818,9 +813,9 @@
     padding: 12px;
     border-radius: var(--ky-radius-md, 12px);
     background-color: rgb(250 247 244 / 0.96);
-    border: 1px solid rgb(53 55 104 / 0.16);
+    border: 1px solid rgb(36 35 42 / 0.16);
     box-shadow: var(--ky-shadow-float);
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
     text-decoration: none;
     text-align: left;
     transition: border-color 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
@@ -836,11 +831,11 @@
   }
 
   .ky-hero-full__featured:hover {
-    border-color: var(--ky-pink, #ff66c4);
+    border-color: var(--ky-pink, #ff914d);
   }
 
   .ky-hero-full__featured:focus-visible {
-    outline: 2px solid var(--ky-pink, #ff66c4);
+    outline: 2px solid var(--ky-pink, #ff914d);
     outline-offset: 2px;
   }
 
@@ -848,7 +843,7 @@
     width: 60px;
     height: 60px;
     border-radius: var(--ky-radius-sm, 8px);
-    background-color: var(--ky-lilac, #f4eff8);
+    background-color: var(--ky-lilac, #fff6ee);
     overflow: hidden;
     display: block;
   }
@@ -873,10 +868,10 @@
     font-weight: 700;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: var(--ky-indigo-deep, #262852);
-    background-color: var(--ky-pink, #ff66c4);
+    color: var(--ky-indigo, #24232a);
+    background-color: var(--ky-pink, #ff914d);
     padding: 2px 7px;
-    border-radius: 9999px;
+    border-radius: 6px;
     width: fit-content;
   }
 
@@ -884,7 +879,7 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.875rem;
     font-weight: 700;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -895,25 +890,25 @@
     font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: rgb(53 55 104 / 0.72);
+    color: rgb(36 35 42 / 0.72);
   }
 
   .ky-hero-full__featured-arrow {
     width: 28px;
     height: 28px;
     border-radius: 9999px;
-    background-color: var(--ky-lilac, #f4eff8);
+    background-color: var(--ky-lilac, #fff6ee);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 0.9rem;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
     transition: background-color 0.2s ease, transform 0.2s ease;
   }
 
   .ky-hero-full__featured:hover .ky-hero-full__featured-arrow {
-    background-color: var(--ky-pink, #ff66c4);
-    color: var(--ky-indigo-deep, #262852);
+    background-color: var(--ky-pink, #ff914d);
+    color: var(--ky-indigo, #24232a);
     transform: translateX(2px);
   }
 
@@ -1067,7 +1062,7 @@
       "type": "checkbox",
       "id": "use_bundled_video",
       "label": "Usa clip video di studio predefinite se nessun video è caricato",
-      "default": true
+      "default": false
     },
     {
       "type": "image_picker",
@@ -1083,25 +1078,25 @@
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
-      "default": "Merceria creativa · Salò · 43k community"
+      "default": "Selfiko Italia · Kit uncinetto principianti"
     },
     {
       "type": "text",
       "id": "heading",
       "label": "t:settings.heading",
-      "default": "Filati veri, fatti per creare"
+      "default": "Impara l'uncinetto creando il tuo primo amigurumi"
     },
     {
       "type": "textarea",
       "id": "subheading",
       "label": "Subheading",
-      "default": "Lane morbide, fettucce per borse e kit completi con video tutorial passo-passo. Ordini profumatissimi spediti in 24/48h."
+      "default": "Kit completi con filato guidato, accessori inclusi e video tutorial passo-passo in italiano. Spedizione tracciata dall'Italia."
     },
     {
       "type": "text",
       "id": "cta_label",
       "label": "t:settings.label",
-      "default": "Esplora lo shop"
+      "default": "Scopri tutti i kit"
     },
     {
       "type": "url",
@@ -1112,7 +1107,7 @@
       "type": "text",
       "id": "secondary_cta_label",
       "label": "Etichetta pulsante secondario",
-      "default": "Scopri i kit"
+      "default": "Come funziona"
     },
     {
       "type": "url",
@@ -1123,19 +1118,19 @@
       "type": "checkbox",
       "id": "show_craft_stamp",
       "label": "Mostra timbro atelier rotante",
-      "default": true
+      "default": false
     },
     {
       "type": "text",
       "id": "stamp_text",
       "label": "Testo timbro rotante",
-      "default": "KNIT YOUR SELF · SALÒ · FATTO A MANO · "
+      "default": "SELFIKO ITALIA · KIT AMIGURUMI · VIDEO TUTORIAL · "
     },
     {
       "type": "checkbox",
       "id": "show_featured_card",
       "label": "Mostra mini-card prodotto in evidenza",
-      "default": true
+      "default": false
     },
     {
       "type": "product",
@@ -1146,12 +1141,12 @@
       "type": "text",
       "id": "featured_label",
       "label": "Etichetta mini-card",
-      "default": "IN EVIDENZA"
+      "default": "In evidenza"
     }
   ],
   "presets": [
     {
-      "name": "Hero Video Editoriale KY"
+      "name": "Hero Video Editoriale Selfiko"
     }
   ]
 }

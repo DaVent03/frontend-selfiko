@@ -16,14 +16,14 @@
           "type": "clause",
           "settings": {
             "title": "Cosa sono i cookie e come li usiamo",
-            "body": "<p>I cookie sono piccoli file di testo memorizzati dal tuo browser quando visiti lo store <strong>Knit your SELF</strong>. Alcuni sono indispensabili per far funzionare il carrello, mantenere i prodotti scelti e completare l'acquisto in sicurezza; altri, attivati <strong>solo con il tuo consenso espresso</strong>, ci aiutano a migliorare l'esperienza sullo shop e i tutorial collegati ai kit.</p>"
+            "body": "<p>I cookie sono piccoli file di testo memorizzati dal tuo browser quando visiti lo store <strong>Selfiko Italia</strong>. Alcuni sono indispensabili per far funzionare il carrello, mantenere i prodotti scelti e completare l'acquisto in sicurezza; altri, attivati <strong>solo con il tuo consenso espresso</strong>, ci aiutano a migliorare l'esperienza sullo shop e i tutorial collegati ai kit.</p>"
           }
         },
         "cookie_tecnici": {
           "type": "clause",
           "settings": {
             "title": "Cookie tecnici strettamente necessari",
-            "body": "<p>Questi cookie non richiedono il consenso preventivo ai sensi della normativa europea e delle Linee Guida del Garante Privacy, poiché senza di essi il sito non potrebbe ricordare gli articoli nel carrello, i codici sconto, la richiesta sullo stesso bagno di tintura o la scelta stessa effettuata nel banner dei cookie.</p>"
+            "body": "<p>Questi cookie non richiedono il consenso preventivo ai sensi della normativa europea e delle Linee Guida del Garante Privacy, poiché senza di essi il sito non potrebbe ricordare gli articoli nel carrello, i codici sconto, la lingua selezionata o la scelta stessa effettuata nel banner dei cookie.</p>"
           }
         },
         "cookie_opzionali": {
@@ -36,15 +36,15 @@
         "cookie_terze_parti": {
           "type": "clause",
           "settings": {
-            "title": "Servizi di terze parti e contenuti Instagram",
-            "body": "<p>Alcune pagine dello store possono integrare infrastruttura Shopify per pagamenti e sicurezza e collegamenti esterni verso il nostro profilo social <strong>@knit_your_self</strong> o WhatsApp Business. I link esterni aprendosi in una nuova scheda sono regolati dalle rispettive informative privacy delle piattaforme di destinazione.</p>"
+            "title": "Servizi di terze parti e collegamenti esterni",
+            "body": "<p>Alcune pagine dello store possono integrare infrastruttura Shopify per pagamenti e sicurezza e collegamenti esterni verso WhatsApp Business o i profili social ufficiali Selfiko Italia. I link esterni, aprendosi in una nuova scheda, sono regolati dalle rispettive informative privacy delle piattaforme di destinazione.</p>"
           }
         },
         "cookie_browser": {
           "type": "clause",
           "settings": {
             "title": "Come disattivare o cancellare i cookie dal browser",
-            "body": "<p>Oltre al nostro pannello <em>Preferenze cookie</em> accessibile dal footer di ogni pagina, puoi bloccare o rimuovere i cookie dalle impostazioni del tuo browser (Chrome, Safari, Firefox, Edge). La disattivazione dei cookie tecnici potrebbe impedire il corretto aggiunta o completamento degli ordini nel carrello.</p>"
+            "body": "<p>Oltre al nostro pannello <em>Preferenze cookie</em> accessibile dal footer di ogni pagina, puoi bloccare o rimuovere i cookie dalle impostazioni del tuo browser (Chrome, Safari, Firefox, Edge). La disattivazione dei cookie tecnici potrebbe impedire la corretta aggiunta o il completamento degli ordini nel carrello.</p>"
           }
         }
       },
@@ -56,11 +56,11 @@
         "cookie_browser"
       ],
       "settings": {
-        "eyebrow": "COOKIE POLICY · LINEA GUIDA GARANTE PRIVACY",
+        "eyebrow": "Cookie Policy · Linee Guida Garante Privacy",
         "heading": "Cookie Policy",
-        "intro": "Tutte le informazioni sui cookie tecnici e di tracciamento utilizzati dallo store Knit your SELF e gli strumenti per gestire o revocare il consenso in un clic.",
-        "last_updated": "Novembre 2026",
-        "controller_name": "Gugoltex Group S.r.l. — Knit your SELF",
+        "intro": "Tutte le informazioni sui cookie tecnici e di tracciamento utilizzati dallo store Selfiko Italia e gli strumenti per gestire o revocare il consenso in un clic.",
+        "last_updated": "Dicembre 2026",
+        "controller_name": "Gugoltex Group S.r.l. — Selfiko Italia",
         "controller_address": "Salò (BS) 25087, Italia",
         "vat_number": "",
         "controller_email": "info@gugoltex.com",

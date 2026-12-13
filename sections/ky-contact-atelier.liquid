@@ -1,10 +1,10 @@
 {% comment %}
-  Section contract: Flagship Atelier Contact page section for Knit your SELF Salò
-  (Gugoltex Group S.r.l.) featuring editorial hero band, WhatsApp / phone / email /
-  B2B channel cards, full Shopify native contact form with topic selector and GDPR
-  consent, plus expandable semantic FAQ accordion blocks.
+  Section contract: Contact and B2B support section for Selfiko Italia
+  (Gugoltex Group S.r.l., Salò BS) featuring editorial hero band, WhatsApp / phone / email /
+  B2B channel cards, native Shopify contact form with topic selector and GDPR consent,
+  plus expandable semantic FAQ accordion blocks.
   @example
-  Assign to templates/page.contact.json with 4-6 faq blocks.
+  Assign to templates/page.contact.json or templates/page.rivenditori.json with faq blocks.
 {% endcomment %}
 
 {% liquid
@@ -23,10 +23,12 @@
     assign hero_title = 'ky.contact_heading_default' | t
   endif
 
-  assign wa_digits = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' '
+  assign wa_digits = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' ' | remove: '-'
   assign wa_message = 'ky.wa_support_message' | t
   assign wa_message_encoded = wa_message | url_encode
   assign wa_url = 'https://wa.me/' | append: wa_digits | append: '?text=' | append: wa_message_encoded
+
+  assign contact_email = section.settings.email | default: settings.support_email | default: 'info@gugoltex.com'
 
   assign privacy_url = settings.ky_privacy_policy_url
   if privacy_url == blank
@@ -58,6 +60,11 @@
   assign faq_heading_text = section.settings.faq_heading
   if faq_heading_text == blank
     assign faq_heading_text = 'ky.contact_faq_tag' | t
+  endif
+
+  assign has_socials = false
+  if settings.social_instagram_link != blank or settings.social_tiktok_link != blank or settings.social_youtube_link != blank or settings.social_facebook_link != blank
+    assign has_socials = true
   endif
 %}
 
@@ -117,14 +124,14 @@
       <div class="ky-contact__info-grid">
         <article class="ky-contact__info-card">
           <span class="ky-contact__info-label">{{ 'ky.contact_phone_label' | t }}</span>
-          <a href="tel:+390365517097" class="ky-contact__info-value">+39 0365 51 70 97</a>
+          <a href="tel:+{{ wa_digits }}" class="ky-contact__info-value">+39 0365 51 70 97</a>
           <p class="ky-contact__info-note">{{ hours_text | escape }}</p>
         </article>
 
         <article class="ky-contact__info-card">
           <span class="ky-contact__info-label">{{ 'ky.contact_email_label' | t }}</span>
-          <a href="mailto:{{ section.settings.email | default: 'info@gugoltex.com' | escape }}" class="ky-contact__info-value">
-            {{ section.settings.email | default: 'info@gugoltex.com' | escape }}
+          <a href="mailto:{{ contact_email | escape }}" class="ky-contact__info-value">
+            {{ contact_email | escape }}
           </a>
           <p class="ky-contact__info-note">{{ 'ky.contact_email_note' | t }}</p>
         </article>
@@ -144,15 +151,25 @@
         </article>
       </div>
 
-      <div class="ky-contact__socials">
-        <span class="ky-contact__info-label">{{ 'ky.contact_socials_label' | t }}</span>
-        <div class="ky-contact__social-pills">
-          <a href="https://www.instagram.com/knit_your_self" target="_blank" rel="noopener noreferrer" class="ky-contact__social-pill">Instagram</a>
-          <a href="https://www.tiktok.com/@knit.your.self" target="_blank" rel="noopener noreferrer" class="ky-contact__social-pill">TikTok</a>
-          <a href="https://youtube.com/@knityourself" target="_blank" rel="noopener noreferrer" class="ky-contact__social-pill">{{ 'ky.contact_youtube_label' | t }}</a>
-          <a href="https://www.facebook.com/1408894588963422" target="_blank" rel="noopener noreferrer" class="ky-contact__social-pill">Facebook</a>
+      {%- if has_socials -%}
+        <div class="ky-contact__socials">
+          <span class="ky-contact__info-label">{{ 'ky.contact_socials_label' | t }}</span>
+          <div class="ky-contact__social-pills">
+            {%- if settings.social_instagram_link != blank -%}
+              <a href="{{ settings.social_instagram_link }}" target="_blank" rel="noopener noreferrer" class="ky-contact__social-pill">Instagram</a>
+            {%- endif -%}
+            {%- if settings.social_tiktok_link != blank -%}
+              <a href="{{ settings.social_tiktok_link }}" target="_blank" rel="noopener noreferrer" class="ky-contact__social-pill">TikTok</a>
+            {%- endif -%}
+            {%- if settings.social_youtube_link != blank -%}
+              <a href="{{ settings.social_youtube_link }}" target="_blank" rel="noopener noreferrer" class="ky-contact__social-pill">{{ 'ky.contact_youtube_label' | t }}</a>
+            {%- endif -%}
+            {%- if settings.social_facebook_link != blank -%}
+              <a href="{{ settings.social_facebook_link }}" target="_blank" rel="noopener noreferrer" class="ky-contact__social-pill">Facebook</a>
+            {%- endif -%}
+          </div>
         </div>
-      </div>
+      {%- endif -%}
     </div>
 
     <div class="ky-contact__form-card" data-ky-reveal style="--ky-delay: 80ms;">
@@ -245,9 +262,8 @@
           </label>
           <select id="ky-contact-topic-{{ section.id }}" name="contact[Argomento]" class="ky-contact__input ky-contact__select">
             <option value="{{ 'ky.contact_topic_advice' | t | escape }}">{{ 'ky.contact_topic_advice' | t }}</option>
-            <option value="{{ 'ky.contact_topic_dyelot' | t | escape }}">{{ 'ky.contact_topic_dyelot' | t }}</option>
-            <option value="{{ 'ky.contact_topic_shipping' | t | escape }}">{{ 'ky.contact_topic_shipping' | t }}</option>
             <option value="{{ 'ky.contact_topic_kits' | t | escape }}">{{ 'ky.contact_topic_kits' | t }}</option>
+            <option value="{{ 'ky.contact_topic_shipping' | t | escape }}">{{ 'ky.contact_topic_shipping' | t }}</option>
             <option value="{{ 'ky.contact_topic_b2b' | t | escape }}">{{ 'ky.contact_topic_b2b' | t }}</option>
             <option value="{{ 'ky.contact_topic_other' | t | escape }}">{{ 'ky.contact_topic_other' | t }}</option>
           </select>
@@ -326,13 +342,13 @@
 {% stylesheet %}
   .ky-contact {
     width: 100%;
-    background-color: var(--ky-cream, #faf7f4);
-    color: var(--ky-indigo-deep, #262852);
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-charcoal-deep, #18171D);
   }
 
   .ky-contact__hero {
-    background-color: var(--ky-cream, #faf7f4);
-    border-block-end: 1px solid var(--ky-border, #e7dfd8);
+    background-color: var(--sf-cream, #FAF7F4);
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
     padding-block: clamp(2.25rem, 4.5vw, 4rem) clamp(1.75rem, 3.5vw, 2.75rem);
     padding-inline: clamp(1.25rem, 3.33vw, 3rem);
   }
@@ -353,11 +369,11 @@
     font-size: 0.8125rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    color: rgb(53 55 104 / 0.72);
+    color: rgb(36 35 42 / 0.72);
   }
 
   .ky-contact__breadcrumb a {
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
     text-decoration: none;
     font-weight: 500;
   }
@@ -366,9 +382,9 @@
   .ky-contact__tag {
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.01em;
-    color: rgb(53 55 104 / 0.72);
+    color: var(--sf-orange-dark, #B84D0E);
   }
 
   .ky-contact__title {
@@ -379,14 +395,14 @@
     line-height: 1.06;
     letter-spacing: -0.02em;
     text-transform: none;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-contact__subtitle {
     margin: 0.25rem 0 0;
     font-size: 1.03125rem;
     line-height: 1.55;
-    color: rgb(38 40 82 / 0.86);
+    color: rgb(24 23 29 / 0.86);
     max-width: 60ch;
   }
 
@@ -415,19 +431,19 @@
   }
 
   .ky-contact__wa-card {
-    background-color: var(--ky-indigo, #353768);
-    color: #faf7f4;
+    background-color: var(--sf-charcoal, #24232A);
+    color: #FAF7F4;
     border-radius: var(--ky-radius-md, 12px);
     padding: clamp(1.35rem, 2.8vw, 1.85rem);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-    box-shadow: var(--ky-shadow-float, 0 8px 24px rgb(38 40 82 / 0.1));
+    box-shadow: var(--ky-shadow-float, 0 8px 24px rgb(24 23 29 / 0.12));
   }
 
   .ky-contact__wa-card .ky-contact__tag {
-    color: var(--ky-pink, #ff66c4);
+    color: var(--sf-orange, #FF914D);
   }
 
   .ky-contact__card-title {
@@ -455,11 +471,11 @@
     margin-block-start: 4px;
     padding: 12px 20px;
     border-radius: 8px;
-    background-color: var(--ky-pink, #ff66c4);
-    color: var(--ky-indigo-deep, #262852);
+    background-color: var(--sf-orange, #FF914D);
+    color: var(--sf-charcoal, #24232A);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.875rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.01em;
     text-transform: none;
     text-decoration: none;
@@ -488,7 +504,7 @@
 
   .ky-contact__info-card {
     background-color: #ffffff;
-    border: 1px solid var(--ky-border, #e7dfd8);
+    border: 1px solid var(--sf-border, #E7DFD8);
     border-radius: var(--ky-radius-card, 12px);
     padding: 1rem 1.1rem;
     display: flex;
@@ -503,32 +519,32 @@
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
-    color: rgb(53 55 104 / 0.65);
+    color: rgb(36 35 42 / 0.65);
   }
 
   .ky-contact__info-value {
     font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
     font-size: 1.0625rem;
     font-weight: 600;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
     text-decoration: none;
     overflow-wrap: anywhere;
   }
 
   a.ky-contact__info-value:hover {
-    color: var(--ky-berry, #c92582);
+    color: var(--sf-orange-dark, #B84D0E);
   }
 
   .ky-contact__info-note {
     margin: 0.1rem 0 0;
     font-size: 0.8125rem;
     line-height: 1.4;
-    color: rgb(38 40 82 / 0.75);
+    color: rgb(24 23 29 / 0.75);
   }
 
   .ky-contact__socials {
     background-color: #ffffff;
-    border: 1px solid var(--ky-border, #e7dfd8);
+    border: 1px solid var(--sf-border, #E7DFD8);
     border-radius: var(--ky-radius-card, 12px);
     padding: 1rem 1.1rem;
     display: flex;
@@ -547,9 +563,9 @@
     align-items: center;
     padding: 8px 14px;
     border-radius: 8px;
-    background-color: var(--ky-lilac, #f4eff8);
-    border: 1px solid var(--ky-border, #e7dfd8);
-    color: var(--ky-indigo, #353768);
+    background-color: var(--sf-surface, #FFF6EE);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    color: var(--sf-charcoal, #24232A);
     font-size: 0.8125rem;
     font-weight: 500;
     text-decoration: none;
@@ -557,17 +573,17 @@
   }
 
   .ky-contact__social-pill:hover {
-    background-color: var(--ky-indigo, #353768);
-    border-color: var(--ky-indigo, #353768);
+    background-color: var(--sf-charcoal, #24232A);
+    border-color: var(--sf-charcoal, #24232A);
     color: #ffffff;
   }
 
   .ky-contact__form-card {
     background-color: #ffffff;
-    border: 1px solid var(--ky-border, #e7dfd8);
+    border: 1px solid var(--sf-border, #E7DFD8);
     border-radius: var(--ky-radius-md, 12px);
     padding: clamp(1.35rem, 3vw, 2.25rem);
-    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.06));
+    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(24 23 29 / 0.06));
     min-width: 0;
   }
 
@@ -576,7 +592,7 @@
     font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
     font-size: clamp(1.45rem, 2.4vw, 1.85rem);
     font-weight: 600;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-contact__form {
@@ -607,7 +623,7 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
     font-weight: 500;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-contact__input {
@@ -615,9 +631,9 @@
     min-height: 46px;
     padding: 0.65rem 0.9rem;
     border-radius: var(--ky-radius-sm, 8px);
-    border: 1px solid var(--ky-border, #e7dfd8);
-    background-color: var(--ky-cream, #faf7f4);
-    color: var(--ky-indigo-deep, #262852);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-charcoal-deep, #18171D);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 1rem;
     transition: border-color 0.2s ease, background-color 0.2s ease;
@@ -625,7 +641,7 @@
 
   .ky-contact__input:focus {
     background-color: #ffffff;
-    border-color: var(--ky-indigo, #353768);
+    border-color: var(--sf-charcoal, #24232A);
   }
 
   .ky-contact__input:focus-visible,
@@ -633,7 +649,7 @@
   .ky-contact__wa-cta:focus-visible,
   .ky-contact__social-pill:focus-visible,
   .ky-contact__faq-q:focus-visible {
-    outline: 2px solid var(--ky-berry, #c92582);
+    outline: 2px solid var(--sf-orange-dark, #B84D0E);
     outline-offset: 2px;
   }
 
@@ -648,12 +664,12 @@
     gap: 0.55rem;
     font-size: 0.8125rem;
     line-height: 1.45;
-    color: rgb(38 40 82 / 0.84);
+    color: rgb(24 23 29 / 0.84);
     cursor: pointer;
   }
 
   .ky-contact__consent a {
-    color: var(--ky-berry, #c92582);
+    color: var(--sf-orange-dark, #B84D0E);
     font-weight: 700;
   }
 
@@ -661,7 +677,7 @@
     margin-block-start: 2px;
     width: 1.05rem;
     height: 1.05rem;
-    accent-color: var(--ky-indigo, #353768);
+    accent-color: var(--sf-charcoal, #24232A);
     flex-shrink: 0;
   }
 
@@ -674,8 +690,8 @@
     min-height: 48px;
     padding: 12px 24px;
     border-radius: 8px;
-    background-color: var(--ky-indigo, #353768);
-    border: 1.5px solid var(--ky-indigo, #353768);
+    background-color: var(--sf-charcoal, #24232A);
+    border: 1.5px solid var(--sf-charcoal, #24232A);
     color: #ffffff;
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.9375rem;
@@ -684,12 +700,13 @@
     text-transform: none;
     cursor: pointer;
     width: fit-content;
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
   }
 
   .ky-contact__submit:hover {
-    background-color: var(--ky-berry, #c92582);
-    border-color: var(--ky-berry, #c92582);
+    background-color: var(--sf-orange, #FF914D);
+    border-color: var(--sf-orange, #FF914D);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-contact__submit:active {
@@ -710,21 +727,21 @@
   }
 
   .ky-contact__alert--success {
-    background-color: var(--ky-lilac, #f4eff8);
-    border: 1.5px solid var(--ky-indigo, #353768);
-    color: var(--ky-indigo, #353768);
+    background-color: var(--sf-surface, #FFF6EE);
+    border: 1.5px solid var(--sf-charcoal, #24232A);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-contact__alert--error {
-    background-color: #fff1f6;
-    border: 1.5px solid var(--ky-berry, #c92582);
-    color: var(--ky-berry, #c92582);
+    background-color: #FFF4EE;
+    border: 1.5px solid var(--sf-orange-dark, #B84D0E);
+    color: var(--sf-orange-dark, #B84D0E);
   }
 
   .ky-contact__faq {
     scroll-margin-top: 6rem;
-    background-color: var(--ky-lilac, #f4eff8);
-    border-block-start: 1px solid var(--ky-border, #e7dfd8);
+    background-color: var(--sf-surface, #FFF6EE);
+    border-block-start: 1px solid var(--sf-border, #E7DFD8);
     padding-block: clamp(2.5rem, 5vw, 4.25rem);
     padding-inline: clamp(1.25rem, 3.33vw, 3rem);
   }
@@ -751,7 +768,7 @@
     font-weight: 600;
     font-size: clamp(1.65rem, 3vw, 2.35rem);
     line-height: 1.08;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-contact__faq-list {
@@ -762,14 +779,14 @@
 
   .ky-contact__faq-item {
     background-color: #ffffff;
-    border: 1px solid var(--ky-border, #e7dfd8);
+    border: 1px solid var(--sf-border, #E7DFD8);
     border-radius: var(--ky-radius-card, 12px);
     padding: 0 1.25rem;
     transition: border-color 0.2s ease;
   }
 
   .ky-contact__faq-item[open] {
-    border-color: var(--ky-indigo, #353768);
+    border-color: var(--sf-charcoal, #24232A);
   }
 
   .ky-contact__faq-q {
@@ -782,7 +799,7 @@
     font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
     font-size: 1.03125rem;
     font-weight: 600;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
     cursor: pointer;
   }
 
@@ -805,7 +822,7 @@
     inset-block-start: 50%;
     width: 100%;
     height: 2px;
-    background-color: var(--ky-indigo, #353768);
+    background-color: var(--sf-charcoal, #24232A);
     transform: translateY(-50%);
     transition: transform 0.22s ease;
   }
@@ -822,13 +839,13 @@
     padding-block-end: 1.15rem;
     font-size: 0.9375rem;
     line-height: 1.6;
-    color: rgb(38 40 82 / 0.85);
+    color: rgb(24 23 29 / 0.85);
   }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "Contatti Atelier KY",
+  "name": "Contatti Selfiko",
   "tag": "section",
   "disabled_on": {
     "groups": ["header", "footer"]
@@ -838,7 +855,7 @@
       "type": "text",
       "id": "eyebrow",
       "label": "Etichetta superiore",
-      "default": "ASSISTENZA FILATI & ORDINI"
+      "default": "Assistenza clienti e ordini"
     },
     {
       "type": "text",
@@ -849,19 +866,19 @@
       "type": "textarea",
       "id": "subheading",
       "label": "Sottotitolo",
-      "default": "Scrivici per consigli sui filati, calcolo gomitoli, bagni di tintura, spedizioni o forniture per mercerie."
+      "default": "Scrivici per supporto sui kit Selfiko, accesso ai video tutorial, spedizioni o forniture per rivenditori."
     },
     {
       "type": "text",
       "id": "wa_title",
       "label": "Titolo card WhatsApp",
-      "default": "Dubbi su quanti gomitoli servono?"
+      "default": "Ti serve aiuto con il tuo kit?"
     },
     {
       "type": "textarea",
       "id": "wa_text",
       "label": "Testo card WhatsApp",
-      "default": "Veronica, Martina e il team Knit your SELF ti aiutano in tempo reale su WhatsApp a scegliere filati, fettucce e uncinetti."
+      "default": "Il team Selfiko Italia di Gugoltex Group S.r.l. ti risponde su WhatsApp per aiutarti a scegliere il kit giusto o superare un passaggio del tutorial."
     },
     {
       "type": "text",
@@ -917,20 +934,20 @@
           "type": "text",
           "id": "question",
           "label": "Domanda",
-          "default": "Quando parte il mio ordine?"
+          "default": "Come funziona la spedizione e il reso?"
         },
         {
           "type": "richtext",
           "id": "answer",
           "label": "Risposta",
-          "default": "<p>Gli ordini effettuati entro le 11:30 partono in giornata e arrivano in 24/48 ore lavorative.</p>"
+          "default": "<p>Spediamo con corriere tracciato dall'Italia (Salò, BS) e in Europa. Hai diritto al recesso legale entro 14 giorni dalla consegna sui kit integri nella confezione originale.</p>"
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Contatti Atelier KY"
+      "name": "Contatti Selfiko"
     }
   ]
 }

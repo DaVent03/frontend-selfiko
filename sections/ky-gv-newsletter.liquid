@@ -1,7 +1,7 @@
 {% comment %}
-  Section contract: Editorial Tactile Pop full-bleed #FF66C4 pink newsletter band
+  Section contract: Selfiko Italia full-bleed warm surface (#FFF6EE) newsletter band
   with minimal thin-stroke envelope icon, Plus Jakarta Sans heading,
-  connected pill input + submit row, and high-contrast indigo copy.
+  connected input + charcoal submit row, and high-contrast typography.
   @example
   Place above ky-gv-trust-bar in templates/index.json.
 {% endcomment %}
@@ -91,9 +91,9 @@
 {% stylesheet %}
   .ky-gv-newsletter {
     width: 100%;
-    background-color: var(--ky-lilac, #f4eff8);
+    background-color: var(--ky-lilac, #fff6ee);
     border-block-start: 1px solid var(--ky-border, #e7dfd8);
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
     padding-block: clamp(3.5rem, 5.5vw, 5rem);
     padding-inline: clamp(1.25rem, 3.33vw, 3rem);
   }
@@ -111,7 +111,7 @@
   .ky-gv-newsletter__icon {
     width: 24px;
     height: 24px;
-    color: var(--ky-berry, #c92582);
+    color: var(--ky-berry, #b84d0e);
   }
 
   .ky-gv-newsletter__heading {
@@ -122,7 +122,7 @@
     line-height: 1.12;
     letter-spacing: -0.02em;
     text-transform: none;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
   }
 
   .ky-gv-newsletter__subheading {
@@ -131,7 +131,7 @@
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.5;
-    color: rgb(53 55 104 / 0.78);
+    color: rgb(36 35 42 / 0.78);
     max-width: 46ch;
   }
 
@@ -147,16 +147,16 @@
     padding: 12px 16px;
     border-radius: var(--ky-radius-card, 12px);
     background-color: #ffffff;
-    color: var(--ky-indigo-deep, #262852);
+    color: var(--ky-indigo-deep, #18171d);
     font-size: 0.875rem;
     font-weight: 500;
     border: 1px solid var(--ky-border, #e7dfd8);
   }
 
   .ky-gv-newsletter__status--error {
-    background-color: #fff1f6;
-    border-color: var(--ky-berry, #c92582);
-    color: var(--ky-berry, #c92582);
+    background-color: #fff3eb;
+    border-color: var(--ky-berry, #b84d0e);
+    color: var(--ky-berry, #b84d0e);
   }
 
   .ky-gv-newsletter__status--error ul {
@@ -191,7 +191,7 @@
     border-radius: var(--ky-radius-sm, 8px);
     border: 1px solid var(--ky-border, #e7dfd8);
     background-color: #ffffff;
-    color: var(--ky-indigo-deep, #262852);
+    color: var(--ky-indigo-deep, #18171d);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 1rem;
   }
@@ -204,11 +204,11 @@
   }
 
   .ky-gv-newsletter__input::placeholder {
-    color: rgb(38 40 82 / 0.58);
+    color: rgb(36 35 42 / 0.58);
   }
 
   .ky-gv-newsletter__input:focus-visible {
-    outline: 2px solid var(--ky-indigo-deep, #262852);
+    outline: 2px solid var(--ky-indigo-deep, #18171d);
     outline-offset: -3px;
   }
 
@@ -220,8 +220,8 @@
     height: 48px;
     padding: 0 24px;
     border-radius: var(--ky-radius-sm, 8px);
-    border: 1px solid var(--ky-indigo, #353768);
-    background-color: var(--ky-indigo, #353768);
+    border: 1px solid var(--ky-indigo, #24232a);
+    background-color: var(--ky-indigo, #24232a);
     color: #faf7f4;
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.9375rem;
@@ -245,7 +245,8 @@
   }
 
   .ky-gv-newsletter__submit:hover {
-    background-color: var(--ky-indigo-deep, #262852);
+    background-color: var(--ky-pink, #ff914d);
+    color: var(--ky-indigo, #24232a);
   }
 
   .ky-gv-newsletter__submit:focus-visible {
@@ -259,7 +260,7 @@
     font-size: 0.75rem;
     font-weight: 400;
     line-height: 1.4;
-    color: rgb(53 55 104 / 0.75);
+    color: rgb(36 35 42 / 0.75);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -271,7 +272,7 @@
 
 {% schema %}
 {
-  "name": "Newsletter Band Rosa",
+  "name": "Newsletter Selfiko",
   "tag": "section",
   "disabled_on": {
     "groups": ["header", "footer"]
@@ -281,13 +282,13 @@
       "type": "text",
       "id": "heading",
       "label": "t:settings.heading",
-      "default": "ENTRA NEL KNIT CLUB"
+      "default": "Resta aggiornato sui nuovi kit"
     },
     {
       "type": "text",
       "id": "subheading",
       "label": "Sottotitolo",
-      "default": "Anteprime sui nuovi lotti colore, schemi gratuiti e video tutorial direttamente da Knit your SELF."
+      "default": "Nuovi personaggi, edizioni stagionali e tutorial direttamente da Selfiko Italia."
     },
     {
       "type": "text",
@@ -299,18 +300,18 @@
       "type": "text",
       "id": "button_label",
       "label": "Button label",
-      "default": "ISCRIVITI"
+      "default": "Iscriviti"
     },
     {
       "type": "text",
       "id": "disclaimer",
       "label": "Disclaimer",
-      "default": "Iscrivendoti accetti la nostra informativa sulla privacy. Niente spam, solo filati."
+      "default": "Iscrivendoti accetti la nostra informativa sulla privacy. Puoi disiscriverti in qualsiasi momento."
     }
   ],
   "presets": [
     {
-      "name": "Newsletter Band Rosa"
+      "name": "Newsletter Selfiko"
     }
   ]
 }

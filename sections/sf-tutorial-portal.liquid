@@ -1,0 +1,921 @@
+{% comment %}
+  Section contract: Selfiko Italia interactive video tutorial portal for /pages/inizia.
+  Supports merchant-configured kit tutorial blocks with native Shopify video or external
+  video URLs, right-handed / left-handed mode switcher, chapter checklists, ?kit=<slug>
+  deep-linking from PDP badges, and dynamic WhatsApp support fallback.
+  @example
+  Assign to templates/page.inizia.json and add kit_tutorial blocks in the Theme Editor.
+{% endcomment %}
+
+{% liquid
+  assign kit_blocks = section.blocks | where: 'type', 'kit_tutorial'
+  assign wa_digits = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' ' | remove: '-'
+  assign wa_msg = 'Ciao, ho bisogno di aiuto con un video tutorial Selfiko.' | url_encode
+  assign wa_url = 'https://wa.me/' | append: wa_digits | append: '?text=' | append: wa_msg
+
+  assign portal_title = section.settings.heading
+  if portal_title == blank and page != blank
+    assign portal_title = page.title
+  endif
+  if portal_title == blank
+    assign portal_title = 'Video tutorial passo-passo'
+  endif
+%}
+
+<section
+  class="sf-tutorials spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-tutorials-heading-{{ section.id }}"
+  data-sf-tutorial-portal
+>
+  <header class="sf-tutorials__hero">
+    <div class="sf-tutorials__hero-inner">
+      <nav class="sf-tutorials__breadcrumb" aria-label="Breadcrumb">
+        <a href="{{ routes.root_url }}">{{ 'ky.nav_home' | t }}</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ portal_title | escape }}</span>
+      </nav>
+
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="sf-tutorials__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+
+      <h1 id="sf-tutorials-heading-{{ section.id }}" class="sf-tutorials__title">
+        {{ portal_title | escape }}
+      </h1>
+
+      {%- if section.settings.subheading != blank -%}
+        <p class="sf-tutorials__subtitle">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      <div class="sf-tutorials__toolbar">
+        <div class="sf-tutorials__hand-switch" role="group" aria-label="Modalità di visualizzazione">
+          <button
+            type="button"
+            class="sf-tutorials__hand-btn is-active"
+            data-sf-hand-btn="right"
+            aria-pressed="true"
+          >
+            {{ section.settings.label_right_handed | default: 'Versione destrorsi' | escape }}
+          </button>
+          <button
+            type="button"
+            class="sf-tutorials__hand-btn"
+            data-sf-hand-btn="left"
+            aria-pressed="false"
+          >
+            {{ section.settings.label_left_handed | default: 'Versione mancini' | escape }}
+          </button>
+        </div>
+
+        <a
+          href="{{ wa_url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="sf-tutorials__wa-link"
+        >
+          {{ section.settings.whatsapp_cta_label | default: 'Hai un dubbio? Scrivici su WhatsApp' | escape }}
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="sf-tutorials__body">
+    {%- if page != blank and page.content != blank -%}
+      <div class="sf-tutorials__page-content rte">
+        {{ page.content }}
+      </div>
+    {%- endif -%}
+
+    {%- if kit_blocks.size > 0 -%}
+      {%- if kit_blocks.size > 1 -%}
+        <div class="sf-tutorials__tabs" role="tablist" aria-label="Seleziona il tuo kit">
+          {%- for block in kit_blocks -%}
+            {%- liquid
+              assign linked_product = block.settings.product
+              assign tab_title = block.settings.title
+              if tab_title == blank and linked_product != blank
+                assign tab_title = linked_product.title
+              endif
+              if tab_title == blank
+                assign tab_title = 'Kit ' | append: forloop.index
+              endif
+              assign block_slug = block.settings.slug | strip | downcase
+              if block_slug == blank and linked_product != blank
+                assign block_slug = linked_product.handle
+              endif
+              if block_slug == blank
+                assign block_slug = 'kit-' | append: forloop.index
+              endif
+            -%}
+            <button
+              type="button"
+              role="tab"
+              id="sf-tab-{{ section.id }}-{{ forloop.index }}"
+              class="sf-tutorials__tab{% if forloop.first %} is-active{% endif %}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              aria-controls="sf-panel-{{ section.id }}-{{ forloop.index }}"
+              data-sf-kit-tab="{{ block_slug | escape }}"
+            >
+              <span>{{ tab_title | escape }}</span>
+              {%- if block.settings.level != blank -%}
+                <span class="sf-tutorials__tab-meta">{{ block.settings.level | escape }}</span>
+              {%- endif -%}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <div class="sf-tutorials__panels">
+        {%- for block in kit_blocks -%}
+          {%- liquid
+            assign linked_product = block.settings.product
+            assign card_title = block.settings.title
+            if card_title == blank and linked_product != blank
+              assign card_title = linked_product.title
+            endif
+            if card_title == blank
+              assign card_title = 'Kit Selfiko ' | append: forloop.index
+            endif
+            assign block_slug = block.settings.slug | strip | downcase
+            if block_slug == blank and linked_product != blank
+              assign block_slug = linked_product.handle
+            endif
+            if block_slug == blank
+              assign block_slug = 'kit-' | append: forloop.index
+            endif
+
+            assign chapters_raw = block.settings.chapters | default: '' | strip
+            assign chapters_list = chapters_raw | newline_to_br | split: '<br />'
+            assign has_right_media = false
+            if block.settings.video_right != blank or block.settings.video_right_url != blank
+              assign has_right_media = true
+            endif
+            assign has_left_media = false
+            if block.settings.video_left != blank or block.settings.video_left_url != blank
+              assign has_left_media = true
+            endif
+          -%}
+          <article
+            id="sf-panel-{{ section.id }}-{{ forloop.index }}"
+            role="tabpanel"
+            aria-labelledby="sf-tab-{{ section.id }}-{{ forloop.index }}"
+            class="sf-tutorials__panel{% unless forloop.first %} is-hidden{% endunless %}"
+            data-sf-kit-panel="{{ block_slug | escape }}"
+            {% unless forloop.first %}hidden{% endunless %}
+            {{ block.shopify_attributes }}
+          >
+            <div class="sf-tutorials__media-col">
+              <div class="sf-tutorials__player-slot" data-sf-hand-view="right">
+                {%- if block.settings.video_right != blank -%}
+                  {{
+                    block.settings.video_right
+                    | video_tag:
+                      controls: true,
+                      playsinline: true,
+                      preload: 'metadata',
+                      class: 'sf-tutorials__video'
+                  }}
+                {%- elsif block.settings.video_right_url != blank -%}
+                  {%- if block.settings.video_right_url.type == 'youtube' -%}
+                    <iframe
+                      class="sf-tutorials__iframe"
+                      src="https://www.youtube.com/embed/{{ block.settings.video_right_url.id }}?rel=0"
+                      title="{{ card_title | escape }} — {{ section.settings.label_right_handed | default: 'Versione destrorsi' | escape }}"
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen
+                    ></iframe>
+                  {%- elsif block.settings.video_right_url.type == 'vimeo' -%}
+                    <iframe
+                      class="sf-tutorials__iframe"
+                      src="https://player.vimeo.com/video/{{ block.settings.video_right_url.id }}"
+                      title="{{ card_title | escape }} — {{ section.settings.label_right_handed | default: 'Versione destrorsi' | escape }}"
+                      loading="lazy"
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      allowfullscreen
+                    ></iframe>
+                  {%- endif -%}
+                {%- else -%}
+                  <div class="sf-tutorials__placeholder">
+                    <p class="sf-tutorials__placeholder-title">{{ card_title | escape }}</p>
+                    <p class="sf-tutorials__placeholder-text">
+                      Carica il video tutorial dalla sezione personalizzazione tema Shopify o incolla il link YouTube / Vimeo nel blocco dedicato a questo kit.
+                    </p>
+                  </div>
+                {%- endif -%}
+              </div>
+
+              <div class="sf-tutorials__player-slot" data-sf-hand-view="left" hidden>
+                {%- if block.settings.video_left != blank -%}
+                  {{
+                    block.settings.video_left
+                    | video_tag:
+                      controls: true,
+                      playsinline: true,
+                      preload: 'metadata',
+                      class: 'sf-tutorials__video'
+                  }}
+                {%- elsif block.settings.video_left_url != blank -%}
+                  {%- if block.settings.video_left_url.type == 'youtube' -%}
+                    <iframe
+                      class="sf-tutorials__iframe"
+                      src="https://www.youtube.com/embed/{{ block.settings.video_left_url.id }}?rel=0"
+                      title="{{ card_title | escape }} — {{ section.settings.label_left_handed | default: 'Versione mancini' | escape }}"
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen
+                    ></iframe>
+                  {%- elsif block.settings.video_left_url.type == 'vimeo' -%}
+                    <iframe
+                      class="sf-tutorials__iframe"
+                      src="https://player.vimeo.com/video/{{ block.settings.video_left_url.id }}"
+                      title="{{ card_title | escape }} — {{ section.settings.label_left_handed | default: 'Versione mancini' | escape }}"
+                      loading="lazy"
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      allowfullscreen
+                    ></iframe>
+                  {%- endif -%}
+                {%- elsif has_right_media -%}
+                  <div class="sf-tutorials__placeholder">
+                    <p class="sf-tutorials__placeholder-title">{{ card_title | escape }} — {{ section.settings.label_left_handed | default: 'Versione mancini' | escape }}</p>
+                    <p class="sf-tutorials__placeholder-text">
+                      La traccia dedicata ai mancini per questo kit è in caricamento. Nel frattempo puoi seguire la versione standard oppure scriverci su WhatsApp per ricevere supporto su un passaggio specifico.
+                    </p>
+                  </div>
+                {%- else -%}
+                  <div class="sf-tutorials__placeholder">
+                    <p class="sf-tutorials__placeholder-title">{{ card_title | escape }}</p>
+                    <p class="sf-tutorials__placeholder-text">
+                      Carica il video tutorial dalla sezione personalizzazione tema Shopify o incolla il link YouTube / Vimeo nel blocco dedicato a questo kit.
+                    </p>
+                  </div>
+                {%- endif -%}
+              </div>
+            </div>
+
+            <div class="sf-tutorials__info-col">
+              <div class="sf-tutorials__meta-badges">
+                {%- if block.settings.level != blank -%}
+                  <span class="sf-tutorials__badge">{{ block.settings.level | escape }}</span>
+                {%- endif -%}
+                {%- if block.settings.duration != blank -%}
+                  <span class="sf-tutorials__badge">{{ block.settings.duration | escape }}</span>
+                {%- endif -%}
+                {%- if has_left_media -%}
+                  <span class="sf-tutorials__badge sf-tutorials__badge--accent">Destrorsi e mancini</span>
+                {%- endif -%}
+              </div>
+
+              <h2 class="sf-tutorials__panel-title">{{ card_title | escape }}</h2>
+
+              {%- if block.settings.summary != blank -%}
+                <div class="sf-tutorials__summary rte">{{ block.settings.summary }}</div>
+              {%- endif -%}
+
+              {%- if chapters_raw != blank -%}
+                <div class="sf-tutorials__chapters">
+                  <h3 class="sf-tutorials__chapters-title">Capitoli del tutorial</h3>
+                  <ol class="sf-tutorials__chapters-list">
+                    {%- for ch in chapters_list -%}
+                      {%- assign ch_clean = ch | strip -%}
+                      {%- if ch_clean != blank -%}
+                        <li>{{ ch_clean | escape }}</li>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </ol>
+                </div>
+              {%- endif -%}
+
+              <div class="sf-tutorials__panel-actions">
+                {%- if linked_product != blank -%}
+                  <a href="{{ linked_product.url }}" class="sf-tutorials__btn sf-tutorials__btn--primary">
+                    Vedi il kit
+                  </a>
+                {%- else -%}
+                  <a href="{{ routes.all_products_collection_url }}" class="sf-tutorials__btn sf-tutorials__btn--primary">
+                    Scopri tutti i kit
+                  </a>
+                {%- endif -%}
+                <a
+                  href="{{ wa_url }}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="sf-tutorials__btn sf-tutorials__btn--secondary"
+                >
+                  Chiedi aiuto su WhatsApp
+                </a>
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- else -%}
+      <div class="sf-tutorials__empty">
+        <h2 class="sf-tutorials__empty-title">Come iniziare il tuo kit Selfiko</h2>
+        <p class="sf-tutorials__empty-text">
+          Aggiungi i blocchi video tutorial dal pannello Personalizza di Shopify per mostrare qui i corsi passo-passo di ogni kit. Per assistenza immediata puoi sempre scriverci su WhatsApp.
+        </p>
+        <div class="sf-tutorials__panel-actions">
+          <a href="{{ routes.all_products_collection_url }}" class="sf-tutorials__btn sf-tutorials__btn--primary">
+            Esplora il catalogo
+          </a>
+          <a
+            href="{{ wa_url }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="sf-tutorials__btn sf-tutorials__btn--secondary"
+          >
+            Assistenza WhatsApp
+          </a>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+<script>
+  (() => {
+    const portals = document.querySelectorAll('[data-sf-tutorial-portal]');
+    portals.forEach((portal) => {
+      if (portal.dataset.sfPortalInit === 'true') return;
+      portal.dataset.sfPortalInit = 'true';
+
+      const handButtons = Array.from(portal.querySelectorAll('[data-sf-hand-btn]'));
+      const tabs = Array.from(portal.querySelectorAll('[data-sf-kit-tab]'));
+      const panels = Array.from(portal.querySelectorAll('[data-sf-kit-panel]'));
+
+      const setHand = (hand) => {
+        const activeHand = hand === 'left' ? 'left' : 'right';
+        handButtons.forEach((btn) => {
+          const isMatch = btn.dataset.sfHandBtn === activeHand;
+          btn.classList.toggle('is-active', isMatch);
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+        portal.querySelectorAll('[data-sf-hand-view]').forEach((slot) => {
+          slot.hidden = slot.dataset.sfHandView !== activeHand;
+        });
+      };
+
+      const setKit = (slug) => {
+        if (!tabs.length || !panels.length) return;
+        const target = tabs.find((t) => t.dataset.sfKitTab === slug) || tabs[0];
+        const targetSlug = target.dataset.sfKitTab;
+        tabs.forEach((tab) => {
+          const active = tab.dataset.sfKitTab === targetSlug;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((panel) => {
+          const active = panel.dataset.sfKitPanel === targetSlug;
+          panel.hidden = !active;
+          panel.classList.toggle('is-hidden', !active);
+        });
+      };
+
+      handButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setHand(btn.dataset.sfHandBtn));
+      });
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => setKit(tab.dataset.sfKitTab));
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedKit = (params.get('kit') || '').trim().toLowerCase();
+      const requestedHand = (params.get('mano') || params.get('hand') || '').trim().toLowerCase();
+      if (requestedKit) setKit(requestedKit);
+      if (requestedHand === 'left' || requestedHand === 'mancini') setHand('left');
+    });
+  })();
+</script>
+
+{% stylesheet %}
+  .sf-tutorials {
+    width: 100%;
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-charcoal-deep, #18171D);
+  }
+
+  .sf-tutorials__hero {
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
+    padding-block: clamp(2.25rem, 4.5vw, 4rem) clamp(1.75rem, 3.5vw, 2.75rem);
+    padding-inline: clamp(1.25rem, 3.33vw, 3rem);
+  }
+
+  .sf-tutorials__hero-inner {
+    max-width: 78rem;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sf-tutorials__breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: rgb(36 35 42 / 0.72);
+  }
+
+  .sf-tutorials__breadcrumb a {
+    color: var(--sf-charcoal, #24232A);
+    text-decoration: none;
+  }
+
+  .sf-tutorials__eyebrow {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--sf-orange-dark, #B84D0E);
+  }
+
+  .sf-tutorials__title {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-weight: 600;
+    font-size: clamp(2rem, 4.2vw, 3.35rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--sf-charcoal, #24232A);
+  }
+
+  .sf-tutorials__subtitle {
+    margin: 4px 0 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 1.03125rem;
+    line-height: 1.55;
+    color: rgb(24 23 29 / 0.82);
+    max-width: 62ch;
+  }
+
+  .sf-tutorials__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-block-start: 12px;
+  }
+
+  .sf-tutorials__hand-switch {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 10px;
+    background-color: #ffffff;
+    border: 1px solid var(--sf-border, #E7DFD8);
+    gap: 4px;
+  }
+
+  .sf-tutorials__hand-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 7px;
+    padding: 8px 14px;
+    min-height: 38px;
+    background: transparent;
+    color: var(--sf-charcoal, #24232A);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .sf-tutorials__hand-btn.is-active {
+    background-color: var(--sf-charcoal, #24232A);
+    color: #ffffff;
+  }
+
+  .sf-tutorials__wa-link {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--sf-orange-dark, #B84D0E);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .sf-tutorials__body {
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-block: clamp(2rem, 4vw, 3.25rem) clamp(3rem, 5vw, 4.5rem);
+    padding-inline: clamp(1.25rem, 3.33vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .sf-tutorials__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sf-tutorials__tab {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background-color: #ffffff;
+    border: 1px solid var(--sf-border, #E7DFD8);
+    color: var(--sf-charcoal, #24232A);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .sf-tutorials__tab:hover {
+    border-color: var(--sf-charcoal, #24232A);
+  }
+
+  .sf-tutorials__tab.is-active {
+    background-color: var(--sf-orange, #FF914D);
+    border-color: var(--sf-orange, #FF914D);
+    color: var(--sf-charcoal, #24232A);
+    font-weight: 600;
+  }
+
+  .sf-tutorials__tab-meta {
+    font-size: 0.75rem;
+    opacity: 0.78;
+  }
+
+  .sf-tutorials__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--ky-radius-md, 12px);
+    background-color: #ffffff;
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-tutorials__panel[hidden] {
+    display: none;
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-tutorials__panel {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      align-items: start;
+    }
+  }
+
+  .sf-tutorials__media-col {
+    min-width: 0;
+  }
+
+  .sf-tutorials__player-slot {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--sf-charcoal-deep, #18171D);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-tutorials__player-slot[hidden] {
+    display: none;
+  }
+
+  .sf-tutorials__video,
+  .sf-tutorials__iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    object-fit: cover;
+  }
+
+  .sf-tutorials__placeholder {
+    width: 100%;
+    height: 100%;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(145deg, #24232A 0%, #18171D 100%);
+    color: #FAF7F4;
+  }
+
+  .sf-tutorials__placeholder-title {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .sf-tutorials__placeholder-text {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: rgb(250 247 244 / 0.82);
+    max-width: 48ch;
+  }
+
+  .sf-tutorials__info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .sf-tutorials__meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .sf-tutorials__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background-color: var(--sf-surface, #FFF6EE);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--sf-charcoal, #24232A);
+  }
+
+  .sf-tutorials__badge--accent {
+    background-color: rgb(255 145 77 / 0.2);
+    border-color: rgb(184 77 14 / 0.3);
+    color: var(--sf-charcoal-deep, #18171D);
+  }
+
+  .sf-tutorials__panel-title {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--sf-charcoal, #24232A);
+  }
+
+  .sf-tutorials__summary {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: rgb(24 23 29 / 0.84);
+  }
+
+  .sf-tutorials__chapters {
+    padding: 14px 16px;
+    border-radius: 10px;
+    background-color: var(--sf-surface, #FFF6EE);
+    border: 1px solid var(--sf-border, #E7DFD8);
+  }
+
+  .sf-tutorials__chapters-title {
+    margin: 0 0 8px;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--sf-charcoal, #24232A);
+  }
+
+  .sf-tutorials__chapters-list {
+    margin: 0;
+    padding-inline-start: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--sf-charcoal-deep, #18171D);
+  }
+
+  .sf-tutorials__panel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-block-start: 4px;
+  }
+
+  .sf-tutorials__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .sf-tutorials__btn--primary {
+    background-color: var(--sf-orange, #FF914D);
+    border: 1.5px solid var(--sf-orange, #FF914D);
+    color: var(--sf-charcoal, #24232A);
+  }
+
+  .sf-tutorials__btn--primary:hover {
+    background-color: var(--sf-charcoal, #24232A);
+    border-color: var(--sf-charcoal, #24232A);
+    color: #ffffff;
+  }
+
+  .sf-tutorials__btn--secondary {
+    background-color: #ffffff;
+    border: 1.5px solid var(--sf-charcoal, #24232A);
+    color: var(--sf-charcoal, #24232A);
+  }
+
+  .sf-tutorials__btn--secondary:hover {
+    background-color: var(--sf-surface, #FFF6EE);
+  }
+
+  .sf-tutorials__hand-btn:focus-visible,
+  .sf-tutorials__tab:focus-visible,
+  .sf-tutorials__btn:focus-visible,
+  .sf-tutorials__wa-link:focus-visible {
+    outline: 2px solid var(--sf-orange-dark, #B84D0E);
+    outline-offset: 2px;
+  }
+
+  .sf-tutorials__empty {
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    border-radius: var(--ky-radius-md, 12px);
+    background-color: #ffffff;
+    border: 1px solid var(--sf-border, #E7DFD8);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 48rem;
+  }
+
+  .sf-tutorials__empty-title {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--sf-charcoal, #24232A);
+  }
+
+  .sf-tutorials__empty-text {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: rgb(24 23 29 / 0.84);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Portale Tutorial Selfiko",
+  "tag": "section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Etichetta superiore",
+      "default": "Portale video tutorial"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Titolo",
+      "default": "Inizia il tuo kit passo dopo passo"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Sottotitolo",
+      "default": "Scegli il tuo kit Selfiko, seleziona la versione destrorsi o mancini e segui i video in italiano al tuo ritmo."
+    },
+    {
+      "type": "text",
+      "id": "label_right_handed",
+      "label": "Etichetta pulsante destrorsi",
+      "default": "Versione destrorsi"
+    },
+    {
+      "type": "text",
+      "id": "label_left_handed",
+      "label": "Etichetta pulsante mancini",
+      "default": "Versione mancini"
+    },
+    {
+      "type": "text",
+      "id": "whatsapp_cta_label",
+      "label": "Testo link WhatsApp",
+      "default": "Hai un dubbio? Scrivici su WhatsApp"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "kit_tutorial",
+      "name": "Tutorial Kit",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Prodotto kit collegato"
+        },
+        {
+          "type": "text",
+          "id": "slug",
+          "label": "Slug deep-link (?kit=slug)",
+          "info": "Se vuoto usa l'handle del prodotto collegato."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Titolo tutorial (se vuoto usa il titolo prodotto)"
+        },
+        {
+          "type": "text",
+          "id": "level",
+          "label": "Livello (es. Principiante)"
+        },
+        {
+          "type": "text",
+          "id": "duration",
+          "label": "Durata stimata (opzionale)"
+        },
+        {
+          "type": "richtext",
+          "id": "summary",
+          "label": "Descrizione breve",
+          "default": "<p>Segui i capitoli nell'ordine indicato: puoi mettere in pausa e rivedere ogni punto quante volte vuoi.</p>"
+        },
+        {
+          "type": "textarea",
+          "id": "chapters",
+          "label": "Capitoli (uno per riga)",
+          "default": "Preparazione del filo e impugnatura\nAnello magico e primi giri\nAumenti, diminuzioni e assemblaggio finale"
+        },
+        {
+          "type": "video",
+          "id": "video_right",
+          "label": "Video Shopify (destrorsi)"
+        },
+        {
+          "type": "video_url",
+          "id": "video_right_url",
+          "label": "Oppure URL YouTube/Vimeo (destrorsi)",
+          "accept": ["youtube", "vimeo"]
+        },
+        {
+          "type": "video",
+          "id": "video_left",
+          "label": "Video Shopify (mancini, opzionale)"
+        },
+        {
+          "type": "video_url",
+          "id": "video_left_url",
+          "label": "Oppure URL YouTube/Vimeo (mancini, opzionale)",
+          "accept": ["youtube", "vimeo"]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Portale Tutorial Selfiko"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,623 @@
+{% comment %}
+  Section contract: Selfiko Italia full-bleed editorial Hero Slider ("Slide Hero")
+  with real product photography, left-aligned high-contrast scrim overlay,
+  Selfiko orange eyebrow, bold Plus Jakarta Sans headline, dual pill CTAs,
+  circular white arrows, and bottom dash indicators.
+  @example
+  Configure as first section in templates/index.json with Slide blocks.
+{% endcomment %}
+
+<script src="{{ 'sf-hero-carousel.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign root_prefix = ''
+  if routes.root_url != '/'
+    assign root_prefix = routes.root_url | remove_last: '/'
+  endif
+  assign slide_count = section.blocks.size
+  assign autoplay_enabled = section.settings.autoplay
+  assign autoplay_seconds = section.settings.autoplay_speed | default: 6
+%}
+
+<section
+  id="sf-hero-{{ section.id }}"
+  class="sf-hero-section"
+  aria-label="{{ section.settings.aria_label | default: 'In evidenza Selfiko' | escape }}"
+>
+  <sf-hero-carousel
+    class="sf-hero"
+    data-autoplay="{{ autoplay_enabled }}"
+    data-interval="{{ autoplay_seconds }}"
+    tabindex="0"
+  >
+    <div class="sf-hero__stage">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign is_first = forloop.first
+          assign fallback_asset = ''
+          case block.settings.bundled_image
+            when 'pengu'
+              assign fallback_asset = 'sf-hero-pengu.jpg'
+            when 'froggo'
+              assign fallback_asset = 'sf-hero-froggo.jpg'
+            when 'bunnyko'
+              assign fallback_asset = 'sf-hero-bunnyko.jpg'
+            when 'capybaby'
+              assign fallback_asset = 'sf-hero-capybaby.jpg'
+            else
+              assign fallback_asset = 'sf-hero-pengu.jpg'
+          endcase
+
+          assign cta_url = block.settings.primary_link | default: routes.all_products_collection_url
+          if block.settings.product != blank and block.settings.primary_link == blank
+            assign cta_url = block.settings.product.url
+          endif
+          assign secondary_url = block.settings.secondary_link
+          if secondary_url == blank and block.settings.secondary_label != blank
+            assign secondary_url = '#sf-bundle-builder'
+          endif
+        -%}
+
+        <article
+          class="sf-hero__slide{% if is_first %} is-active{% endif %}"
+          data-sf-hero-slide
+          aria-hidden="{% if is_first %}false{% else %}true{% endif %}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="sf-hero__media">
+            {%- if block.settings.desktop_image != blank -%}
+              {%- if block.settings.mobile_image != blank -%}
+                <picture>
+                  <source
+                    media="(max-width: 749px)"
+                    srcset="{{ block.settings.mobile_image | image_url: width: 960 }}"
+                  >
+                  <img
+                    src="{{ block.settings.desktop_image | image_url: width: 1920 }}"
+                    alt="{{ block.settings.desktop_image.alt | default: block.settings.heading | escape }}"
+                    class="sf-hero__img"
+                    width="{{ block.settings.desktop_image.width | default: 1920 }}"
+                    height="{{ block.settings.desktop_image.height | default: 1080 }}"
+                    {% if is_first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                  >
+                </picture>
+              {%- else -%}
+                <img
+                  src="{{ block.settings.desktop_image | image_url: width: 1920 }}"
+                  alt="{{ block.settings.desktop_image.alt | default: block.settings.heading | escape }}"
+                  class="sf-hero__img"
+                  width="{{ block.settings.desktop_image.width | default: 1920 }}"
+                  height="{{ block.settings.desktop_image.height | default: 1080 }}"
+                  {% if is_first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                >
+              {%- endif -%}
+            {%- else -%}
+              <img
+                src="{{ fallback_asset | asset_url }}"
+                alt="{{ block.settings.heading | escape }}"
+                class="sf-hero__img"
+                width="1920"
+                height="1080"
+                {% if is_first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+              >
+            {%- endif -%}
+            <div class="sf-hero__scrim" aria-hidden="true"></div>
+          </div>
+
+          <div class="sf-hero__inner">
+            <div class="sf-hero__content">
+              {%- if block.settings.eyebrow != blank -%}
+                <p class="sf-hero__eyebrow">{{ block.settings.eyebrow | escape }}</p>
+              {%- endif -%}
+
+              {%- if block.settings.heading != blank -%}
+                {%- if is_first -%}
+                  <h1 class="sf-hero__heading">{{ block.settings.heading | escape }}</h1>
+                {%- else -%}
+                  <h2 class="sf-hero__heading">{{ block.settings.heading | escape }}</h2>
+                {%- endif -%}
+              {%- endif -%}
+
+              {%- if block.settings.subheading != blank -%}
+                <p class="sf-hero__subheading">{{ block.settings.subheading | escape }}</p>
+              {%- endif -%}
+
+              <div class="sf-hero__actions">
+                {%- if block.settings.primary_label != blank -%}
+                  <a href="{{ cta_url }}" class="sf-hero__btn sf-hero__btn--primary">
+                    <span>{{ block.settings.primary_label | escape }}</span>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M3.5 8h9M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </a>
+                {%- endif -%}
+
+                {%- if block.settings.secondary_label != blank -%}
+                  <a href="{{ secondary_url }}" class="sf-hero__btn sf-hero__btn--secondary">
+                    <span>{{ block.settings.secondary_label | escape }}</span>
+                  </a>
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+
+    {%- if slide_count > 1 -%}
+      <button
+        type="button"
+        class="sf-hero__arrow sf-hero__arrow--prev"
+        data-sf-hero-prev
+        aria-label="{{ 'actions.previous' | t | default: 'Slide precedente' }}"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M11 4 6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="sf-hero__arrow sf-hero__arrow--next"
+        data-sf-hero-next
+        aria-label="{{ 'actions.next' | t | default: 'Slide successiva' }}"
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M7 4l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="sf-hero__dots" role="tablist" aria-label="Scegli slide">
+        {%- for block in section.blocks -%}
+          <button
+            type="button"
+            role="tab"
+            class="sf-hero__dot{% if forloop.first %} is-active{% endif %}"
+            data-sf-hero-dot
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-label="Slide {{ forloop.index }}"
+          ></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </sf-hero-carousel>
+</section>
+
+{% stylesheet %}
+  .sf-hero-section {
+    position: relative;
+    width: 100%;
+    background-color: #18171d;
+    overflow: hidden;
+  }
+
+  .sf-hero {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-height: clamp(500px, 72vh, 680px);
+    outline: none;
+  }
+
+  .sf-hero__stage {
+    position: relative;
+    width: 100%;
+    min-height: clamp(500px, 72vh, 680px);
+  }
+
+  .sf-hero__slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    z-index: 1;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s;
+  }
+
+  .sf-hero__slide.is-active {
+    position: relative;
+    min-height: clamp(500px, 72vh, 680px);
+    opacity: 1;
+    visibility: visible;
+    z-index: 2;
+  }
+
+  .sf-hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .sf-hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 68% center;
+    display: block;
+  }
+
+  .sf-hero__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgb(20 19 25 / 0.88) 0%,
+      rgb(20 19 25 / 0.68) 44%,
+      rgb(20 19 25 / 0.14) 74%,
+      rgb(20 19 25 / 0.08) 100%
+    );
+    pointer-events: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .sf-hero,
+    .sf-hero__stage,
+    .sf-hero__slide.is-active {
+      min-height: 540px;
+    }
+
+    .sf-hero__slide {
+      align-items: flex-end;
+    }
+
+    .sf-hero__img {
+      object-position: 72% 30%;
+    }
+
+    .sf-hero__scrim {
+      background: linear-gradient(
+        180deg,
+        rgb(20 19 25 / 0.16) 0%,
+        rgb(20 19 25 / 0.48) 46%,
+        rgb(20 19 25 / 0.9) 100%
+      );
+    }
+  }
+
+  .sf-hero__inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 86rem;
+    margin-inline: auto;
+    padding: 48px clamp(1.25rem, 6vw, 5.5rem) 64px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .sf-hero__inner {
+      padding: 32px 20px 64px;
+    }
+  }
+
+  .sf-hero__content {
+    max-width: 34rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .sf-hero__eyebrow {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--ky-pink, #ff914d);
+  }
+
+  .sf-hero__heading {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: clamp(2rem, 4.3vw, 3.35rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    text-wrap: balance;
+  }
+
+  .sf-hero__subheading {
+    margin: 0;
+    max-width: 44ch;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: clamp(0.96875rem, 1.35vw, 1.0625rem);
+    line-height: 1.55;
+    color: rgb(250 247 244 / 0.88);
+  }
+
+  .sf-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .sf-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 24px;
+    border-radius: 9999px;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .sf-hero__btn--primary {
+    background-color: var(--ky-pink, #ff914d);
+    color: var(--ky-indigo, #24232a);
+  }
+
+  .sf-hero__btn--primary:hover {
+    background-color: var(--ky-pink-hover, #e97c36);
+    transform: translateY(-1px);
+  }
+
+  .sf-hero__btn--secondary {
+    background-color: #ffffff;
+    color: var(--ky-indigo, #24232a);
+  }
+
+  .sf-hero__btn--secondary:hover {
+    background-color: var(--ky-lilac, #fff6ee);
+    transform: translateY(-1px);
+  }
+
+  .sf-hero__btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  .sf-hero__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    appearance: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 9999px;
+    background-color: rgb(255 255 255 / 0.94);
+    color: var(--ky-indigo, #24232a);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 0.22);
+    transition: transform 0.16s ease, background-color 0.16s ease;
+  }
+
+  .sf-hero__arrow:hover {
+    background-color: #ffffff;
+    transform: translateY(-50%) scale(1.05);
+  }
+
+  .sf-hero__arrow:focus-visible {
+    outline: 2px solid var(--ky-pink, #ff914d);
+    outline-offset: 2px;
+  }
+
+  .sf-hero__arrow--prev {
+    inset-inline-start: clamp(12px, 1.8vw, 24px);
+  }
+
+  .sf-hero__arrow--next {
+    inset-inline-end: clamp(12px, 1.8vw, 24px);
+  }
+
+  @media screen and (max-width: 749px) {
+    .sf-hero__arrow {
+      display: none;
+    }
+  }
+
+  .sf-hero__dots {
+    position: absolute;
+    inset-block-end: 20px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sf-hero__dot {
+    appearance: none;
+    border: 0;
+    width: 24px;
+    height: 4px;
+    padding: 0;
+    border-radius: 9999px;
+    background-color: rgb(255 255 255 / 0.42);
+    cursor: pointer;
+    transition: background-color 0.2s ease, width 0.2s ease;
+  }
+
+  .sf-hero__dot.is-active {
+    width: 34px;
+    background-color: var(--ky-pink, #ff914d);
+  }
+
+  .sf-hero__dot:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf-hero__slide,
+    .sf-hero__btn,
+    .sf-hero__arrow,
+    .sf-hero__dot {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Slide Hero Selfiko",
+  "tag": "div",
+  "class": "sf-hero-wrapper",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "aria_label",
+      "label": "Etichetta accessibilità carosello",
+      "default": "Kit amigurumi in evidenza Selfiko"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Scorrimento automatico",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Secondi per slide",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "default": 6
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide Hero",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "desktop_image",
+          "label": "Immagine desktop (consigliato 16:9)"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "Immagine mobile (opzionale)"
+        },
+        {
+          "type": "select",
+          "id": "bundled_image",
+          "label": "Immagine predefinita di fallback",
+          "options": [
+            { "value": "pengu", "label": "Pengu (Pinguino)" },
+            { "value": "froggo", "label": "Froggo (Ranocchio)" },
+            { "value": "bunnyko", "label": "Bunnyko (Coniglietto)" },
+            { "value": "capybaby", "label": "Capybaby (Capibara)" }
+          ],
+          "default": "pengu"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Occhiello arancione",
+          "default": "Kit principianti"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Titolo",
+          "default": "Pengu, il pinguino da lavorare punto dopo punto"
+        },
+        {
+          "type": "textarea",
+          "id": "subheading",
+          "label": "Sottotitolo",
+          "default": "Filato tubolare che non si sfilaccia, anello magico già avviato e video guida passo-passo."
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Prodotto collegato (opzionale)"
+        },
+        {
+          "type": "text",
+          "id": "primary_label",
+          "label": "Testo pulsante principale",
+          "default": "Scopri i kit"
+        },
+        {
+          "type": "url",
+          "id": "primary_link",
+          "label": "Link pulsante principale"
+        },
+        {
+          "type": "text",
+          "id": "secondary_label",
+          "label": "Testo pulsante secondario",
+          "default": "Crea il tuo Tris"
+        },
+        {
+          "type": "url",
+          "id": "secondary_link",
+          "label": "Link pulsante secondario"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Slide Hero Selfiko",
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "bundled_image": "pengu",
+            "eyebrow": "Kit principianti",
+            "heading": "Pengu, il pinguino da lavorare punto dopo punto",
+            "subheading": "Filato tubolare che non si sfilaccia, anello magico già avviato e video guida passo-passo.",
+            "primary_label": "Scopri il kit Pengu",
+            "secondary_label": "Crea il tuo Tris"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "bundled_image": "froggo",
+            "eyebrow": "Il preferito dei principianti",
+            "heading": "Froggo, il ranocchio pronto in un pomeriggio",
+            "subheading": "Tutto incluso nella busta: filato guidato, imbottitura, uncinetto e video tutorial per destrorsi e mancini.",
+            "primary_label": "Scopri i kit",
+            "secondary_label": "Crea il tuo Tris"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "bundled_image": "bunnyko",
+            "eyebrow": "Idea regalo creativa",
+            "heading": "Bunnyko, morbido da creare anche da zero",
+            "subheading": "Punti chiari e facili da contare, video lezioni brevi e assistenza diretta su WhatsApp.",
+            "primary_label": "Scopri i kit",
+            "secondary_label": "Crea il tuo Tris"
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "bundled_image": "capybaby",
+            "eyebrow": "Collezione Selfiko",
+            "heading": "Capybaby, il compagno rilassante all'uncinetto",
+            "subheading": "Spedizione tracciata dall'Italia e video tutorial sempre inclusi per lavorare al tuo ritmo.",
+            "primary_label": "Scopri i kit",
+            "secondary_label": "Crea il tuo Tris"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -2,11 +2,43 @@
 
 {% render 'text-block-styles' %}
 
-{%- assign block_settings = block.settings -%}
-{%- assign plain_text = block_settings.text | strip_newlines | strip_html | strip -%}
-{%- assign block_index = section.blocks | find_index: 'id', block.id -%}
+{%- liquid
+  assign block_settings = block.settings
+  assign raw_text = block_settings.text | default: ''
+  assign shipping_threshold = settings.free_shipping_threshold | plus: 0
+  assign gift_threshold = settings.free_gift_threshold | plus: 0
+  assign gift_label = settings.free_gift_label | default: '' | strip
+  assign hide_announcement = false
 
-{%- unless plain_text == '' -%}
+  if raw_text contains '{shipping_threshold}'
+    if shipping_threshold > 0
+      assign raw_text = raw_text | replace: '{shipping_threshold}', shipping_threshold
+    else
+      assign hide_announcement = true
+    endif
+  endif
+
+  if raw_text contains '{gift_threshold}'
+    if gift_threshold > 0
+      assign raw_text = raw_text | replace: '{gift_threshold}', gift_threshold
+    else
+      assign hide_announcement = true
+    endif
+  endif
+
+  if raw_text contains '{gift_label}'
+    if gift_label != blank
+      assign raw_text = raw_text | replace: '{gift_label}', gift_label
+    else
+      assign hide_announcement = true
+    endif
+  endif
+
+  assign plain_text = raw_text | strip_newlines | strip_html | strip
+  assign block_index = section.blocks | find_index: 'id', block.id
+-%}
+
+{%- unless plain_text == '' or hide_announcement -%}
   <slideshow-slide
     ref="slides[]"
     class="
@@ -30,7 +62,7 @@
     aria-hidden="{% if block_index == 0 %}false{% else %}true{% endif %}"
   >
     <p class="announcement-bar__text">
-      {{ block.settings.text }}
+      {{ raw_text }}
     </p>
 
     {% if block_settings.link != blank %}
@@ -46,7 +78,7 @@
         href="{{ announcement_href }}"
       >
         <span class="visually-hidden">
-          {{ block_settings.text | strip_html }}
+          {{ plain_text | escape }}
         </span>
       </a>
     {% endif %}

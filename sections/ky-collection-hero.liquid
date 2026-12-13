@@ -185,7 +185,7 @@
             href="{{ collections[yarns_handle].url }}"
             class="ky-col-hero__pill{% if current_handle == yarns_handle %} is-active{% endif %}"
           >
-            {{ 'ky.catalog_self_yarns' | t }}
+            {{ collections[yarns_handle].title | escape }}
           </a>
         {%- endif -%}
         {%- if show_winter_pill -%}
@@ -193,7 +193,7 @@
             href="{{ collections[winter_handle].url }}"
             class="ky-col-hero__pill{% if current_handle == winter_handle %} is-active{% endif %}"
           >
-            {{ 'ky.catalog_winter' | t }}
+            {{ collections[winter_handle].title | escape }}
           </a>
         {%- endif -%}
         {%- if show_summer_pill -%}
@@ -201,7 +201,7 @@
             href="{{ collections[summer_handle].url }}"
             class="ky-col-hero__pill{% if current_handle == summer_handle %} is-active{% endif %}"
           >
-            {{ 'ky.catalog_summer' | t }}
+            {{ collections[summer_handle].title | escape }}
           </a>
         {%- endif -%}
         {%- if show_bags_pill -%}
@@ -209,7 +209,7 @@
             href="{{ collections[bags_handle].url }}"
             class="ky-col-hero__pill{% if current_handle == bags_handle %} is-active{% endif %}"
           >
-            {{ 'ky.catalog_bags' | t }}
+            {{ collections[bags_handle].title | escape }}
           </a>
         {%- endif -%}
         {%- if show_kits_pill -%}
@@ -217,7 +217,7 @@
             href="{{ collections[kits_handle].url }}"
             class="ky-col-hero__pill{% if current_handle == kits_handle %} is-active{% endif %}"
           >
-            {{ 'ky.catalog_kits' | t }}
+            {{ collections[kits_handle].title | escape }}
           </a>
         {%- endif -%}
         {%- if show_amigurumi_pill -%}
@@ -225,7 +225,7 @@
             href="{{ collections[amigurumi_handle].url }}"
             class="ky-col-hero__pill{% if current_handle == amigurumi_handle %} is-active{% endif %}"
           >
-            {{ 'ky.catalog_amigurumi' | t }}
+            {{ collections[amigurumi_handle].title | escape }}
           </a>
         {%- endif -%}
         {%- if show_accessories_pill -%}
@@ -233,7 +233,7 @@
             href="{{ collections[accessories_handle].url }}"
             class="ky-col-hero__pill{% if current_handle == accessories_handle %} is-active{% endif %}"
           >
-            {{ 'ky.nav_accessories' | t }}
+            {{ collections[accessories_handle].title | escape }}
           </a>
         {%- endif -%}
         {%- if show_sale_pill -%}
@@ -241,7 +241,7 @@
             href="{{ collections[sale_handle].url }}"
             class="ky-col-hero__pill{% if current_handle == sale_handle %} is-active{% endif %}"
           >
-            {{ 'ky.catalog_sale' | t }}
+            {{ collections[sale_handle].title | escape }}
           </a>
         {%- endif -%}
       </nav>
@@ -274,7 +274,7 @@
     border-block-end: 1px solid var(--ky-border, #e7dfd8);
     padding-block: clamp(1.75rem, 3.6vw, 3rem) clamp(1.5rem, 3vw, 2.25rem);
     padding-inline: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
   }
 
   @media screen and (min-width: 750px) {
@@ -307,17 +307,17 @@
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     text-transform: none;
-    color: rgb(53 55 104 / 0.72);
+    color: rgb(36 35 42 / 0.72);
   }
 
   .ky-col-hero__breadcrumb a {
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
     text-decoration: none;
     font-weight: 500;
   }
 
   .ky-col-hero__breadcrumb a:hover {
-    color: var(--ky-berry, #c92582);
+    color: var(--ky-berry, #b84d0e);
   }
 
   .ky-col-hero__title-row {
@@ -341,7 +341,7 @@
     font-weight: 500;
     letter-spacing: 0.01em;
     text-transform: none;
-    color: rgb(53 55 104 / 0.65);
+    color: var(--ky-berry, #b84d0e);
   }
 
   .ky-col-hero__title {
@@ -352,7 +352,7 @@
     line-height: 1.1;
     letter-spacing: -0.02em;
     text-transform: none;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
   }
 
   .ky-col-hero__count {
@@ -366,7 +366,7 @@
     font-size: 0.75rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
     white-space: nowrap;
   }
 
@@ -375,7 +375,7 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.96875rem;
     line-height: 1.55;
-    color: rgb(38 40 82 / 0.84);
+    color: rgb(36 35 42 / 0.84);
     max-width: 62ch;
   }
 
@@ -412,7 +412,7 @@
     border-radius: var(--ky-radius-sm, 8px);
     background-color: #ffffff;
     border: 1px solid var(--ky-border, #e7dfd8);
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
     font-weight: 500;
@@ -421,20 +421,20 @@
   }
 
   .ky-col-hero__pill:hover {
-    border-color: var(--ky-indigo, #353768);
-    background-color: var(--ky-lilac, #f4eff8);
+    border-color: var(--ky-indigo, #24232a);
+    background-color: var(--ky-lilac, #fff6ee);
   }
 
   .ky-col-hero__pill.is-active {
-    background-color: var(--ky-indigo, #353768);
-    border-color: var(--ky-indigo, #353768);
+    background-color: var(--ky-indigo, #24232a);
+    border-color: var(--ky-indigo, #24232a);
     color: #ffffff;
   }
 
   .ky-col-hero__pill:focus-visible,
   .ky-col-hero__empty-cta:focus-visible,
   .ky-col-hero__empty-secondary:focus-visible {
-    outline: 2px solid var(--ky-berry, #c92582);
+    outline: 2px solid var(--ky-berry, #b84d0e);
     outline-offset: 2px;
   }
 
@@ -463,14 +463,14 @@
     font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
     font-size: 1.35rem;
     font-weight: 600;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
   }
 
   .ky-col-hero__empty-text {
     margin: 0;
     font-size: 0.9375rem;
     line-height: 1.5;
-    color: rgb(38 40 82 / 0.84);
+    color: rgb(36 35 42 / 0.84);
   }
 
   .ky-col-hero__empty-actions {
@@ -486,20 +486,20 @@
     min-height: 44px;
     padding: 10px 20px;
     border-radius: var(--ky-radius-sm, 8px);
-    background-color: var(--ky-pink, #ff66c4);
-    border: 1px solid var(--ky-pink, #ff66c4);
-    color: var(--ky-indigo-deep, #262852);
+    background-color: var(--ky-pink, #ff914d);
+    border: 1px solid var(--ky-pink, #ff914d);
+    color: var(--ky-indigo, #24232a);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.875rem;
-    font-weight: 500;
+    font-weight: 600;
     text-transform: none;
     letter-spacing: 0.01em;
     text-decoration: none;
   }
 
   .ky-col-hero__empty-cta:hover {
-    background-color: var(--ky-indigo, #353768);
-    border-color: var(--ky-indigo, #353768);
+    background-color: var(--ky-indigo, #24232a);
+    border-color: var(--ky-indigo, #24232a);
     color: #ffffff;
   }
 
@@ -512,7 +512,7 @@
     border-radius: var(--ky-radius-sm, 8px);
     background-color: var(--ky-cream, #faf7f4);
     border: 1px solid var(--ky-border, #e7dfd8);
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232a);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.875rem;
     font-weight: 500;
@@ -524,7 +524,7 @@
 
 {% schema %}
 {
-  "name": "Hero Catalogo KY",
+  "name": "Hero Catalogo Selfiko",
   "tag": "section",
   "disabled_on": {
     "groups": ["header", "footer"]
@@ -534,19 +534,19 @@
       "type": "text",
       "id": "eyebrow",
       "label": "Etichetta superiore",
-      "default": "Catalogo · Knit your SELF"
+      "default": "Catalogo · Selfiko Italia"
     },
     {
       "type": "text",
       "id": "fallback_heading",
       "label": "Titolo elenco collezioni",
-      "default": "Le Nostre Collezioni"
+      "default": "Le nostre collezioni"
     },
     {
       "type": "textarea",
       "id": "fallback_description",
       "label": "Descrizione elenco collezioni",
-      "default": "Filati, fettucce, cordini e kit completi con video tutorial."
+      "default": "Kit amigurumi completi per principianti con filato guidato, accessori inclusi e video tutorial passo-passo."
     },
     {
       "type": "checkbox",
@@ -577,7 +577,7 @@
   ],
   "presets": [
     {
-      "name": "Hero Catalogo KY"
+      "name": "Hero Catalogo Selfiko"
     }
   ]
 }

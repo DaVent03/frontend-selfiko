@@ -1,7 +1,7 @@
 {%- doc -%}
-  Renders Knit your SELF yarn technical details either as compact header badges
+  Renders Selfiko kit and product specifications either as compact header badges
   ('pills') or as an editorial key/value spec list ('table') inside PDP accordions,
-  reading custom metafields with clean Shopify catalog fallbacks.
+  reading custom metafields with clean Shopify catalog fallbacks. Zero invented numbers.
 
   @example
   {% content_for 'block', type: 'ky-yarn-specs', id: 'yarn_specs', closest.product: product %}
@@ -14,25 +14,49 @@
     assign skip_yarn_specs = true
   endif
 
+  assign root_prefix = ''
+  if routes.root_url != '/'
+    assign root_prefix = routes.root_url | remove_last: '/'
+  endif
+
   assign display_mode = block.settings.display_mode | default: 'pills'
+
+  assign meta_livello = product.metafields.custom.livello.value | default: product.metafields.custom.livello
+  assign meta_tempo = product.metafields.custom.tempo_stimato.value | default: product.metafields.custom.tempo_stimato
+  assign meta_eta = product.metafields.custom.eta_consigliata.value | default: product.metafields.custom.eta_consigliata
+  assign meta_contenuto = product.metafields.custom.contenuto_kit.value | default: product.metafields.custom.contenuto_kit
+  assign meta_tutorial_slug = product.metafields.custom.tutorial_slug.value | default: product.metafields.custom.tutorial_slug | strip
 
   assign meta_peso = product.metafields.custom.peso.value | default: product.metafields.custom.peso
   assign meta_metraggio = product.metafields.custom.metraggio.value | default: product.metafields.custom.metraggio
   assign meta_ferri = product.metafields.custom.ferri.value | default: product.metafields.custom.ferri
   assign meta_uncinetto = product.metafields.custom.uncinetto.value | default: product.metafields.custom.uncinetto
   assign meta_composizione = product.metafields.custom.composizione.value | default: product.metafields.custom.composizione
-  assign meta_livello = product.metafields.custom.livello.value | default: product.metafields.custom.livello
 
   assign first_variant = product.selected_or_first_available_variant
 
   assign has_tutorial = false
-  for tag in product.tags
-    assign tag_down = tag | downcase
-    if tag_down contains 'tutorial' or tag_down contains 'kit'
-      assign has_tutorial = true
-      break
-    endif
-  endfor
+  if meta_tutorial_slug != blank
+    assign has_tutorial = true
+  else
+    for tag in product.tags
+      assign tag_down = tag | downcase
+      if tag_down contains 'tutorial' or tag_down contains 'kit'
+        assign has_tutorial = true
+        break
+      endif
+    endfor
+  endif
+
+  assign tutorial_base_url = root_prefix | append: '/pages/inizia'
+  if pages['inizia'] != blank
+    assign tutorial_base_url = pages['inizia'].url
+  endif
+  assign tutorial_url = tutorial_base_url
+  if meta_tutorial_slug != blank
+    assign tutorial_slug_enc = meta_tutorial_slug | url_encode
+    assign tutorial_url = tutorial_base_url | append: '?kit=' | append: tutorial_slug_enc
+  endif
 
   assign is_kit_builder = false
   assign kit_source_mode = blank
@@ -164,12 +188,12 @@
   endif
 
   assign has_any_pill = false
-  if meta_peso != blank or meta_metraggio != blank or meta_ferri != blank or meta_uncinetto != blank or meta_composizione != blank or meta_livello != blank or has_tutorial or show_variants_badge or is_kit_builder
+  if meta_livello != blank or meta_tempo != blank or meta_eta != blank or meta_uncinetto != blank or meta_peso != blank or meta_metraggio != blank or meta_ferri != blank or meta_composizione != blank or has_tutorial or show_variants_badge or is_kit_builder
     assign has_any_pill = true
   endif
 
   assign has_table_rows = false
-  if has_any_pill or product.vendor != blank or product.type != blank or first_variant.sku != blank or first_variant.weight > 0
+  if has_any_pill or meta_contenuto != blank or product.vendor != blank or product.type != blank or first_variant.sku != blank or first_variant.weight > 0
     assign has_table_rows = true
   endif
 %}
@@ -178,6 +202,41 @@
 {%- if display_mode == 'table' -%}
   {%- if has_table_rows -%}
     <dl class="ky-yarn-spec-table" {{ block.shopify_attributes }}>
+      {%- if meta_livello != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_level' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_livello | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if meta_tempo != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_time' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_tempo | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if meta_eta != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_age' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_eta | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if meta_contenuto != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_contents' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_contenuto | escape }}</dd>
+        </div>
+      {%- endif -%}
+
+      {%- if meta_uncinetto != blank -%}
+        <div class="ky-yarn-spec-table__row">
+          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_hook' | t }}</dt>
+          <dd class="ky-yarn-spec-table__val">{{ meta_uncinetto | escape }}</dd>
+        </div>
+      {%- endif -%}
+
       {%- if meta_composizione != blank -%}
         <div class="ky-yarn-spec-table__row">
           <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_composition' | t }}</dt>
@@ -211,24 +270,12 @@
         </div>
       {%- endif -%}
 
-      {%- if meta_uncinetto != blank -%}
-        <div class="ky-yarn-spec-table__row">
-          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_hook' | t }}</dt>
-          <dd class="ky-yarn-spec-table__val">{{ meta_uncinetto | escape }}</dd>
-        </div>
-      {%- endif -%}
-
-      {%- if meta_livello != blank -%}
-        <div class="ky-yarn-spec-table__row">
-          <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_level' | t }}</dt>
-          <dd class="ky-yarn-spec-table__val">{{ meta_livello | escape }}</dd>
-        </div>
-      {%- endif -%}
-
       {%- if has_tutorial -%}
         <div class="ky-yarn-spec-table__row">
           <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_creative_support' | t }}</dt>
-          <dd class="ky-yarn-spec-table__val">{{ 'ky.spec_video_tutorial_included' | t }}</dd>
+          <dd class="ky-yarn-spec-table__val">
+            <a href="{{ tutorial_url }}" class="ky-yarn-spec-table__link">{{ 'ky.spec_video_tutorial_included' | t }}</a>
+          </dd>
         </div>
       {%- endif -%}
 
@@ -273,7 +320,7 @@
         {%- endfor -%}
       {%- endif -%}
 
-    {%- if show_variants_badge -%}
+      {%- if show_variants_badge -%}
         <div class="ky-yarn-spec-table__row">
           <dt class="ky-yarn-spec-table__term">{{ 'ky.spec_shades_available' | t }}</dt>
           <dd class="ky-yarn-spec-table__val">{{ 'ky.shades_count' | t: count: product.variants.size }}</dd>
@@ -304,6 +351,34 @@
   {%- endif -%}
 {%- elsif has_any_pill -%}
   <div class="ky-yarn-specs" {{ block.shopify_attributes }}>
+    {%- if meta_livello != blank -%}
+      <span class="ky-yarn-spec">
+        <span class="ky-yarn-spec__label">{{ 'ky.spec_level_short' | t }}</span>
+        <span>{{ meta_livello | escape }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if meta_tempo != blank -%}
+      <span class="ky-yarn-spec">
+        <span class="ky-yarn-spec__label">{{ 'ky.spec_time' | t }}</span>
+        <span>{{ meta_tempo | escape }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if meta_eta != blank -%}
+      <span class="ky-yarn-spec">
+        <span class="ky-yarn-spec__label">{{ 'ky.spec_age' | t }}</span>
+        <span>{{ meta_eta | escape }}</span>
+      </span>
+    {%- endif -%}
+
+    {%- if meta_uncinetto != blank -%}
+      <span class="ky-yarn-spec">
+        <span class="ky-yarn-spec__label">{{ 'ky.spec_hook_short' | t }}</span>
+        <span>{{ meta_uncinetto | escape }}</span>
+      </span>
+    {%- endif -%}
+
     {%- if meta_peso != blank -%}
       <span class="ky-yarn-spec">
         <span class="ky-yarn-spec__label">{{ 'ky.spec_weight_short' | t }}</span>
@@ -325,13 +400,6 @@
       </span>
     {%- endif -%}
 
-    {%- if meta_uncinetto != blank -%}
-      <span class="ky-yarn-spec">
-        <span class="ky-yarn-spec__label">{{ 'ky.spec_hook_short' | t }}</span>
-        <span>{{ meta_uncinetto | escape }}</span>
-      </span>
-    {%- endif -%}
-
     {%- if meta_composizione != blank -%}
       <span class="ky-yarn-spec">
         <span class="ky-yarn-spec__label">{{ 'ky.spec_fiber_short' | t }}</span>
@@ -339,15 +407,8 @@
       </span>
     {%- endif -%}
 
-    {%- if meta_livello != blank -%}
-      <span class="ky-yarn-spec">
-        <span class="ky-yarn-spec__label">{{ 'ky.spec_level_short' | t }}</span>
-        <span>{{ meta_livello | escape }}</span>
-      </span>
-    {%- endif -%}
-
     {%- if has_tutorial -%}
-      <span class="ky-yarn-spec ky-yarn-spec--highlight">{{ 'ky.spec_video_tutorial_short' | t }}</span>
+      <a href="{{ tutorial_url }}" class="ky-yarn-spec ky-yarn-spec--highlight">{{ 'ky.spec_video_tutorial_short' | t }}</a>
     {%- endif -%}
 
     {%- if is_kit_builder -%}
@@ -412,26 +473,38 @@
     gap: 6px;
     padding: 6px 10px;
     border-radius: 6px;
-    background-color: var(--ky-lilac, #F4EFF8);
-    border: 1px solid var(--ky-border, #E7DFD8);
-    color: var(--ky-indigo, #353768);
+    background-color: var(--sf-surface, #FFF6EE);
+    border: 1px solid var(--sf-border, #E7DFD8);
+    color: var(--sf-charcoal, #24232A);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.75rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
     line-height: 1.25;
     letter-spacing: 0.01em;
+    text-decoration: none;
   }
 
   .ky-yarn-spec__label {
-    color: rgb(53 55 104 / 0.65);
+    color: rgb(36 35 42 / 0.65);
     font-weight: 400;
   }
 
   .ky-yarn-spec--highlight {
-    background-color: rgb(255 102 196 / 0.18);
-    border-color: rgb(201 37 130 / 0.3);
-    color: var(--ky-indigo-deep, #262852);
+    background-color: rgb(255 145 77 / 0.18);
+    border-color: rgb(184 77 14 / 0.32);
+    color: var(--sf-charcoal-deep, #18171D);
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+
+  a.ky-yarn-spec--highlight:hover {
+    background-color: var(--sf-orange, #FF914D);
+    border-color: var(--sf-orange, #FF914D);
+  }
+
+  a.ky-yarn-spec--highlight:focus-visible {
+    outline: 2px solid var(--sf-orange-dark, #B84D0E);
+    outline-offset: 2px;
   }
 
   .ky-yarn-spec-table {
@@ -459,7 +532,7 @@
   }
 
   .ky-yarn-spec-table__term {
-    color: rgb(53 55 104 / 0.7);
+    color: rgb(36 35 42 / 0.7);
     font-weight: 400;
   }
 
@@ -467,14 +540,24 @@
     margin: 0;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
     text-align: right;
+  }
+
+  .ky-yarn-spec-table__link {
+    color: var(--sf-orange-dark, #B84D0E);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .ky-yarn-spec-table__link:hover {
+    color: var(--sf-charcoal-deep, #18171D);
   }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "Specifiche Filato KY",
+  "name": "Specifiche Kit Selfiko",
   "tag": null,
   "settings": [
     {
@@ -490,13 +573,13 @@
     {
       "type": "checkbox",
       "id": "show_variant_count",
-      "label": "Mostra numero tonalità",
+      "label": "Mostra numero varianti",
       "default": true
     }
   ],
   "presets": [
     {
-      "name": "Specifiche Filato KY"
+      "name": "Specifiche Kit Selfiko"
     }
   ]
 }

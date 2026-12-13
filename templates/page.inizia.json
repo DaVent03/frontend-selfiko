@@ -1,0 +1,76 @@
+{
+  "sections": {
+    "tutorial_portal": {
+      "type": "sf-tutorial-portal",
+      "blocks": {
+        "tutorial_base": {
+          "type": "kit_tutorial",
+          "settings": {
+            "slug": "guida-base",
+            "title": "Guida base ai primi punti",
+            "level": "Principiante",
+            "summary": "<p>Non hai mai preso in mano l'uncinetto? Parti da questa guida per imparare impugnatura, catenella, anello magico e maglia bassa prima di iniziare il tuo personaggio.</p>",
+            "chapters": "Impugnatura del filo e dell'uncinetto\nAnello magico e primi giri\nMaglia bassa, aumenti e diminuzioni\nChiusura e rifinitura pulita"
+          }
+        }
+      },
+      "block_order": [
+        "tutorial_base"
+      ],
+      "settings": {
+        "eyebrow": "Portale video tutorial",
+        "heading": "Inizia il tuo kit Selfiko",
+        "subheading": "Seleziona il kit che hai ricevuto, scegli la versione destrorsi o mancini e segui i video tutorial passo-passo in italiano.",
+        "label_right_handed": "Versione destrorsi",
+        "label_left_handed": "Versione mancini",
+        "whatsapp_cta_label": "Hai un dubbio su un passaggio? Scrivici su WhatsApp"
+      }
+    },
+    "faq_tutorial": {
+      "type": "sf-faq-accordion",
+      "blocks": {
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "Posso seguire i video anche se sono mancino o mancina?",
+            "answer": "<p>Sì. Il portale include il selettore dedicato tra versione destrorsi e versione mancini così puoi seguire i movimenti in modo naturale.</p>"
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "Cosa faccio se mi blocco a metà del progetto?",
+            "answer": "<p>Puoi scrivere direttamente su WhatsApp al nostro team indicando il kit e il giro in cui ti trovi: ti aiutiamo a ripartire passo dopo passo.</p>"
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "question": "Posso rendere un kit se cambio idea?",
+            "answer": "<p>Hai diritto al recesso legale entro 14 giorni dalla consegna sui kit integri nella loro confezione originale.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "faq_1",
+        "faq_2",
+        "faq_3"
+      ],
+      "settings": {
+        "eyebrow": "Supporto tutorial",
+        "heading": "Domande frequenti sui video corsi",
+        "open_first": true,
+        "show_whatsapp_cta": true
+      }
+    },
+    "trust_bar": {
+      "type": "ky-gv-trust-bar",
+      "settings": {}
+    }
+  },
+  "order": [
+    "tutorial_portal",
+    "faq_tutorial",
+    "trust_bar"
+  ]
+}

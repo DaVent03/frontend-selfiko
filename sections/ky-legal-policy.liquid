@@ -1,6 +1,6 @@
 {% comment %}
-  Section contract: Editorial Tactile Pop legal policy section (Privacy Policy / Cookie Policy)
-  featuring studio data controller summary (Gugoltex Group S.r.l. · Knit your SELF Salò),
+  Section contract: Legal policy section (Privacy Policy / Cookie Policy)
+  featuring data controller summary (Gugoltex Group S.r.l. — Selfiko Italia, Salò BS),
   sticky Table of Contents, repeatable GDPR clauses, optional Cookie Policy category table,
   and an interactive GDPR preferences modal trigger.
   @example
@@ -67,7 +67,7 @@
           </span>
         {%- endif -%}
         <span class="ky-legal__meta-pill">
-          {{ section.settings.controller_name | default: 'Gugoltex Group S.r.l. — Knit your SELF' | escape }}
+          {{ section.settings.controller_name | default: 'Gugoltex Group S.r.l. — Selfiko Italia' | escape }}
         </span>
         {%- if section.settings.show_cookie_table -%}
           <button
@@ -87,7 +87,7 @@
       <div class="ky-legal__controller-card">
         <span class="ky-legal__card-tag">{{ 'ky.legal_controller_tag' | t }}</span>
         <h2 class="ky-legal__card-title">
-          {{ section.settings.controller_name | default: 'Gugoltex Group S.r.l. — Knit your SELF' | escape }}
+          {{ section.settings.controller_name | default: 'Gugoltex Group S.r.l. — Selfiko Italia' | escape }}
         </h2>
         <dl class="ky-legal__dl">
           <div>
@@ -243,13 +243,13 @@
 {% stylesheet %}
   .ky-legal {
     width: 100%;
-    background-color: var(--ky-cream, #faf7f4);
-    color: var(--ky-indigo-deep, #262852);
+    background-color: var(--sf-cream, #FAF7F4);
+    color: var(--sf-charcoal-deep, #18171D);
   }
 
   .ky-legal__hero {
-    background-color: var(--ky-cream, #faf7f4);
-    border-block-end: 1px solid var(--ky-border, #e7dfd8);
+    background-color: var(--sf-cream, #FAF7F4);
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
     padding-block: clamp(2.5rem, 5vw, 4.25rem) clamp(2rem, 4vw, 3rem);
     padding-inline: clamp(1.25rem, 3.33vw, 3rem);
   }
@@ -271,26 +271,26 @@
     font-size: 0.8125rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    color: rgb(53 55 104 / 0.72);
+    color: rgb(36 35 42 / 0.72);
   }
 
   .ky-legal__breadcrumb a {
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
     text-decoration: none;
     font-weight: 500;
   }
 
   .ky-legal__breadcrumb a:hover {
-    color: var(--ky-berry, #c92582);
+    color: var(--sf-orange-dark, #B84D0E);
   }
 
   .ky-legal__eyebrow {
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
-    font-weight: 500;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.01em;
-    color: var(--ky-berry, #c92582);
+    color: var(--sf-orange-dark, #B84D0E);
   }
 
   .ky-legal__title {
@@ -301,7 +301,7 @@
     line-height: 1.06;
     letter-spacing: -0.02em;
     text-transform: none;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
     max-width: 22ch;
   }
 
@@ -310,7 +310,7 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 1.03125rem;
     line-height: 1.55;
-    color: rgb(38 40 82 / 0.85);
+    color: rgb(24 23 29 / 0.85);
     max-width: 62ch;
   }
 
@@ -328,12 +328,12 @@
     padding: 6px 12px;
     border-radius: 6px;
     background-color: #ffffff;
-    border: 1px solid var(--ky-border, #e7dfd8);
+    border: 1px solid var(--sf-border, #E7DFD8);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.75rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-legal__prefs-btn {
@@ -344,8 +344,8 @@
     min-height: 40px;
     padding: 8px 16px;
     border-radius: 8px;
-    background-color: var(--ky-indigo, #353768);
-    border: 1.5px solid var(--ky-indigo, #353768);
+    background-color: var(--sf-charcoal, #24232A);
+    border: 1.5px solid var(--sf-charcoal, #24232A);
     color: #ffffff;
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
@@ -353,12 +353,13 @@
     letter-spacing: 0.01em;
     text-transform: none;
     cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
   }
 
   .ky-legal__prefs-btn:hover {
-    background-color: var(--ky-berry, #c92582);
-    border-color: var(--ky-berry, #c92582);
+    background-color: var(--sf-orange, #FF914D);
+    border-color: var(--sf-orange, #FF914D);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-legal__prefs-btn:active {
@@ -368,7 +369,7 @@
   .ky-legal__prefs-btn:focus-visible,
   .ky-legal__toc-link:focus-visible,
   .ky-legal__contact-link:focus-visible {
-    outline: 2px solid var(--ky-berry, #c92582);
+    outline: 2px solid var(--sf-orange-dark, #B84D0E);
     outline-offset: 2px;
   }
 
@@ -404,7 +405,7 @@
   .ky-legal__controller-card,
   .ky-legal__toc {
     background-color: #ffffff;
-    border: 1px solid var(--ky-border, #e7dfd8);
+    border: 1px solid var(--sf-border, #E7DFD8);
     border-radius: var(--ky-radius-md, 12px);
     padding: 1.25rem;
     display: flex;
@@ -415,9 +416,9 @@
   .ky-legal__card-tag {
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.01em;
-    color: var(--ky-berry, #c92582);
+    color: var(--sf-orange-dark, #B84D0E);
   }
 
   .ky-legal__card-title {
@@ -425,7 +426,7 @@
     font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
     font-size: 1.125rem;
     font-weight: 600;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-legal__dl {
@@ -440,18 +441,18 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.75rem;
     font-weight: 500;
-    color: rgb(53 55 104 / 0.65);
+    color: rgb(36 35 42 / 0.65);
   }
 
   .ky-legal__dl dd {
     margin: 2px 0 0;
     font-weight: 500;
-    color: var(--ky-indigo-deep, #262852);
+    color: var(--sf-charcoal-deep, #18171D);
   }
 
   .ky-legal__dl a,
   .ky-legal__contact-link {
-    color: var(--ky-berry, #c92582);
+    color: var(--sf-orange-dark, #B84D0E);
     font-weight: 500;
     text-decoration: none;
   }
@@ -476,7 +477,7 @@
     gap: 0.55rem;
     font-size: 0.84375rem;
     font-weight: 600;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
     text-decoration: none;
     padding: 0.3rem 0.4rem;
     border-radius: 8px;
@@ -484,8 +485,8 @@
   }
 
   .ky-legal__toc-link:hover {
-    background-color: var(--ky-lilac, #f4eff8);
-    color: var(--ky-berry, #c92582);
+    background-color: var(--sf-surface, #FFF6EE);
+    color: var(--sf-orange-dark, #B84D0E);
   }
 
   .ky-legal__toc-num {
@@ -493,7 +494,7 @@
     font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--ky-berry, #c92582);
+    color: var(--sf-orange-dark, #B84D0E);
     flex-shrink: 0;
   }
 
@@ -506,7 +507,7 @@
 
   .ky-legal__clause {
     background-color: #ffffff;
-    border: 1px solid var(--ky-border, #e7dfd8);
+    border: 1px solid var(--sf-border, #E7DFD8);
     border-radius: var(--ky-radius-md, 12px);
     padding: clamp(1.25rem, 2.6vw, 1.85rem);
     scroll-margin-top: calc(var(--header-group-height, 110px) + 20px);
@@ -519,7 +520,7 @@
     gap: 0.45rem 0.75rem;
     padding-block-end: 0.75rem;
     margin-block-end: 0.85rem;
-    border-block-end: 1px solid var(--ky-border, #e7dfd8);
+    border-block-end: 1px solid var(--sf-border, #E7DFD8);
   }
 
   .ky-legal__clause-num {
@@ -529,8 +530,8 @@
     font-variant-numeric: tabular-nums;
     padding: 4px 8px;
     border-radius: 6px;
-    background-color: var(--ky-lilac, #f4eff8);
-    color: var(--ky-berry, #c92582);
+    background-color: var(--sf-surface, #FFF6EE);
+    color: var(--sf-orange-dark, #B84D0E);
   }
 
   .ky-legal__clause-title {
@@ -538,18 +539,18 @@
     font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
     font-size: 1.25rem;
     font-weight: 600;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-legal__clause-content {
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.9375rem;
     line-height: 1.65;
-    color: rgb(38 40 82 / 0.88);
+    color: rgb(24 23 29 / 0.88);
   }
 
   .ky-legal__clause-content a {
-    color: var(--ky-berry, #c92582);
+    color: var(--sf-orange-dark, #B84D0E);
     font-weight: 600;
   }
 
@@ -566,24 +567,24 @@
 
   .ky-legal__table :is(th, td) {
     padding: 0.75rem 0.85rem;
-    border: 1px solid var(--ky-border, #e7dfd8);
+    border: 1px solid var(--sf-border, #E7DFD8);
     text-align: left;
     vertical-align: top;
   }
 
   .ky-legal__table th {
-    background-color: var(--ky-lilac, #f4eff8);
+    background-color: var(--sf-surface, #FFF6EE);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-legal__mono {
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
-    color: rgb(53 55 104 / 0.68);
+    color: rgb(36 35 42 / 0.68);
   }
 
   .ky-legal__table-cta-row {
@@ -595,20 +596,20 @@
     margin-block-start: 1.15rem;
     padding: 1rem;
     border-radius: var(--ky-radius-card, 12px);
-    background-color: var(--ky-lilac, #f4eff8);
+    background-color: var(--sf-surface, #FFF6EE);
   }
 
   .ky-legal__table-note {
     margin: 0;
     font-size: 0.875rem;
     font-weight: 600;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
   }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "Informativa Legale KY",
+  "name": "Informativa Legale Selfiko",
   "tag": "section",
   "disabled_on": {
     "groups": ["header", "footer"]
@@ -618,7 +619,7 @@
       "type": "text",
       "id": "eyebrow",
       "label": "Etichetta superiore",
-      "default": "PRIVACY POLICY · REG. UE 2016/679"
+      "default": "Privacy Policy · Reg. UE 2016/679"
     },
     {
       "type": "text",
@@ -629,19 +630,19 @@
       "type": "textarea",
       "id": "intro",
       "label": "Introduzione",
-      "default": "La trasparenza verso chi crea con i nostri filati viene sempre prima di tutto. Qui trovi i dettagli completi su come trattiamo e proteggiamo i tuoi dati personali."
+      "default": "La trasparenza verso chi sceglie i kit Selfiko viene sempre prima di tutto. Qui trovi i dettagli completi su come trattiamo e proteggiamo i tuoi dati personali."
     },
     {
       "type": "text",
       "id": "last_updated",
       "label": "Data aggiornamento",
-      "default": "Novembre 2026"
+      "default": "Dicembre 2026"
     },
     {
       "type": "text",
       "id": "controller_name",
       "label": "Titolare del trattamento",
-      "default": "Gugoltex Group S.r.l. — Knit your SELF"
+      "default": "Gugoltex Group S.r.l. — Selfiko Italia"
     },
     {
       "type": "text",
@@ -716,7 +717,7 @@
   ],
   "presets": [
     {
-      "name": "Informativa Legale KY"
+      "name": "Informativa Legale Selfiko"
     }
   ]
 }

@@ -16,21 +16,21 @@
           "type": "clause",
           "settings": {
             "title": "Titolare del trattamento dei dati",
-            "body": "<p>Il Titolare del trattamento dei dati personali raccolti tramite il sito <strong>knityourself.it</strong> è <strong>Gugoltex Group S.r.l. (brand Knit your SELF)</strong>, con sede operativa a <strong>Salò (BS) 25087, Italia</strong>.</p><p>Per qualsiasi richiesta relativa al trattamento dei dati personali puoi contattarci in ogni momento all'indirizzo e-mail <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a> o al numero <a href=\"tel:+390365517097\">+39 0365 51 70 97</a>.</p>"
+            "body": "<p>Il Titolare del trattamento dei dati personali raccolti tramite il sito <strong>selfiko.it</strong> è <strong>Gugoltex Group S.r.l. (distributore ufficiale Selfiko Italia)</strong>, con sede operativa a <strong>Salò (BS) 25087, Italia</strong>.</p><p>Per qualsiasi richiesta relativa al trattamento dei dati personali puoi contattarci in ogni momento all'indirizzo e-mail <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a> o al numero <a href=\"tel:+390365517097\">+39 0365 51 70 97</a>.</p>"
           }
         },
         "clause_dati": {
           "type": "clause",
           "settings": {
             "title": "Tipologie di dati raccolti",
-            "body": "<p>Durante la navigazione e gli acquisti sullo store raccogliamo esclusivamente i dati necessari a offrirti il servizio: dati anagrafici e di spedizione (nome, cognome, indirizzo, numero di telefono per il corriere, e-mail), dettagli dell'ordine (inclusa eventuale preferenza su bagno di tintura dei filati), comunicazioni inviate tramite modulo contatti o WhatsApp, nonché dati tecnici minimi di sessione e navigazione.</p>"
+            "body": "<p>Durante la navigazione e gli acquisti sullo store raccogliamo esclusivamente i dati necessari a offrirti il servizio: dati anagrafici e di spedizione (nome, cognome, indirizzo, numero di telefono per il corriere, e-mail), dettagli dell'ordine, comunicazioni inviate tramite modulo contatti o WhatsApp, nonché dati tecnici minimi di sessione e navigazione.</p>"
           }
         },
         "clause_finalita": {
           "type": "clause",
           "settings": {
             "title": "Finalità e base giuridica del trattamento",
-            "body": "<p>Trattiamo i tuoi dati nel rispetto dell'Art. 6 del Regolamento UE 2016/679 (GDPR) per:</p><ul><li><strong>Esecuzione del contratto e spedizioni:</strong> elaborare gli ordini di filati, fettucce e kit, gestire pagamenti, evasioni in 24/48h e assistenza post-vendita;</li><li><strong>Obblighi di legge:</strong> adempimenti contabili, fiscali e tutela dei diritti del consumatore;</li><li><strong>Consenso espresso:</strong> invio della newsletter Knit your SELF con novità e video tutorial, e attivazione di cookie analitici/marketing opzionali.</li></ul>"
+            "body": "<p>Trattiamo i tuoi dati nel rispetto dell'Art. 6 del Regolamento UE 2016/679 (GDPR) per:</p><ul><li><strong>Esecuzione del contratto e spedizioni:</strong> elaborare gli ordini di kit uncinetto e accessori, gestire pagamenti, spedizioni tracciate e assistenza post-vendita;</li><li><strong>Obblighi di legge:</strong> adempimenti contabili, fiscali e tutela dei diritti del consumatore, incluso il diritto di recesso legale entro 14 giorni;</li><li><strong>Consenso espresso:</strong> invio della newsletter Selfiko Italia con novità e video tutorial, e attivazione di cookie analitici/marketing opzionali.</li></ul>"
           }
         },
         "clause_destinatari": {
@@ -80,11 +80,11 @@
         "clause_cookie"
       ],
       "settings": {
-        "eyebrow": "PRIVACY POLICY · REG. UE 2016/679 (GDPR)",
+        "eyebrow": "Privacy Policy · Reg. UE 2016/679 (GDPR)",
         "heading": "Informativa sulla Privacy",
-        "intro": "Trasparenza totale per chi acquista filati, fettucce e kit creativi su Knit your SELF. Qui spieghiamo in modo chiaro come raccogliamo, proteggiamo e utilizziamo i tuoi dati personali.",
-        "last_updated": "Novembre 2026",
-        "controller_name": "Gugoltex Group S.r.l. — Knit your SELF",
+        "intro": "Trasparenza totale per chi acquista kit uncinetto e accessori su Selfiko Italia. Qui spieghiamo in modo chiaro come raccogliamo, proteggiamo e utilizziamo i tuoi dati personali.",
+        "last_updated": "Dicembre 2026",
+        "controller_name": "Gugoltex Group S.r.l. — Selfiko Italia",
         "controller_address": "Salò (BS) 25087, Italia",
         "vat_number": "",
         "controller_email": "info@gugoltex.com",

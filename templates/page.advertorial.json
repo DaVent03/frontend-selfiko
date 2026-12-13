@@ -1,0 +1,71 @@
+{
+  "sections": {
+    "adv_hero": {
+      "type": "ky-hero-editorial",
+      "settings": {
+        "use_bundled_video": false,
+        "eyebrow": "Selfiko Italia · Kit uncinetto completi",
+        "title": "Impara l'uncinetto creando il tuo primo progetto",
+        "subtitle": "Tutto l'occorrente in un solo kit con video tutorial passo-passo in italiano e assistenza diretta su WhatsApp.",
+        "primary_label": "Scopri i kit disponibili",
+        "primary_link": "/collections/all",
+        "secondary_label": "Guarda i video tutorial",
+        "secondary_link": "/pages/inizia"
+      }
+    },
+    "adv_how_it_works": {
+      "type": "ky-how-kits-work",
+      "settings": {}
+    },
+    "adv_catalog": {
+      "type": "ky-gv-carousel",
+      "settings": {
+        "eyebrow": "Catalogo Selfiko",
+        "heading": "Scegli il tuo kit",
+        "cta_label": "Vedi tutti i kit",
+        "cta_link": "/collections/all",
+        "limit": 8
+      }
+    },
+    "adv_faq": {
+      "type": "sf-faq-accordion",
+      "blocks": {
+        "adv_faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "Riesco a completarlo anche se parto da zero?",
+            "answer": "<p>I kit Selfiko nascono proprio per chi inizia: ogni passaggio è spiegato in video in italiano e puoi scriverci su WhatsApp se hai bisogno di una mano.</p>"
+          }
+        },
+        "adv_faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "Come funzionano spedizione e reso?",
+            "answer": "<p>Spediamo con corriere tracciato dall'Italia (Salò, BS). Hai diritto al recesso legale entro 14 giorni dalla consegna sui kit integri nella confezione originale.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "adv_faq_1",
+        "adv_faq_2"
+      ],
+      "settings": {
+        "eyebrow": "Dubbi prima di iniziare?",
+        "heading": "Domande frequenti",
+        "open_first": true,
+        "show_whatsapp_cta": true
+      }
+    },
+    "adv_trust": {
+      "type": "ky-gv-trust-bar",
+      "settings": {}
+    }
+  },
+  "order": [
+    "adv_hero",
+    "adv_how_it_works",
+    "adv_catalog",
+    "adv_faq",
+    "adv_trust"
+  ]
+}

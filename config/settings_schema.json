@@ -1578,13 +1578,24 @@
         "type": "number",
         "id": "free_shipping_threshold",
         "label": "t:settings.ky_free_shipping_threshold",
-        "default": 99
+        "default": 0
+      },
+      {
+        "type": "number",
+        "id": "free_gift_threshold",
+        "label": "t:settings.ky_free_gift_threshold",
+        "default": 0
+      },
+      {
+        "type": "text",
+        "id": "free_gift_label",
+        "label": "t:settings.ky_free_gift_label"
       },
       {
         "type": "checkbox",
         "id": "enable_dye_lot_checkbox",
         "label": "t:settings.ky_enable_dye_lot_checkbox",
-        "default": true
+        "default": false
       },
       {
         "type": "collection",
@@ -1596,6 +1607,12 @@
         "id": "whatsapp_number",
         "label": "t:settings.ky_whatsapp_number",
         "default": "390365517097"
+      },
+      {
+        "type": "text",
+        "id": "support_email",
+        "label": "t:settings.ky_support_email",
+        "default": "info@gugoltex.com"
       },
       {
         "type": "header",
@@ -2176,7 +2193,7 @@
         "type": "textarea",
         "id": "ky_cookie_banner_text",
         "label": "t:settings.ky_cookie_banner_text",
-        "default": "Usiamo cookie tecnici necessari per far funzionare il carrello e, solo con il tuo consenso, cookie di preferenza, analitici e marketing per migliorare la tua esperienza su Knit your SELF."
+        "default": "Usiamo cookie tecnici necessari per far funzionare il carrello e, solo con il tuo consenso, cookie di preferenza, analitici e marketing per migliorare la tua esperienza su Selfiko Italia."
       }
     ]
   },

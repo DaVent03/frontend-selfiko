@@ -9,106 +9,130 @@
  */
 {
   "sections": {
-    "ky_hero_editorial": {
-      "type": "ky-hero-editorial",
-      "settings": {
-        "bundled_hero_layout": "hero-loop",
-        "bundled_video_1": "social-3",
-        "video_2": "shopify://files/videos/IMG_3475.MP4",
-        "bundled_video_2": "social-5",
-        "video_3": "shopify://files/videos/2E403FB3-76D3-4826-AEDA-52E1F739E16A.MP4",
-        "bundled_video_3": "social-2",
-        "bundled_video_mobile": "hero-loop",
-        "use_bundled_video": true,
-        "eyebrow": "",
-        "heading": "FILATI DA PAURA!",
-        "subheading": "Filati, accessori e kit per uncinetto e maglia. Tutto quello che ti serve per trasformare le tue idee in creazioni uniche!\nSpedizione 24-48 ore",
-        "cta_label": "Vai allo shop",
-        "cta_link": "shopify://collections/all",
-        "secondary_cta_label": "Scopri i kit",
-        "secondary_cta_link": "#ky-how-kits-work",
-        "show_craft_stamp": false,
-        "stamp_text": "KNIT YOUR SELF · SALÒ · FATTO A MANO ·",
-        "show_featured_card": false,
-        "featured_product": "lavergine",
-        "featured_label": "In evidenza"
-      }
-    },
-    "ky_gv_media_strip": {
-      "type": "ky-gv-media-strip",
+    "sf_hero_carousel": {
+      "type": "sf-hero-carousel",
       "blocks": {
-        "col_filati": {
-          "type": "column",
+        "slide_pengu": {
+          "type": "slide",
           "settings": {
-            "label": "Tutti i  nostri Filati",
-            "subtitle": "La Vergine merino, mohair e cotoni SELF",
-            "bundled_reel": "filati",
-            "collection": "self",
-            "link": ""
+            "bundled_image": "pengu",
+            "eyebrow": "Kit principianti",
+            "heading": "Pengu, il pinguino da lavorare punto dopo punto",
+            "subheading": "Filato tubolare che non si sfilaccia, anello magico già avviato e video guida passo-passo.",
+            "primary_label": "Scopri i kit",
+            "primary_link": "shopify://collections/all",
+            "secondary_label": "Crea il tuo Tris",
+            "secondary_link": "#sf-bundle-builder"
           }
         },
-        "col_fettucce": {
-          "type": "column",
+        "slide_froggo": {
+          "type": "slide",
           "settings": {
-            "label": "Filati per borse",
-            "subtitle": "Cordini e fettucce per borse all'uncinetto",
-            "bundled_reel": "fettucce",
-            "collection": "",
-            "link": ""
+            "bundled_image": "froggo",
+            "eyebrow": "Il preferito dei principianti",
+            "heading": "Froggo, il ranocchio pronto in un pomeriggio",
+            "subheading": "Tutto incluso nella busta: filato guidato, imbottitura, uncinetto e video tutorial per destrorsi e mancini.",
+            "primary_label": "Scopri i kit",
+            "primary_link": "shopify://collections/all",
+            "secondary_label": "Crea il tuo Tris",
+            "secondary_link": "#sf-bundle-builder"
           }
         },
-        "col_kit": {
-          "type": "column",
+        "slide_bunnyko": {
+          "type": "slide",
           "settings": {
-            "label": "Kit Completi",
-            "subtitle": "Filato, accessori e video tutorial passo-passo",
-            "video": "shopify://files/videos/IMG_4887.MOV",
-            "bundled_reel": "kit",
-            "collection": "kit-borse",
-            "link": ""
+            "bundled_image": "bunnyko",
+            "eyebrow": "Idea regalo creativa",
+            "heading": "Bunnyko, morbido da creare anche da zero",
+            "subheading": "Punti chiari e facili da contare, video lezioni brevi e assistenza diretta su WhatsApp.",
+            "primary_label": "Scopri i kit",
+            "primary_link": "shopify://collections/all",
+            "secondary_label": "Crea il tuo Tris",
+            "secondary_link": "#sf-bundle-builder"
           }
         },
-        "col_amigurumi": {
-          "type": "column",
+        "slide_capybaby": {
+          "type": "slide",
           "settings": {
-            "label": "Accessori",
-            "subtitle": "Tutti gli accessori di cui hai bisogno",
-            "video": "shopify://files/videos/IMG_4890.MOV",
-            "bundled_reel": "amigurumi",
-            "collection": "",
-            "link": ""
+            "bundled_image": "capybaby",
+            "eyebrow": "Collezione Selfiko",
+            "heading": "Capybaby, il compagno rilassante all'uncinetto",
+            "subheading": "Spedizione tracciata dall'Italia e video tutorial sempre inclusi per lavorare al tuo ritmo.",
+            "primary_label": "Scopri i kit",
+            "primary_link": "shopify://collections/all",
+            "secondary_label": "Crea il tuo Tris",
+            "secondary_link": "#sf-bundle-builder"
           }
         }
       },
       "block_order": [
-        "col_filati",
-        "col_fettucce",
-        "col_kit",
-        "col_amigurumi"
+        "slide_pengu",
+        "slide_froggo",
+        "slide_bunnyko",
+        "slide_capybaby"
       ],
       "settings": {
-        "eyebrow": "",
-        "heading": "",
-        "accessibility_label": "Categorie in evidenza Knit your SELF",
-        "padding-block-start": 56,
-        "padding-block-end": 48
+        "aria_label": "Kit amigurumi in evidenza Selfiko",
+        "autoplay": true,
+        "autoplay_speed": 6
+      }
+    },
+    "sf_trust_strip": {
+      "type": "sf-trust-strip",
+      "blocks": {
+        "trust_shipping": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Spedizione gratuita da {shipping_threshold}",
+            "fallback_title": "Spedizione tracciata dall'Italia",
+            "text": "Ordini preparati e spediti dal magazzino di Salò (BS) verso Italia ed Europa."
+          }
+        },
+        "trust_kit": {
+          "type": "item",
+          "settings": {
+            "icon": "gift",
+            "title": "{gift_label} in omaggio da {gift_threshold}",
+            "fallback_title": "Tutto incluso nella busta",
+            "text": "Si attiva automaticamente nel carrello al raggiungimento della soglia.",
+            "fallback_text": "Filato tubolare guidato, anello magico già avviato, uncinetto, imbottitura e video guida."
+          }
+        },
+        "trust_returns": {
+          "type": "item",
+          "settings": {
+            "icon": "shield",
+            "title": "Recesso legale entro 14 giorni",
+            "text": "Diritto di recesso di 14 giorni dalla consegna sui kit integri nella confezione originale."
+          }
+        },
+        "trust_whatsapp": {
+          "type": "item",
+          "settings": {
+            "icon": "whatsapp",
+            "title": "Supporto diretto su WhatsApp",
+            "text": "Risposte su punti, passaggi video e spedizioni in italiano e inglese."
+          }
+        }
+      },
+      "block_order": [
+        "trust_shipping",
+        "trust_kit",
+        "trust_returns",
+        "trust_whatsapp"
+      ],
+      "settings": {
+        "aria_label": "Garanzie e servizi Selfiko"
       }
     },
     "ky_gv_bestsellers": {
       "type": "ky-gv-carousel",
       "settings": {
-        "index_label": "Best seller",
+        "index_label": "In catalogo",
         "heading": "I più amati",
         "view_all_label": "Vedi tutto",
-        "products": [
-          "lavergine",
-          "pizze-in-velluto-a-i-2026",
-          "campiglio",
-          "winter-sequin",
-          "lollipop",
-          "crystal",
-          "kitten-velvet-velluto"
-        ],
+        "products": [],
         "collection": "",
         "view_all_url": "",
         "image_ratio": "1 / 1",
@@ -117,8 +141,27 @@
         "fallback_offset": 0,
         "products_limit": 8,
         "show_discount_badge": true,
-        "padding-block-start": 28,
-        "padding-block-end": 40
+        "padding-block-start": 48,
+        "padding-block-end": 48
+      }
+    },
+    "sf_bundle_builder": {
+      "type": "sf-bundle-builder",
+      "settings": {
+        "eyebrow": "Bundle Tris",
+        "heading": "Crea il tuo Tris: scegli 3 kit",
+        "subheading": "Tocca i personaggi che preferisci, anche in più copie dello stesso kit.",
+        "collection": "",
+        "bundle_size": 3,
+        "bundle_price": 0,
+        "products_limit": 8,
+        "price_label": "Prezzo Tris",
+        "count_label": "Totale Tris",
+        "cta_label": "Aggiungi il Tris al carrello",
+        "pending_label": "Scegli ancora {n} kit",
+        "clear_label": "Azzera",
+        "padding-block-start": 48,
+        "padding-block-end": 48
       }
     },
     "ky_how_kits_work": {
@@ -129,13 +172,10 @@
           "settings": {
             "icon": "yarn",
             "media_type": "image",
-            "video": "shopify://files/videos/IMG_4887.MOV",
-            "video_controls": false,
-            "image": "shopify://shop_images/4BE557F2-C5B6-4F37-9BDC-6F49DF2A3A15.png",
-            "bundled_media": "filati",
-            "caption": "Filati SELF e minuteria coordinata già dosati",
-            "title": "Scegli il progetto e il colore",
-            "description": "Ogni kit include la quantità esatta di filati SELF e minuteria coordinata, così non resti mai a metà lavoro."
+            "bundled_media": "amigurumi",
+            "caption": "Filato guidato e accessori già dosati in ogni kit",
+            "title": "Scegli il tuo kit amigurumi",
+            "description": "Ogni kit include il filato guidato, gli accessori coordinati e tutto il necessario per completare il personaggio."
           }
         },
         "step_2": {
@@ -143,26 +183,21 @@
           "settings": {
             "icon": "parcel",
             "media_type": "image",
-            "video": "shopify://files/videos/IMG_2462.MOV",
-            "video_controls": false,
-            "image": "shopify://shop_images/Immagine.png",
             "bundled_media": "studio",
-            "caption": "",
-            "title": "Ricevi tutto il materiale necessario direttamente a casa",
-            "description": "Prepariamo il tuo pacco a mano a Salò con spedizione tracciata in 24/48h."
+            "caption": "Spedizione tracciata dal magazzino di Salò (BS)",
+            "title": "Ricevi tutto pronto dall'Italia",
+            "description": "Prepariamo il tuo ordine dal magazzino italiano di Gugoltex Group S.r.l. con spedizione tracciata verso Italia ed Europa."
           }
         },
         "step_3": {
           "type": "step",
           "settings": {
             "icon": "video",
-            "media_type": "video",
-            "video": "shopify://files/videos/IMG_4818.MOV",
-            "video_controls": false,
+            "media_type": "image",
             "bundled_media": "kit",
-            "caption": "Video tutorial passo-passo abbinati a ogni kit",
+            "caption": "Video tutorial passo-passo in italiano",
             "title": "Segui il video tutorial passo-passo",
-            "description": "Segui il video abbinato al kit e, se hai dubbi su un punto, scrivici su WhatsApp."
+            "description": "Accedi al portale tutorial per lavorare al tuo ritmo e, se hai dubbi su un punto, scrivici su WhatsApp."
           }
         }
       },
@@ -173,12 +208,12 @@
       ],
       "settings": {
         "eyebrow": "In 3 passaggi",
-        "heading": "Come funzionano i nostri kit",
-        "subheading": "Filati SELF nella quantità giusta, accessori e video tutorial per seguire ogni passaggio.",
+        "heading": "Come funzionano i kit Selfiko",
+        "subheading": "Filato guidato nella quantità corretta, accessori inclusi e video tutorial passo-passo per iniziare anche da zero.",
         "cta_label": "Esplora tutti i kit",
         "cta_link": "",
-        "support_label": "Dubbi su filato o difficoltà? Scrivici su WhatsApp",
-        "support_link": "https://wa.me/390365517097",
+        "support_label": "Hai dubbi su un kit? Scrivici su WhatsApp",
+        "support_link": "",
         "padding-block-start": 64,
         "padding-block-end": 64
       }
@@ -186,7 +221,7 @@
     "ky_gv_kits": {
       "type": "ky-gv-carousel",
       "settings": {
-        "index_label": "Kit completi",
+        "index_label": "Kit e Video",
         "heading": "Kit con video tutorial",
         "view_all_label": "Vedi i kit",
         "products": [],
@@ -195,260 +230,76 @@
         "image_ratio": "1 / 1",
         "image_fit": "contain",
         "filter_tag": "kit",
-        "fallback_offset": 0,
+        "fallback_offset": 4,
         "products_limit": 8,
         "show_discount_badge": true,
-        "padding-block-start": 36,
-        "padding-block-end": 28
-      }
-    },
-    "ky_shop_the_look": {
-      "type": "ky-shop-the-look",
-      "blocks": {
-        "spot_cordino": {
-          "type": "hotspot",
-          "settings": {
-            "product": "lycrea-fettuccia-soft",
-            "variant_match": "",
-            "quantity": 1,
-            "role_label": "Filato principale",
-            "fallback_title": "Star Lurex SELF",
-            "fallback_price": "€8,99",
-            "fallback_url": "shopify://collections/all",
-            "note": "Fettuccia morbida ed elastica per una trama piena, gonfia e ben strutturata su corpo e manico.",
-            "x_pos": 36,
-            "y_pos": 58
-          }
-        },
-        "spot_borsa": {
-          "type": "hotspot",
-          "settings": {
-            "product": "anello-per-tracolla",
-            "variant_match": "",
-            "quantity": 2,
-            "role_label": "Aggancio tracolla",
-            "fallback_title": "02 · ANELLO PER TRACOLLA",
-            "fallback_price": "€4,80",
-            "fallback_url": "shopify://collections/all",
-            "note": "Anelli metallici apribili per fissare la catena ai lati della borsa in un attimo.",
-            "x_pos": 44,
-            "y_pos": 34
-          }
-        },
-        "spot_catena": {
-          "type": "hotspot",
-          "settings": {
-            "product": "catena-per-borsa",
-            "variant_match": "",
-            "quantity": 1,
-            "role_label": "Tracolla metallica",
-            "fallback_title": "03 · TRACOLLA CATENA",
-            "fallback_price": "€23,70",
-            "fallback_url": "shopify://collections/all",
-            "note": "Catena con moschettoni integrati per indossare la borsetta a spalla o a tracolla.",
-            "x_pos": 64,
-            "y_pos": 46
-          }
-        }
-      },
-      "block_order": [
-        "spot_cordino",
-        "spot_borsa",
-        "spot_catena"
-      ],
-      "settings": {
-        "image": "shopify://shop_images/IMG_4882.jpg",
-        "image_position": "50% 85%",
-        "image_ratio": "4 / 5",
-        "credit": "",
-        "eyebrow": "Materiali del progetto",
-        "heading": "Ricrea questa mini bag all'uncinetto",
-        "subheading": "Tocca i punti sulla foto per vedere i materiali usati oppure aggiungi tutto al carrello.",
-        "bundle_cta_label": "Aggiungi tutto l'occorrente",
-        "padding-block-start": 32,
-        "padding-block-end": 56
+        "padding-block-start": 48,
+        "padding-block-end": 48
       }
     },
     "ky_story_salo": {
       "type": "ky-story-salo",
-      "settings": {
-        "image": "shopify://shop_images/IMG_0192_1.jpg",
-        "image_caption": "Veronica e Martina di Knit your SELF a Salò",
-        "eyebrow": "Salò, Lago di Garda",
-        "heading": "Veronica, Martina e la nostra merceria a Salò",
-        "body": "<p>A Salò, sul Lago di Garda, selezioniamo lane, cotoni e fettucce insieme all'azienda tessile di famiglia, Gugoltex Group.</p><p>Prepariamo ogni pacco a mano, profumato prima della spedizione, e ti seguiamo con video tutorial e consigli su WhatsApp.</p>",
-        "signature": "Veronica & Martina — Salò, Lago di Garda · Gugoltex Group",
-        "primary_cta_label": "Scopri i filati SELF",
-        "primary_cta_link": "",
-        "secondary_cta_label": "Contattaci",
-        "secondary_cta_link": "shopify://pages/contact",
-        "padding-block-start": 0,
-        "padding-block-end": 0
-      }
-    },
-    "ky_social_community": {
-      "type": "ky-social-community",
       "blocks": {
-        "social_1": {
-          "type": "post",
+        "fact_1": {
+          "type": "highlight",
           "settings": {
-            "bundled_video": "reel-fettucce",
-            "badge": "Borse in fettuccia",
-            "creator_handle": "",
-            "caption": "Fettucce e cordini lavorati a mano: leggeri e resistenti.",
-            "post_url": "https://www.instagram.com/knit_your_self/",
-            "product": "pizze-similpelle"
+            "label": "Distribuzione UE",
+            "value": "Gugoltex Group S.r.l."
           }
         },
-        "social_2": {
-          "type": "post",
+        "fact_2": {
+          "type": "highlight",
           "settings": {
-            "bundled_video": "social-2",
-            "badge": "Borsa Amy · 18.6K",
-            "creator_handle": "@frainodi.crochet",
-            "caption": "Borsa AMY passo passo lavorata dal vivo con i nostri filati.",
-            "post_url": "https://www.instagram.com/frainodi.crochet/reel/Df1IT-8Ru0X/",
-            "product": "pizze-in-velluto-a-i-2026"
+            "label": "Logistica",
+            "value": "Salò (BS) · Italia"
           }
         },
-        "social_3": {
-          "type": "post",
+        "fact_3": {
+          "type": "highlight",
           "settings": {
-            "bundled_video": "social-3",
-            "badge": "Mega ordine",
-            "creator_handle": "",
-            "caption": "Una montagna di colori, gomitoli SELF e spedizioni profumatissime.",
-            "post_url": "https://www.instagram.com/knit_your_self/reel/DeubWBzM7r_/",
-            "product": "campiglio"
-          }
-        },
-        "social_4": {
-          "type": "post",
-          "settings": {
-            "bundled_video": "social-4",
-            "badge": "Unboxing · 15.5K",
-            "creator_handle": "@vivace.crochet",
-            "caption": "Unboxing ciniglia e lana merino appena arrivati da Knit your SELF.",
-            "post_url": "https://www.instagram.com/vivace.crochet/reel/Df7tKReRI5G/",
-            "product": "lavergine"
-          }
-        },
-        "social_5": {
-          "type": "post",
-          "settings": {
-            "bundled_video": "social-5",
-            "badge": "Community · 6.3K",
-            "creator_handle": "@orsetto_crochet",
-            "caption": "Il Cotone abbinato al filato Flash: morbidezza e brillantezza.",
-            "post_url": "https://www.instagram.com/orsetto_crochet/reel/DgD2OWYNTbZ/",
-            "product": "cotton-drop"
-          }
-        },
-        "social_6": {
-          "type": "post",
-          "settings": {
-            "bundled_video": "none",
-            "badge": "Community",
-            "creator_handle": "@camycrochet_",
-            "caption": "Pouch bag in ciniglia realizzata da @camycrochet_.",
-            "post_url": "https://www.instagram.com/camycrochet_/p/DgCutZHDdTP/",
-            "product": "pizze-similpelle"
-          }
-        },
-        "social_7": {
-          "type": "post",
-          "settings": {
-            "bundled_video": "reel-kit",
-            "badge": "Tutorial · 412K",
-            "creator_handle": "@vivace.crochet",
-            "caption": "Tutorial berretto all'uncinetto con la nostra lana La Vergine.",
-            "post_url": "https://www.instagram.com/vivace.crochet/reel/DgCtrRoxrw4/",
-            "product": "lavergine"
+            "label": "Supporto",
+            "value": "Tutorial e WhatsApp"
           }
         }
       },
       "block_order": [
-        "social_1",
-        "social_2",
-        "social_3",
-        "social_4",
-        "social_5",
-        "social_6",
-        "social_7"
+        "fact_1",
+        "fact_2",
+        "fact_3"
       ],
       "settings": {
-        "handle": "@knit_your_self",
-        "stats_badge": "",
-        "heading": "I lavori della community",
-        "subheading": "Tutorial, backstage d'atelier e lavori reali della community @knit_your_self",
-        "instagram_url": "https://www.instagram.com/knit_your_self",
-        "tiktok_url": "https://www.tiktok.com/@knit.your.self",
-        "youtube_url": "https://youtube.com/@knityourself",
-        "padding-block-start": 56,
-        "padding-block-end": 56
+        "image_caption": "Selfiko Italia · Gugoltex Group S.r.l., Salò (BS)",
+        "eyebrow": "Selfiko Italia · Salò (BS)",
+        "heading": "Kit amigurumi pensati per chi inizia da zero",
+        "body": "<p>Selfiko Italia porta in Italia e in Europa i kit uncinetto completi con distribuzione ufficiale Gugoltex Group S.r.l. da Salò, sul Lago di Garda.</p><p>Ogni kit include filato guidato, accessori coordinati e video tutorial passo-passo in italiano, con assistenza diretta su WhatsApp e diritto di recesso legale di 14 giorni sui kit integri.</p>",
+        "signature": "Selfiko Italia — Distribuzione ufficiale Gugoltex Group S.r.l., Salò (BS)",
+        "primary_cta_label": "Scopri tutti i kit",
+        "primary_cta_link": "",
+        "secondary_cta_label": "Chi siamo",
+        "secondary_cta_link": "/pages/chi-siamo",
+        "padding-block-start": 0,
+        "padding-block-end": 0
       }
     },
     "ky_gv_newsletter": {
       "type": "ky-gv-newsletter",
       "settings": {
-        "heading": "Entra nel Knit Club",
-        "subheading": "Anteprime sui nuovi lotti colore, schemi gratuiti e video tutorial direttamente da Knit your SELF.",
+        "heading": "Resta aggiornato sui nuovi kit",
+        "subheading": "Nuovi personaggi, edizioni stagionali e tutorial direttamente da Selfiko Italia.",
         "placeholder": "La tua e-mail",
         "button_label": "Iscriviti",
-        "disclaimer": "Iscrivendoti accetti la nostra informativa sulla privacy. Niente spam, solo filati."
+        "disclaimer": "Iscrivendoti accetti la nostra informativa sulla privacy. Puoi disiscriverti in qualsiasi momento."
       }
-    },
-    "ky_gv_trust_bar": {
-      "type": "ky-gv-trust-bar",
-      "blocks": {
-        "trust_1": {
-          "type": "item",
-          "settings": {
-            "title": "Spedizione gratuita da 99€",
-            "text": "Consegna tracciata 24/48h in tutta Italia e in Europa."
-          }
-        },
-        "trust_2": {
-          "type": "item",
-          "settings": {
-            "title": "Partenza in giornata",
-            "text": "Gli ordini confermati entro le 11:30 partono il giorno stesso."
-          }
-        },
-        "trust_3": {
-          "type": "item",
-          "settings": {
-            "title": "Ordini profumatissimi",
-            "text": "Ogni pacco è preparato a mano a Salò e profumato con cura."
-          }
-        },
-        "trust_4": {
-          "type": "item",
-          "settings": {
-            "title": "Video tutorial e assistenza",
-            "text": "Kit passo-passo e consigli su filati o uncinetti via WhatsApp."
-          }
-        }
-      },
-      "block_order": [
-        "trust_1",
-        "trust_2",
-        "trust_3",
-        "trust_4"
-      ],
-      "settings": {}
     }
   },
   "order": [
-    "ky_hero_editorial",
-    "ky_gv_media_strip",
+    "sf_hero_carousel",
+    "sf_trust_strip",
     "ky_gv_bestsellers",
+    "sf_bundle_builder",
     "ky_how_kits_work",
     "ky_gv_kits",
-    "ky_shop_the_look",
     "ky_story_salo",
-    "ky_social_community",
-    "ky_gv_newsletter",
-    "ky_gv_trust_bar"
+    "ky_gv_newsletter"
   ]
 }

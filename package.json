@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node preview-server.mjs",
     "start": "node preview-server.mjs",
-    "build": "node --check preview-server.mjs && node --check assets/sf-hero-carousel.js",
-    "lint": "node --check preview-server.mjs && node --check assets/sf-hero-carousel.js"
+    "build": "node --check preview-server.mjs && node --check assets/ky-gv.js && node --check assets/ky-motion.js && node --check assets/ky-interactive.js && node --check assets/sf-hero-carousel.js && node --check assets/sf-bundle-builder.js && node preview-server.mjs --check",
+    "lint": "node --check preview-server.mjs && node --check assets/ky-gv.js && node --check assets/ky-motion.js && node --check assets/ky-interactive.js && node --check assets/sf-hero-carousel.js && node --check assets/sf-bundle-builder.js"
   },
   "dependencies": {
     "liquidjs": "^10.31.0"

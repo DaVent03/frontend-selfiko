@@ -14,10 +14,10 @@
     "header_announcements_9jGBFp": {
       "type": "header-announcements",
       "blocks": {
-        "announcement_BxgCk9": {
+        "announcement_shipping": {
           "type": "_announcement",
           "settings": {
-            "text": "Spedizione gratuita in Italia da 99€ · Ordini entro le 11:30 partono in giornata",
+            "text": "Spedizione gratuita da {shipping_threshold} € · Spedizione tracciata dall'Italia",
             "link": "shopify://collections/all",
             "font": "var(--font-body--family)",
             "font_size": "0.75rem",
@@ -28,10 +28,10 @@
           },
           "blocks": {}
         },
-        "announcement_scent": {
+        "announcement_kits": {
           "type": "_announcement",
           "settings": {
-            "text": "Ordini preparati a mano e profumati a Salò · Spedizione 24/48h",
+            "text": "Kit amigurumi completi per principianti · Filato guidato e video tutorial passo-passo",
             "link": "shopify://collections/all",
             "font": "var(--font-body--family)",
             "font_size": "0.75rem",
@@ -42,11 +42,11 @@
           },
           "blocks": {}
         },
-        "announcement_social": {
+        "announcement_support": {
           "type": "_announcement",
           "settings": {
-            "text": "Kit completi con video tutorial passo-passo · Scopri come funzionano",
-            "link": "/#ky-how-kits-work",
+            "text": "Assistenza diretta su WhatsApp · Distribuzione ufficiale Selfiko Italia",
+            "link": "/pages/contact",
             "font": "var(--font-body--family)",
             "font_size": "0.75rem",
             "weight": "500",
@@ -58,15 +58,15 @@
         }
       },
       "block_order": [
-        "announcement_BxgCk9",
-        "announcement_scent",
-        "announcement_social"
+        "announcement_kits",
+        "announcement_shipping",
+        "announcement_support"
       ],
       "name": "t:names.announcement_bar",
       "settings": {
         "speed": 6,
         "section_width": "full-width",
-        "background_color": "#353768",
+        "background_color": "#24232A",
         "divider_width": 0,
         "divider_color": "{{ settings.color_palette.color2 }}",
         "padding-block-start": 8,
@@ -120,7 +120,7 @@
         "show_search": true,
         "search_position": "right",
         "search_row": "top",
-        "show_country": false,
+        "show_country": true,
         "country_selector_style": false,
         "show_language": true,
         "localization_font": "body",
@@ -144,8 +144,8 @@
         "background_color_bottom": "",
         "text_color_bottom": "",
         "bubble_style": "custom",
-        "bubble_background_color": "#FF66C4",
-        "bubble_text_color": "#262852",
+        "bubble_background_color": "#FF914D",
+        "bubble_text_color": "#24232A",
         "enable_transparent_header_home": false,
         "home_inverse_logo": false,
         "text_color_transparent_home": "",

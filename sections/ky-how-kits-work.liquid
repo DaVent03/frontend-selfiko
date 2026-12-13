@@ -25,6 +25,9 @@
     endcapture
     assign kits_cta_url = resolved_kits_url | strip
   endif
+
+  assign wa_clean = settings.whatsapp_number | default: '390365517097' | remove: '+' | remove: ' ' | remove: '-'
+  assign wa_default_url = 'https://wa.me/' | append: wa_clean
 %}
 
 <section
@@ -121,8 +124,8 @@
           {%- else -%}
             <figure class="ky-kits-guide__slide is-active" data-ky-kit-slide="0" aria-hidden="false">
               <img
-                src="{{ 'ky-cat-filati.jpg' | asset_url }}"
-                alt="{{ section.settings.heading | default: 'Knit your SELF Salò' | escape }}"
+                src="{{ 'ky-cat-amigurumi.jpg' | asset_url }}"
+                alt="{{ section.settings.heading | default: 'Selfiko Italia' | escape }}"
                 width="720"
                 height="900"
                 loading="lazy"
@@ -208,7 +211,7 @@
 
             {%- if section.settings.support_label != blank -%}
               <a
-                href="{{ section.settings.support_link | default: 'https://wa.me/390365517097' }}"
+                href="{{ section.settings.support_link | default: wa_default_url }}"
                 {% if section.settings.support_link contains 'http' or section.settings.support_link == blank %}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -232,7 +235,7 @@
     padding-inline: clamp(1.25rem, 3.33vw, 3rem);
     background-color: var(--ky-cream, #FAF7F4);
     border-block: 1px solid var(--ky-border, #E7DFD8);
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232A);
   }
 
   .ky-kits-guide__inner {
@@ -264,7 +267,7 @@
     width: 100%;
     border-radius: var(--ky-radius-card, 12px);
     overflow: hidden;
-    background-color: var(--ky-lilac, #F4EFF8);
+    background-color: var(--ky-lilac, #FFF6EE);
   }
 
   .ky-kits-guide__slide {
@@ -299,7 +302,7 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
     line-height: 1.4;
-    color: rgb(53 55 104 / 0.72);
+    color: rgb(36 35 42 / 0.72);
   }
 
   .ky-kits-guide__caption {
@@ -311,7 +314,7 @@
     font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--ky-berry, #C92582);
+    color: var(--ky-berry, #B84D0E);
   }
 
   .ky-kits-guide__content {
@@ -333,7 +336,7 @@
     font-size: 0.8125rem;
     font-weight: 500;
     letter-spacing: 0.01em;
-    color: var(--ky-berry, #C92582);
+    color: var(--ky-berry, #B84D0E);
   }
 
   .ky-kits-guide__heading {
@@ -343,8 +346,8 @@
     font-size: clamp(1.9rem, 3.2vw, 2.75rem);
     line-height: 1.06;
     letter-spacing: -0.025em;
-    color: var(--ky-indigo, #353768);
-    max-width: 16ch;
+    color: var(--ky-indigo, #24232A);
+    max-width: 18ch;
   }
 
   .ky-kits-guide__subheading {
@@ -352,8 +355,8 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 1rem;
     line-height: 1.55;
-    color: rgb(38 40 82 / 0.8);
-    max-width: 46ch;
+    color: rgb(36 35 42 / 0.82);
+    max-width: 48ch;
   }
 
   .ky-kits-guide__list {
@@ -396,7 +399,7 @@
     inset-inline-start: 0;
     width: 100%;
     height: 2px;
-    background-color: var(--ky-berry, #C92582);
+    background-color: var(--ky-pink, #FF914D);
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform 0.35s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
@@ -411,7 +414,7 @@
   }
 
   .ky-kits-guide__row:focus-visible {
-    outline: 2px solid var(--ky-berry, #C92582);
+    outline: 2px solid var(--ky-berry, #B84D0E);
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -422,13 +425,13 @@
     font-size: 0.8125rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: rgb(53 55 104 / 0.45);
+    color: rgb(36 35 42 / 0.45);
     transition: color 0.2s ease;
   }
 
   .ky-kits-guide__row.is-active .ky-kits-guide__num,
   .ky-kits-guide__row:hover .ky-kits-guide__num {
-    color: var(--ky-berry, #C92582);
+    color: var(--ky-berry, #B84D0E);
   }
 
   .ky-kits-guide__copy {
@@ -443,40 +446,40 @@
     font-weight: 600;
     font-size: clamp(1.0625rem, 1.45vw, 1.25rem);
     line-height: 1.25;
-    color: rgb(53 55 104 / 0.72);
+    color: rgb(36 35 42 / 0.72);
     transition: color 0.2s ease;
   }
 
   .ky-kits-guide__row.is-active .ky-kits-guide__title,
   .ky-kits-guide__row:hover .ky-kits-guide__title {
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232A);
   }
 
   .ky-kits-guide__text {
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.9375rem;
     line-height: 1.55;
-    color: rgb(38 40 82 / 0.64);
+    color: rgb(36 35 42 / 0.66);
     max-width: 52ch;
     transition: color 0.2s ease;
   }
 
   .ky-kits-guide__row.is-active .ky-kits-guide__text,
   .ky-kits-guide__row:hover .ky-kits-guide__text {
-    color: rgb(38 40 82 / 0.9);
+    color: rgb(36 35 42 / 0.92);
   }
 
   .ky-kits-guide__arrow {
     padding-block-start: 0.15rem;
     font-size: 1rem;
     font-weight: 600;
-    color: rgb(53 55 104 / 0.32);
+    color: rgb(36 35 42 / 0.34);
     transition: transform 0.25s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), color 0.2s ease;
   }
 
   .ky-kits-guide__row.is-active .ky-kits-guide__arrow,
   .ky-kits-guide__row:hover .ky-kits-guide__arrow {
-    color: var(--ky-berry, #C92582);
+    color: var(--ky-berry, #B84D0E);
     transform: translateX(3px);
   }
 
@@ -496,8 +499,8 @@
     min-height: 44px;
     padding: 12px 24px;
     border-radius: 8px;
-    background-color: var(--ky-indigo, #353768);
-    border: 1.5px solid var(--ky-indigo, #353768);
+    background-color: var(--ky-indigo, #24232A);
+    border: 1.5px solid var(--ky-indigo, #24232A);
     color: #ffffff;
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.9375rem;
@@ -507,9 +510,9 @@
   }
 
   .ky-kits-guide__cta:hover {
-    background-color: var(--ky-pink, #FF66C4);
-    border-color: var(--ky-pink, #FF66C4);
-    color: var(--ky-indigo-deep, #262852);
+    background-color: var(--ky-pink, #FF914D);
+    border-color: var(--ky-pink, #FF914D);
+    color: var(--ky-indigo, #24232A);
   }
 
   .ky-kits-guide__cta:active {
@@ -523,22 +526,22 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.90625rem;
     font-weight: 500;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232A);
     text-decoration: underline;
     text-underline-offset: 4px;
     text-decoration-thickness: 1.5px;
-    text-decoration-color: rgb(201 37 130 / 0.45);
+    text-decoration-color: rgb(184 77 14 / 0.45);
     transition: color 0.2s ease, text-decoration-color 0.2s ease;
   }
 
   .ky-kits-guide__support:hover {
-    color: var(--ky-berry, #C92582);
-    text-decoration-color: var(--ky-berry, #C92582);
+    color: var(--ky-berry, #B84D0E);
+    text-decoration-color: var(--ky-berry, #B84D0E);
   }
 
   .ky-kits-guide__cta:focus-visible,
   .ky-kits-guide__support:focus-visible {
-    outline: 2px solid var(--ky-berry, #C92582);
+    outline: 2px solid var(--ky-berry, #B84D0E);
     outline-offset: 3px;
   }
 
@@ -559,7 +562,7 @@
 
 {% schema %}
 {
-  "name": "Come funzionano i Kit KY",
+  "name": "Come funzionano i Kit Selfiko",
   "tag": "section",
   "max_blocks": 4,
   "disabled_on": {
@@ -570,25 +573,25 @@
       "type": "text",
       "id": "eyebrow",
       "label": "Eyebrow",
-      "default": "Zero stress"
+      "default": "In 3 passaggi"
     },
     {
       "type": "text",
       "id": "heading",
       "label": "t:settings.heading",
-      "default": "Come funzionano i nostri kit"
+      "default": "Come funzionano i kit Selfiko"
     },
     {
       "type": "textarea",
       "id": "subheading",
       "label": "Subheading",
-      "default": "Tutto l'occorrente già dosato con i nostri filati SELF e video tutorial reali per lavorare passo dopo passo."
+      "default": "Tutto l'occorrente già dosato, accessori inclusi e video tutorial guidati in italiano per partire anche da zero."
     },
     {
       "type": "text",
       "id": "cta_label",
       "label": "Etichetta pulsante",
-      "default": "Vedi tutti i kit"
+      "default": "Esplora tutti i kit"
     },
     {
       "type": "url",
@@ -599,7 +602,7 @@
       "type": "text",
       "id": "support_label",
       "label": "Testo supporto WhatsApp (opzionale)",
-      "default": "Dubbi su filato o difficoltà? Scrivici su WhatsApp"
+      "default": "Hai dubbi su un kit? Scrivici su WhatsApp"
     },
     {
       "type": "url",
@@ -642,7 +645,7 @@
           "label": "Icona (legacy)",
           "options": [
             { "value": "yarn", "label": "Gomitolo" },
-            { "value": "parcel", "label": "Pacco Salò" },
+            { "value": "parcel", "label": "Spedizione" },
             { "value": "video", "label": "Video tutorial" },
             { "value": "whatsapp", "label": "Assistenza WhatsApp" }
           ],
@@ -683,13 +686,13 @@
           "label": "Foto studio predefinita",
           "visible_if": "{{ block.settings.media_type == 'image' }}",
           "options": [
-            { "value": "filati", "label": "Filati e colori SELF" },
-            { "value": "studio", "label": "Unboxing pacco Salò" },
-            { "value": "kit", "label": "Kit e video tutorial" },
-            { "value": "fettucce", "label": "Fettucce e borse" },
-            { "value": "amigurumi", "label": "Cotoni e ciniglia" }
+            { "value": "amigurumi", "label": "Kit amigurumi" },
+            { "value": "kit", "label": "Video tutorial" },
+            { "value": "studio", "label": "Confezione" },
+            { "value": "filati", "label": "Filati" },
+            { "value": "fettucce", "label": "Accessori" }
           ],
-          "default": "filati"
+          "default": "amigurumi"
         },
         {
           "type": "text",
@@ -700,35 +703,35 @@
           "type": "text",
           "id": "title",
           "label": "Titolo passaggio",
-          "default": "Scegli il progetto e il colore"
+          "default": "Scegli il tuo personaggio"
         },
         {
           "type": "textarea",
           "id": "description",
           "label": "Descrizione",
-          "default": "Trovi già indicate le quantità esatte di filato e gli accessori abbinati senza dover fare conti."
+          "default": "Ogni kit contiene filato guidato nella quantità corretta, accessori coordinati e tutto il necessario per iniziare."
         }
       ]
     }
   ],
   "presets": [
     {
-      "name": "Come funzionano i Kit KY",
+      "name": "Come funzionano i Kit Selfiko",
       "blocks": [
         {
           "type": "step",
           "settings": {
-            "bundled_media": "filati",
-            "title": "Scegli il progetto e il colore",
-            "description": "Ogni kit include la quantità esatta di filati SELF e minuteria coordinata, così non resti mai a metà lavoro."
+            "bundled_media": "amigurumi",
+            "title": "Scegli il tuo kit amigurumi",
+            "description": "Ogni kit include filato guidato facile da lavorare, imbottitura, accessori coordinati e istruzioni chiare."
           }
         },
         {
           "type": "step",
           "settings": {
             "bundled_media": "studio",
-            "title": "Ricevi tutto pronto da Salò",
-            "description": "Prepariamo il tuo pacco a mano a Salò con spedizione tracciata in 24/48h."
+            "title": "Spedizione tracciata dall'Italia",
+            "description": "Prepariamo il tuo ordine dal nostro magazzino italiano di Salò con corriere tracciato verso Italia ed Europa."
           }
         },
         {
@@ -736,7 +739,7 @@
           "settings": {
             "bundled_media": "kit",
             "title": "Segui il video tutorial passo-passo",
-            "description": "Segui il video abbinato al kit e, se hai dubbi su un punto, scrivici su WhatsApp."
+            "description": "Accedi al portale tutorial per seguire ogni punto al tuo ritmo, con supporto diretto via WhatsApp se hai un dubbio."
           }
         }
       ]

@@ -424,41 +424,46 @@
                 endif
 
                 assign specs_text = ''
+                assign spec_livello = product.metafields.custom.livello.value | default: product.metafields.custom.livello
+                assign spec_tempo = product.metafields.custom.tempo_stimato.value | default: product.metafields.custom.tempo_stimato
+                assign spec_eta = product.metafields.custom.eta_consigliata.value | default: product.metafields.custom.eta_consigliata
                 assign spec_peso = product.metafields.custom.peso.value | default: product.metafields.custom.peso
                 assign spec_metraggio = product.metafields.custom.metraggio.value | default: product.metafields.custom.metraggio
                 assign spec_ferri = product.metafields.custom.ferri.value | default: product.metafields.custom.ferri
                 assign spec_uncinetto = product.metafields.custom.uncinetto.value | default: product.metafields.custom.uncinetto
                 assign spec_comp = product.metafields.custom.composizione.value | default: product.metafields.custom.composizione
 
-                if spec_peso != blank
-                  assign specs_text = specs_text | append: spec_peso | append: ' · '
+                if spec_livello != blank
+                  assign specs_text = specs_text | append: spec_livello | append: ' · '
                 endif
-                if spec_metraggio != blank
-                  assign specs_text = specs_text | append: spec_metraggio | append: ' · '
+                if spec_tempo != blank
+                  assign specs_text = specs_text | append: spec_tempo | append: ' · '
                 endif
-                if spec_ferri != blank
-                  assign specs_text = specs_text | append: spec_ferri | append: ' · '
-                elsif spec_uncinetto != blank
-                  assign specs_text = specs_text | append: spec_uncinetto | append: ' · '
+                if spec_eta != blank
+                  assign specs_text = specs_text | append: spec_eta | append: ' · '
                 endif
-                if spec_comp != blank
-                  assign specs_text = specs_text | append: spec_comp | append: ' · '
+
+                if specs_text == ''
+                  if spec_peso != blank
+                    assign specs_text = specs_text | append: spec_peso | append: ' · '
+                  endif
+                  if spec_metraggio != blank
+                    assign specs_text = specs_text | append: spec_metraggio | append: ' · '
+                  endif
+                  if spec_uncinetto != blank
+                    assign specs_text = specs_text | append: spec_uncinetto | append: ' · '
+                  elsif spec_ferri != blank
+                    assign specs_text = specs_text | append: spec_ferri | append: ' · '
+                  endif
+                  if spec_comp != blank
+                    assign specs_text = specs_text | append: spec_comp | append: ' · '
+                  endif
                 endif
 
                 if specs_text != ''
                   assign specs_text = specs_text | remove_last: ' · '
                 elsif product.type != blank
-                  assign p_type_down = product.type | downcase
-                  assign p_title_down = product.title | downcase
-                  if p_type_down contains 'bors' and p_title_down contains 'scialle' or p_title_down contains 'magl' or p_title_down contains 'top' or p_title_down contains 'berrett' or p_title_down contains 'cappell' or p_title_down contains 'cardigan'
-                    unless p_title_down contains 'bors' or p_title_down contains 'bag' or p_title_down contains 'pochette'
-                      assign specs_text = 'ky.badge_kit_video' | t
-                    else
-                      assign specs_text = product.type
-                    endunless
-                  else
-                    assign specs_text = product.type
-                  endif
+                  assign specs_text = product.type
                   if product.variants.size > 1
                     assign colors_label = 'ky.colors_count' | t: count: product.variants.size
                     assign specs_text = specs_text | append: ' · ' | append: colors_label
@@ -797,7 +802,6 @@
                 <div class="ky-gv-card__info">
                   <div class="ky-gv-card__row">
                     <span class="ky-gv-card__title">{{ 'ky.placeholder_yarn_title' | t }}</span>
-                    <div class="ky-gv-card__price"><span>&euro;24,00</span></div>
                   </div>
                 </div>
               </div>
@@ -848,7 +852,7 @@
     width: 100%;
     padding-inline: clamp(1.25rem, 3.33vw, 3rem);
     background-color: var(--ky-cream, #FAF7F4);
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232A);
   }
 
   .ky-gv-carousel-section__inner {
@@ -877,8 +881,7 @@
     font-size: 0.8125rem;
     font-weight: 500;
     letter-spacing: 0.01em;
-    color: var(--ky-indigo, #353768);
-    opacity: 0.72;
+    color: var(--ky-berry, #B84D0E);
   }
 
   .ky-gv-carousel-section__heading {
@@ -889,7 +892,7 @@
     line-height: 1.1;
     letter-spacing: -0.02em;
     text-transform: none;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232A);
   }
 
   .ky-gv-carousel-section__cta {
@@ -898,9 +901,9 @@
     justify-content: center;
     padding: 12px 24px;
     border-radius: 8px;
-    border: 1.5px solid var(--ky-indigo, #353768);
+    border: 1.5px solid var(--ky-indigo, #24232A);
     background-color: transparent;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232A);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.875rem;
     font-weight: 500;
@@ -911,7 +914,7 @@
   }
 
   .ky-gv-carousel-section__cta:hover {
-    background-color: var(--ky-indigo, #353768);
+    background-color: var(--ky-indigo, #24232A);
     color: #ffffff;
   }
 
@@ -920,7 +923,7 @@
   }
 
   .ky-gv-carousel-section__cta:focus-visible {
-    outline: 2px solid var(--ky-berry, #C92582);
+    outline: 2px solid var(--ky-berry, #B84D0E);
     outline-offset: 2px;
   }
 
@@ -976,8 +979,8 @@
   }
 
   .ky-gv-card:hover {
-    border-color: rgb(53 55 104 / 0.24);
-    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.08));
+    border-color: rgb(36 35 42 / 0.24);
+    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(24 23 29 / 0.08));
   }
 
   .ky-gv-card__media {
@@ -1003,7 +1006,7 @@
   }
 
   .ky-gv-card__link:focus-visible {
-    outline: 2px solid var(--ky-pink, #FF66C4);
+    outline: 2px solid var(--ky-pink, #FF914D);
     outline-offset: -2px;
   }
 
@@ -1015,11 +1018,11 @@
     display: inline-block;
     padding: 4px 8px;
     border-radius: 6px;
-    background-color: var(--ky-pink, #FF66C4);
-    color: var(--ky-indigo-deep, #262852);
+    background-color: var(--ky-pink, #FF914D);
+    color: var(--ky-indigo, #24232A);
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.1;
     letter-spacing: 0.01em;
     font-variant-numeric: tabular-nums;
@@ -1111,7 +1114,7 @@
     padding: 0 16px;
     border-radius: 8px;
     border: 0;
-    background: var(--ky-indigo, #353768);
+    background: var(--ky-indigo, #24232A);
     color: #ffffff;
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
@@ -1133,8 +1136,8 @@
     width: 100%;
     padding: 0 16px;
     scale: 1;
-    background: var(--ky-pink, #FF66C4);
-    color: var(--ky-indigo-deep, #262852);
+    background: var(--ky-pink, #FF914D);
+    color: var(--ky-indigo, #24232A);
   }
 
   .ky-gv-card__quick-add button.quick-add__button:active:not(:disabled) {
@@ -1153,7 +1156,7 @@
 
   .ky-gv-card__quick-add button.quick-add__button[data-added='true'] {
     width: 100%;
-    background: var(--ky-indigo, #353768);
+    background: var(--ky-indigo, #24232A);
     color: transparent;
   }
 
@@ -1182,7 +1185,7 @@
       border-radius: 9999px;
       font-size: 0;
       gap: 0;
-      box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.14));
+      box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(24 23 29 / 0.14));
     }
 
     .ky-gv-card__quick-add .add-to-cart-text {
@@ -1230,14 +1233,14 @@
     font-size: 0.9rem;
     font-weight: 600;
     line-height: 1.3;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232A);
     text-decoration: none;
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
   .ky-gv-card__title:hover {
-    color: var(--ky-berry, #C92582);
+    color: var(--ky-berry, #B84D0E);
   }
 
   .ky-gv-card__price {
@@ -1249,12 +1252,12 @@
     font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.35;
-    color: var(--ky-indigo, #353768);
+    color: var(--ky-indigo, #24232A);
     font-variant-numeric: tabular-nums;
   }
 
   .ky-gv-card__compare {
-    color: rgb(53 55 104 / 0.45);
+    color: rgb(36 35 42 / 0.45);
     font-weight: 400;
   }
 
@@ -1262,7 +1265,7 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.6875rem;
     line-height: 1.35;
-    color: rgb(53 55 104 / 0.62);
+    color: rgb(36 35 42 / 0.65);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     overflow: hidden;
@@ -1291,7 +1294,7 @@
     height: 22px;
     padding: 0;
     border-radius: 9999px;
-    border: 1px solid rgb(53 55 104 / 0.25);
+    border: 1px solid rgb(36 35 42 / 0.25);
     cursor: pointer;
     flex-shrink: 0;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -1300,11 +1303,11 @@
   .ky-gv-card__swatch:hover,
   .ky-gv-card__swatch[aria-pressed='true'],
   .ky-gv-card__swatch.is-active {
-    box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--ky-indigo, #353768);
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--ky-indigo, #24232A);
   }
 
   .ky-gv-card__swatch:focus-visible {
-    outline: 2px solid var(--ky-pink, #FF66C4);
+    outline: 2px solid var(--ky-pink, #FF914D);
     outline-offset: 2px;
   }
 
@@ -1313,7 +1316,7 @@
     font-size: 0.75rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
-    color: rgb(53 55 104 / 0.65);
+    color: rgb(36 35 42 / 0.65);
     padding-inline-start: 4px;
   }
 
@@ -1326,27 +1329,38 @@
     height: 44px;
     border-radius: 9999px;
     border: 1px solid var(--ky-border, #E7DFD8);
-    background-color: rgb(250 247 244 / 0.94);
-    color: var(--ky-indigo, #353768);
+    background-color: rgb(250 247 244 / 0.96);
+    color: var(--ky-indigo, #24232A);
     display: none;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     opacity: 0;
-    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(38 40 82 / 0.1));
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: var(--ky-shadow-sm, 0 1px 2px rgb(24 23 29 / 0.1));
+    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
   }
 
   @media screen and (min-width: 750px) {
     .ky-gv-carousel__arrow {
       display: inline-flex;
-      opacity: 0.6;
+      opacity: 0.85;
     }
 
     .ky-gv-carousel__viewport:hover .ky-gv-carousel__arrow:not(:disabled),
     .ky-gv-carousel__arrow:focus-visible:not(:disabled) {
       opacity: 1;
     }
+  }
+
+  .ky-gv-carousel__arrow:hover:not(:disabled) {
+    background-color: var(--ky-pink, #FF914D);
+    border-color: var(--ky-pink, #FF914D);
+    color: var(--ky-indigo, #24232A);
+  }
+
+  .ky-gv-carousel__arrow:focus-visible {
+    outline: 2px solid var(--ky-berry, #B84D0E);
+    outline-offset: 2px;
   }
 
   .ky-gv-carousel__arrow--prev {
@@ -1371,7 +1385,7 @@
     width: 180px;
     height: 3px;
     margin: 1.75rem auto 0;
-    background-color: rgb(53 55 104 / 0.14);
+    background-color: rgb(36 35 42 / 0.14);
     border-radius: 9999px;
     position: relative;
     overflow: hidden;
@@ -1382,7 +1396,7 @@
     height: 100%;
     width: 100%;
     border-radius: 9999px;
-    background-color: var(--ky-pink, #FF66C4);
+    background-color: var(--ky-pink, #FF914D);
     transform-origin: left center;
     transform: scaleX(var(--ky-progress, 0.35));
     transition: transform 0.15s ease-out;
@@ -1459,7 +1473,7 @@
       "id": "image_fit",
       "label": "Adattamento foto prodotto",
       "options": [
-        { "value": "contain", "label": "Intero centrato (consigliato per filati)" },
+        { "value": "contain", "label": "Intero centrato (consigliato per kit)" },
         { "value": "cover", "label": "Riempi cornice" }
       ],
       "default": "contain"
@@ -1520,7 +1534,7 @@
   ],
   "presets": [
     {
-      "name": "Carosello Editoriale KY"
+      "name": "Carosello Prodotti Selfiko"
     }
   ]
 }

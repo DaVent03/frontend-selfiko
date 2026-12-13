@@ -1,49 +1,78 @@
 {%- doc -%}
-  Renders an animated €99 free-shipping progress bar inside the cart drawer.
+  Renders a dynamic progress bar inside the cart drawer driven exclusively by Shopify theme
+  settings (`free_shipping_threshold` and optional `free_gift_threshold` + `free_gift_label`).
+  Renders nothing when no threshold greater than 0 is configured.
 
   @example
   {% render 'ky-cart-shipping-bar' %}
 {%- enddoc -%}
 
 {% liquid
-  assign threshold_eur = settings.free_shipping_threshold | default: 99 | plus: 0
-  assign threshold_cents = threshold_eur | times: 100
-  assign remaining_cents = threshold_cents | minus: cart.total_price
-  assign progress_pct = 100
-
-  if remaining_cents > 0 and threshold_cents > 0
-    assign progress_pct = cart.total_price | times: 100 | divided_by: threshold_cents
-    if cart.total_price > 0 and progress_pct < 6
-      assign progress_pct = 6
-    endif
-    if progress_pct > 99
-      assign progress_pct = 99
-    endif
+  assign shipping_eur = settings.free_shipping_threshold | default: 0 | plus: 0
+  assign gift_eur = settings.free_gift_threshold | default: 0 | plus: 0
+  assign gift_label = settings.free_gift_label | default: '' | strip
+  if gift_label == blank
+    assign gift_eur = 0
   endif
 
-  assign remaining_money = remaining_cents | money
+  assign has_bar = false
+  if shipping_eur > 0 or gift_eur > 0
+    assign has_bar = true
+  endif
+
+  if has_bar
+    assign shipping_cents = shipping_eur | times: 100
+    assign gift_cents = gift_eur | times: 100
+
+    assign max_cents = shipping_cents
+    if gift_cents > max_cents
+      assign max_cents = gift_cents
+    endif
+
+    assign progress_pct = 100
+    if max_cents > 0 and cart.total_price < max_cents
+      assign progress_pct = cart.total_price | times: 100 | divided_by: max_cents
+      if cart.total_price > 0 and progress_pct < 6
+        assign progress_pct = 6
+      endif
+      if progress_pct > 99
+        assign progress_pct = 99
+      endif
+    endif
+
+    assign shipping_remaining_cents = shipping_cents | minus: cart.total_price
+    assign gift_remaining_cents = gift_cents | minus: cart.total_price
+    assign shipping_remaining_money = shipping_remaining_cents | money
+    assign gift_remaining_money = gift_remaining_cents | money
+  endif
 %}
 
-<div class="ky-shipping-bar" role="region" aria-label="{{ 'ky.free_shipping_region_label' | t }}">
-  <p class="ky-shipping-bar__copy" role="status" aria-live="polite">
-    {%- if remaining_cents <= 0 -%}
-      {{ 'ky.free_shipping_unlocked' | t }}
-    {%- else -%}
-      {{ 'ky.free_shipping_remaining_html' | t: amount: remaining_money }}
-    {%- endif -%}
-  </p>
-  <div class="ky-shipping-bar__track" aria-hidden="true">
-    <span class="ky-shipping-bar__fill" style="width: {{ progress_pct }}%;"></span>
+{%- if has_bar -%}
+  <div class="ky-shipping-bar" role="region" aria-label="{{ 'ky.free_shipping_region_label' | t }}">
+    <p class="ky-shipping-bar__copy" role="status" aria-live="polite">
+      {%- if shipping_cents > 0 and shipping_remaining_cents > 0 -%}
+        {{ 'ky.free_shipping_remaining_html' | t: amount: shipping_remaining_money }}
+      {%- elsif gift_cents > 0 and gift_remaining_cents > 0 -%}
+        {{ 'ky.free_gift_remaining_html' | t: amount: gift_remaining_money, gift: gift_label }}
+      {%- elsif gift_cents > 0 and gift_remaining_cents <= 0 -%}
+        {{ 'ky.free_gift_unlocked' | t: gift: gift_label }}
+      {%- else -%}
+        {{ 'ky.free_shipping_unlocked' | t }}
+      {%- endif -%}
+    </p>
+    <div class="ky-shipping-bar__track" aria-hidden="true">
+      <span class="ky-shipping-bar__fill" style="width: {{ progress_pct }}%;"></span>
+    </div>
   </div>
-</div>
+{%- endif -%}
 
 {% stylesheet %}
   .ky-shipping-bar {
     padding: 12px 16px;
     margin-block-end: 8px;
     border-radius: var(--ky-radius-card, 12px);
-    background-color: var(--ky-lilac, #F4EFF8);
-    border: 1px solid var(--ky-border, #E7DFD8);
+    background-color: var(--sf-surface, #FFF6EE);
+    border: 1px solid var(--sf-border, #E7DFD8);
   }
 
   .ky-shipping-bar__copy {
@@ -51,21 +80,21 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.8125rem;
     line-height: 1.35;
-    color: var(--ky-indigo, #353768);
+    color: var(--sf-charcoal, #24232A);
   }
 
   .ky-shipping-bar__copy strong {
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--ky-berry, #C92582);
+    color: var(--sf-orange-dark, #B84D0E);
   }
 
   .ky-shipping-bar__track {
     width: 100%;
     height: 6px;
     border-radius: var(--ky-radius-pill, 9999px);
-    background-color: rgb(53 55 104 / 0.12);
+    background-color: rgb(36 35 42 / 0.12);
     overflow: hidden;
   }
 
@@ -73,7 +102,7 @@
     display: block;
     height: 100%;
     border-radius: var(--ky-radius-pill, 9999px);
-    background-color: var(--ky-indigo, #353768);
+    background-color: var(--sf-orange, #FF914D);
     transition: width 0.35s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
   }
 

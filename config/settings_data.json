@@ -10,9 +10,9 @@
 {
   "current": {
     "logo": "",
-    "logo_height": 56,
-    "logo_height_mobile": 42,
-    "favicon": "shopify://shop_images/knit_your.png",
+    "logo_height": 52,
+    "logo_height_mobile": 40,
+    "favicon": "",
     "page_text_color": "{{ settings.color_palette.foreground }}",
     "type_body_font": "dm_sans_n4",
     "type_subheading_font": "dm_sans_n5",
@@ -74,9 +74,12 @@
     "show_cart_note": true,
     "show_add_discount_code": true,
     "enable_free_shipping_bar": true,
-    "free_shipping_threshold": 99,
-    "enable_dye_lot_checkbox": true,
+    "free_shipping_threshold": 0,
+    "free_gift_threshold": 0,
+    "free_gift_label": "",
+    "enable_dye_lot_checkbox": false,
     "whatsapp_number": "390365517097",
+    "support_email": "info@gugoltex.com",
     "cart_thumbnail_border_radius": 8,
     "drawer_background_color": "{{ settings.color_palette.background }}",
     "drawer_text_color": "{{ settings.color_palette.foreground }}",
@@ -131,11 +134,11 @@
     },
     "color_palette": {
       "background": "#faf7f4",
-      "foreground": "#353768",
-      "color1": "#262852",
+      "foreground": "#24232a",
+      "color1": "#24232a",
       "color2": "#e7dfd8",
-      "color3": "#ff66c4",
-      "color4": "#f4eff8"
+      "color3": "#ff914d",
+      "color4": "#fff6ee"
     }
   },
   "presets": {

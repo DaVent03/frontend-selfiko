@@ -71,7 +71,7 @@
             "text_brand_manifesto": {
               "type": "text",
               "settings": {
-                "text": "<p>Merceria creativa online fondata da Veronica &amp; Martina a Salò (BS) · Gugoltex Group S.r.l. Filati morbidi, fettucce per borse e kit con video tutorial.<br>Tel. <a href=\"tel:+390365517097\">+39 0365 51 70 97</a> · <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a></p>",
+                "text": "<p>Selfiko Italia · Kit all'uncinetto amigurumi completi per principianti con video tutorial passo-passo. Distribuzione ufficiale Italia ed Europa a cura di Gugoltex Group S.r.l., Salò (BS).<br>Tel. <a href=\"tel:+390365517097\">+39 0365 51 70 97</a> · <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a></p>",
                 "width": "100%",
                 "max_width": "narrow",
                 "alignment": "left",
@@ -256,7 +256,7 @@
             "text_f9CFLH": {
               "type": "text",
               "settings": {
-                "text": "<p>Nuovi colori, schemi gratuiti e video tutorial via e-mail.</p>",
+                "text": "<p>Nuovi kit amigurumi, bundle e video tutorial via e-mail.</p>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -348,10 +348,10 @@
         "social_links_Ew63Kq": {
           "type": "social-links",
           "settings": {
-            "facebook_url": "https://www.facebook.com/1408894588963422",
-            "instagram_url": "https://www.instagram.com/knit_your_self",
-            "youtube_url": "https://youtube.com/@knityourself",
-            "tiktok_url": "https://www.tiktok.com/@knit.your.self",
+            "facebook_url": "",
+            "instagram_url": "",
+            "youtube_url": "",
+            "tiktok_url": "",
             "twitter_url": ""
           },
           "blocks": {}

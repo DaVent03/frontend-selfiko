@@ -12,9 +12,9 @@
     "ky_collection_hero": {
       "type": "ky-collection-hero",
       "settings": {
-        "eyebrow": "Catalogo · Knit your SELF",
-        "fallback_heading": "Tutti i Prodotti",
-        "fallback_description": "Filati, fettucce per borse e kit completi con video tutorial.",
+        "eyebrow": "Catalogo · Selfiko Italia",
+        "fallback_heading": "Tutti i prodotti",
+        "fallback_description": "Kit amigurumi completi per principianti con filato guidato, accessori inclusi e video tutorial passo-passo.",
         "show_quick_pills": true,
         "padding-block-start": 0,
         "padding-block-end": 0

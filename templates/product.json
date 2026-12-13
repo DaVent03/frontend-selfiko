@@ -280,15 +280,6 @@
               },
               "block_order": []
             },
-            "ky_yarn_calculator": {
-              "type": "ky-yarn-calculator",
-              "settings": {
-                "heading": "Quanti gomitoli servono?",
-                "open_by_default": false,
-                "show_whatsapp_link": true
-              },
-              "blocks": {}
-            },
             "ky_pdp_extras": {
               "type": "ky-pdp-extras",
               "settings": {
@@ -345,9 +336,9 @@
                 "row_yarn_specs": {
                   "type": "_accordion-row",
                   "settings": {
-                    "heading": "Composizione e ferri consigliati",
+                    "heading": "Cosa trovi nel kit e specifiche",
                     "open_by_default": false,
-                    "icon": "leaf",
+                    "icon": "none",
                     "width": 20
                   },
                   "blocks": {
@@ -367,16 +358,16 @@
                 "row_care": {
                   "type": "_accordion-row",
                   "settings": {
-                    "heading": "Lavaggio e cura",
+                    "heading": "Video tutorial e assistenza WhatsApp",
                     "open_by_default": false,
-                    "icon": "washing",
+                    "icon": "none",
                     "width": 20
                   },
                   "blocks": {
                     "text_care": {
                       "type": "text",
                       "settings": {
-                        "text": "<p>Lavaggio delicato a mano in acqua fredda o tiepida con detersivo neutro. Asciugare in piano lontano da fonti di calore dirette.</p>",
+                        "text": "<p>Ogni kit Selfiko include il video tutorial passo-passo in italiano disponibile sul portale tutorial, pensato anche per chi parte da zero. Per qualsiasi dubbio su un passaggio, il nostro team risponde direttamente su WhatsApp.</p>",
                         "width": "100%",
                         "max_width": "normal",
                         "alignment": "left",
@@ -406,7 +397,7 @@
                 "row_shipping": {
                   "type": "_accordion-row",
                   "settings": {
-                    "heading": "Spedizione e lotto di tintura",
+                    "heading": "Spedizione e diritto di recesso",
                     "open_by_default": false,
                     "icon": "truck",
                     "width": 20
@@ -415,7 +406,7 @@
                     "text_shipping": {
                       "type": "text",
                       "settings": {
-                        "text": "<p>Se ordini più gomitoli dello stesso colore cerchiamo sempre di spedire lo stesso bagno di tintura. Puoi lasciare una nota nel carrello.</p>",
+                        "text": "<p>Spedizione tracciata dall'Italia (Salò, BS) e in Europa. Hai diritto al recesso legale entro 14 giorni dalla consegna sui kit integri nella loro confezione originale.</p>",
                         "width": "100%",
                         "max_width": "normal",
                         "alignment": "left",
@@ -457,7 +448,6 @@
             "variant_picker_R3rGDr",
             "product_inventory",
             "buy_buttons_eYQEYi",
-            "ky_yarn_calculator",
             "ky_pdp_extras",
             "text_aEtTtq",
             "accordion_yarn_details"
@@ -519,113 +509,6 @@
         "border_radius": 0,
         "padding-block-start": 0,
         "padding-block-end": 0
-      }
-    },
-    "ky_pdp_reviews": {
-      "type": "ky-pdp-reviews",
-      "blocks": {
-        "rev_ombretta": {
-          "type": "review",
-          "settings": {
-            "author": "Ombretta",
-            "title": "L'eccellenza",
-            "quote": "Veronica e Martina, due ragazze fantastiche: tanta disponibilità per qualsiasi domanda. E poi non parliamo dei filati, come dicono loro DA PAURA. Fantastici colori, filati con consistenza ottima. Brave ragazze, continuate così.",
-            "rating": 5
-          }
-        },
-        "rev_lara": {
-          "type": "review",
-          "settings": {
-            "author": "Lara",
-            "title": "Eccellenti in tutto",
-            "quote": "Ho provato quasi tutti i filati Knit your SELF e posso dire che, oltre ad essere belli, ricercati e mai banali, la qualità non delude mai. Il valore aggiunto sono Martina e Veronica, gentilissime, velocissime e sempre pronte a supportarti.",
-            "rating": 5
-          }
-        },
-        "rev_vany": {
-          "type": "review",
-          "settings": {
-            "author": "Vany_crochet",
-            "title": "Cordino fucsia",
-            "quote": "Ho acquistato il cordino fucsia per realizzare una borsa e devo dire che è ottimo e si lavora benissimo. Hanno filati di ottima qualità e le ragazze sono molto disponibili. Lo straconsiglio, ormai mi affido a loro per comprare filati.",
-            "rating": 5
-          }
-        },
-        "rev_barboncino": {
-          "type": "review",
-          "settings": {
-            "author": "Il barboncino creativo",
-            "title": "Serietà",
-            "quote": "Vero e Marti super adorabili e professionali. Sempre pronte ad aiutare in qualsiasi momento. Ho avuto bisogno e loro mi hanno subito aiutato. Grazie di cuore!",
-            "rating": 5
-          }
-        },
-        "rev_sonia": {
-          "type": "review",
-          "settings": {
-            "author": "Sonia",
-            "title": "Spedizione e qualità",
-            "quote": "Martina e Veronica sono meravigliose e sempre disponibili. I loro prodotti sono a dir poco fantastici e la velocità di consegna è senza paragoni. Continuate così, ragazze!",
-            "rating": 5
-          }
-        },
-        "rev_letizia": {
-          "type": "review",
-          "settings": {
-            "author": "Letizia",
-            "title": "Filati al top",
-            "quote": "Filati stupendi e Veronica super nei suoi TikTok e tutorial. La mia rafia è stupenda!",
-            "rating": 5
-          }
-        },
-        "rev_erika": {
-          "type": "review",
-          "settings": {
-            "author": "Erika",
-            "title": "Filati per borse spettacolari",
-            "quote": "Ho preso dei filati per borse spettacolari: le ragazze sono disponibilissime e la spedizione è super veloce. Consigliatissima!",
-            "rating": 5
-          }
-        },
-        "rev_nicoletta": {
-          "type": "review",
-          "settings": {
-            "author": "Nicoletta",
-            "title": "Tutto eccellente",
-            "quote": "Martina e Veronica carinissime, preparate e disponibili. I filati top, tutto eccellente, grazie mille.",
-            "rating": 5
-          }
-        },
-        "rev_orietta": {
-          "type": "review",
-          "settings": {
-            "author": "Orietta",
-            "title": "Qualità bellissima",
-            "quote": "La qualità dei filati è davvero bella. Veronica è gentilissima e disponibile nel risponderti.",
-            "rating": 5
-          }
-        }
-      },
-      "block_order": [
-        "rev_ombretta",
-        "rev_lara",
-        "rev_vany",
-        "rev_barboncino",
-        "rev_sonia",
-        "rev_letizia",
-        "rev_erika",
-        "rev_nicoletta",
-        "rev_orietta"
-      ],
-      "disabled": true,
-      "settings": {
-        "eyebrow": "Recensioni verificate",
-        "heading": "Cosa dicono le clienti",
-        "subheading": "Opinioni reali delle clienti raccolte su knityourself.com",
-        "rating_score": "5,0",
-        "initial_visible": 6,
-        "padding-block-start": 56,
-        "padding-block-end": 64
       }
     },
     "product_recommendations_qggXJq": {
@@ -779,7 +662,7 @@
         "icons_shape": "none",
         "section_width": "page-width",
         "gap": 28,
-        "background_color": "#f4eff8",
+        "background_color": "#fff6ee",
         "padding-block-start": 64,
         "padding-block-end": 64
       }
@@ -788,7 +671,6 @@
   "order": [
     "main",
     "1797017694c95699e4",
-    "ky_pdp_reviews",
     "product_recommendations_qggXJq"
   ]
 }

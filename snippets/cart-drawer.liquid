@@ -61,26 +61,26 @@
       </div>
 
       <div class="ky-empty-cart-chips" aria-label="{{ 'ky.popular_categories' | t }}">
-        {%- if has_distinct_yarns -%}
-          <a href="{{ collections[yarns_handle].url }}" class="ky-empty-cart-chip">{{ 'ky.catalog_self_yarns' | t }}</a>
-        {%- else -%}
-          <a href="{{ routes.all_products_collection_url }}" class="ky-empty-cart-chip">{{ 'ky.catalog_all' | t }}</a>
+        <a href="{{ routes.all_products_collection_url }}" class="ky-empty-cart-chip">{{ 'ky.catalog_all' | t }}</a>
+        {%- if kits_handle != blank and collections[kits_handle] != blank and chips_count < 4 -%}
+          {%- assign chips_count = chips_count | plus: 1 -%}
+          <a href="{{ collections[kits_handle].url }}" class="ky-empty-cart-chip">{{ collections[kits_handle].title | escape }}</a>
+        {%- endif -%}
+        {%- if has_distinct_yarns and yarns_handle != kits_handle and chips_count < 4 -%}
+          {%- assign chips_count = chips_count | plus: 1 -%}
+          <a href="{{ collections[yarns_handle].url }}" class="ky-empty-cart-chip">{{ collections[yarns_handle].title | escape }}</a>
         {%- endif -%}
         {%- if has_distinct_bags and chips_count < 4 -%}
           {%- assign chips_count = chips_count | plus: 1 -%}
-          <a href="{{ collections[bags_handle].url }}" class="ky-empty-cart-chip">{{ 'ky.nav_bags' | t }}</a>
-        {%- endif -%}
-        {%- if kits_handle != blank and collections[kits_handle] != blank and chips_count < 4 -%}
-          {%- assign chips_count = chips_count | plus: 1 -%}
-          <a href="{{ collections[kits_handle].url }}" class="ky-empty-cart-chip">{{ 'ky.catalog_kits' | t }}</a>
+          <a href="{{ collections[bags_handle].url }}" class="ky-empty-cart-chip">{{ collections[bags_handle].title | escape }}</a>
         {%- endif -%}
         {%- if accessories_handle != blank and collections[accessories_handle] != blank and chips_count < 4 -%}
           {%- assign chips_count = chips_count | plus: 1 -%}
-          <a href="{{ collections[accessories_handle].url }}" class="ky-empty-cart-chip">{{ 'ky.nav_accessories' | t }}</a>
+          <a href="{{ collections[accessories_handle].url }}" class="ky-empty-cart-chip">{{ collections[accessories_handle].title | escape }}</a>
         {%- endif -%}
         {%- if amigurumi_handle != blank and collections[amigurumi_handle] != blank and amigurumi_handle != kits_handle and chips_count < 4 -%}
           {%- assign chips_count = chips_count | plus: 1 -%}
-          <a href="{{ collections[amigurumi_handle].url }}" class="ky-empty-cart-chip">{{ 'ky.catalog_amigurumi' | t }}</a>
+          <a href="{{ collections[amigurumi_handle].url }}" class="ky-empty-cart-chip">{{ collections[amigurumi_handle].title | escape }}</a>
         {%- endif -%}
       </div>
     </div>
@@ -162,38 +162,6 @@
               >
                 <scroll-hint class="cart-drawer__items">
                   {% render 'cart-products', context: 'drawer' %}
-
-                  {%- if settings.enable_dye_lot_checkbox and cart.requires_shipping -%}
-                    {%- assign has_dye_lot_note = false -%}
-                    {%- if cart.note contains '[Stesso bagno di tintura richiesto]' -%}
-                      {%- assign has_dye_lot_note = true -%}
-                    {%- endif -%}
-                    <ky-dye-lot-toggle
-                      class="ky-dye-lot"
-                      data-dye-tag="[Stesso bagno di tintura richiesto]"
-                      data-msg-saving="{{ 'ky.dye_lot_saving' | t | escape_once }}"
-                      data-msg-saved="{{ 'ky.dye_lot_saved' | t | escape_once }}"
-                      data-msg-removed="{{ 'ky.dye_lot_removed' | t | escape_once }}"
-                      data-msg-error="{{ 'ky.dye_lot_error' | t | escape_once }}"
-                    >
-                      <label class="ky-dye-lot__label">
-                        <input
-                          type="checkbox"
-                          class="ky-dye-lot__checkbox"
-                          {% if has_dye_lot_note %}checked{% endif %}
-                        >
-                        <span>{{ 'ky.dye_lot_label' | t }}</span>
-                      </label>
-                      <span
-                        class="ky-dye-lot__status"
-                        data-ky-dye-status
-                        aria-live="polite"
-                        {% unless has_dye_lot_note %}hidden{% endunless %}
-                      >
-                        {%- if has_dye_lot_note -%}{{ 'ky.dye_lot_saved' | t }}{%- endif -%}
-                      </span>
-                    </ky-dye-lot-toggle>
-                  {%- endif -%}
 
                   {% render 'ky-cart-upsell', section_id: 'cart-drawer-section' %}
                 </scroll-hint>

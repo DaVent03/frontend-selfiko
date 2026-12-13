@@ -1,13 +1,12 @@
 {%- doc -%}
-  Resolves a canonical Knit your SELF collection handle or URL from Theme Settings,
+  Resolves a canonical Selfiko Italia collection handle or URL from Theme Settings,
   known store collection handle candidates, or a keyword scan over global collections.
 
-  @param {string} slot - Logical category slot: 'yarns', 'winter', 'summer', 'bags', 'kits', 'amigurumi', 'accessories', or 'sale'
+  @param {string} slot - Logical category slot: 'yarns' (beginner kits), 'winter' (seasonal), 'summer' (special editions), 'bags' (bundles), 'kits', 'amigurumi', 'accessories', or 'sale'
   @param {string} [return] - Output format: 'url' (default) or 'handle'
   @param {boolean} [fallback_all] - When true and return != 'handle', falls back to routes.all_products_collection_url instead of empty string
 
   @example
-  {% capture accessories_handle %}{% render 'ky-collection-resolver', slot: 'accessories', return: 'handle' %}{% endcapture %}
   {% capture kits_url %}{% render 'ky-collection-resolver', slot: 'kits', fallback_all: true %}{% endcapture %}
 {%- enddoc -%}
 {%- liquid
@@ -18,28 +17,28 @@
   case slot
     when 'yarns'
       assign setting_col = settings.ky_col_yarns
-      assign candidates = 'self,filati-self,tutti-i-nostri-filati,filati,tutti-i-filati' | split: ','
+      assign candidates = 'kit-principianti,principianti,beginner-kits,beginner,starter-kits,primi-passi,kit-base' | split: ','
     when 'winter'
       assign setting_col = settings.ky_col_winter
-      assign candidates = 'filati-invernali,invernali,lane,lana' | split: ','
+      assign candidates = 'stagionali,edizioni-stagionali,seasonal,natale,halloween,primavera' | split: ','
     when 'summer'
       assign setting_col = settings.ky_col_summer
-      assign candidates = 'filati-estivi,estivi,cotoni,cotone' | split: ','
+      assign candidates = 'edizioni-speciali,spongebob,special-editions,collezioni-speciali,limited' | split: ','
     when 'bags'
       assign setting_col = settings.ky_col_bags
-      assign candidates = 'filati-per-borse,fettucce-e-borse,fettucce,fettucce-e-cordini,cordini,borse' | split: ','
+      assign candidates = 'bundle,bundles,bundle-risparmio,set-risparmio,multi-kit,set' | split: ','
     when 'kits'
       assign setting_col = settings.ky_col_kits
-      assign candidates = 'kit-borse,kit-completi,kit,kit-e-tutorial,kit-tutorial' | split: ','
+      assign candidates = 'kit-completi,kit-uncinetto,kit-amigurumi,kit,kits,tutti-i-kit,all-kits' | split: ','
     when 'amigurumi'
       assign setting_col = settings.ky_col_amigurumi
-      assign candidates = 'kit-amigrumi,kit-amigurumi,amigurumi,amigrumi' | split: ','
+      assign candidates = 'amigurumi,kit-amigurumi,personaggi,animali,amigurumi-kits' | split: ','
     when 'accessories'
       assign setting_col = settings.ky_col_accessories
-      assign candidates = 'accessori,accessori-per-borse,uncinetti-e-accessori,accessori-uncinetto' | split: ','
+      assign candidates = 'filati-extra,accessori,accessori-uncinetto,extra,filati,uncinetti,accessories' | split: ','
     when 'sale'
       assign setting_col = settings.ky_col_sale
-      assign candidates = 'fuori-tutto,offerte,saldi,outlet' | split: ','
+      assign candidates = 'offerte,saldi,promo,sconti,offers,sale' | split: ','
     else
       assign setting_col = blank
       assign candidates = '' | split: ','
@@ -67,54 +66,49 @@
       assign col_key = col.handle | append: ' ' | append: col.title | downcase
 
       case slot
-        when 'accessories'
-          if col_key contains 'accessor'
+        when 'yarns'
+          if col_key contains 'principiant' or col_key contains 'beginner' or col_key contains 'starter' or col_key contains 'facil'
+            assign resolved_col = col
+            break
+          endif
+        when 'bags'
+          if col_key contains 'bundle' or col_key contains 'set' or col_key contains 'multi'
             assign resolved_col = col
             break
           endif
         when 'amigurumi'
-          if col_key contains 'amig'
+          if col_key contains 'amig' or col_key contains 'personagg' or col_key contains 'animal'
             assign resolved_col = col
             break
           endif
         when 'kits'
           if col_key contains 'kit'
-            unless col_key contains 'amig'
+            unless col_key contains 'bundle' or col_key contains 'accessor'
               assign resolved_col = col
               break
             endunless
           endif
-        when 'bags'
-          if col_key contains 'fettucc' or col_key contains 'cord' or col_key contains 'bors' or col_key contains 'bag' or col_key contains 'ribbon'
-            unless col_key contains 'kit' or col_key contains 'accessor'
+        when 'accessories'
+          if col_key contains 'accessor' or col_key contains 'filat' or col_key contains 'yarn' or col_key contains 'extra' or col_key contains 'uncinett'
+            unless col_key contains 'kit' or col_key contains 'bundle'
               assign resolved_col = col
               break
             endunless
           endif
         when 'winter'
-          if col_key contains 'invern' or col_key contains 'winter'
+          if col_key contains 'stagion' or col_key contains 'season' or col_key contains 'natal' or col_key contains 'halloween' or col_key contains 'regal'
             assign resolved_col = col
             break
           endif
         when 'summer'
-          if col_key contains 'estiv' or col_key contains 'summer'
+          if col_key contains 'special' or col_key contains 'spongebob' or col_key contains 'edizion' or col_key contains 'limit'
             assign resolved_col = col
             break
           endif
         when 'sale'
-          if col_key contains 'fuori-tutto' or col_key contains 'fuori tutto' or col_key contains 'offert' or col_key contains 'sald' or col_key contains 'sale' or col_key contains 'clearance'
+          if col_key contains 'offert' or col_key contains 'sald' or col_key contains 'sale' or col_key contains 'promo' or col_key contains 'scont'
             assign resolved_col = col
             break
-          endif
-        when 'yarns'
-          if col.handle == 'self'
-            assign resolved_col = col
-            break
-          elsif col_key contains 'filat' or col_key contains 'yarn'
-            unless col_key contains 'invern' or col_key contains 'estiv' or col_key contains 'bors' or col_key contains 'kit' or col_key contains 'accessor' or col_key contains 'fuori' or col_key contains 'winter' or col_key contains 'summer' or col_key contains 'bag' or col_key contains 'sale' or col_key contains 'clearance'
-              assign resolved_col = col
-              break
-            endunless
           endif
       endcase
     endfor

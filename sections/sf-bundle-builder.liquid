@@ -1,0 +1,649 @@
+{% comment %}
+  Section contract: Selfiko Italia "Componi il Tris Selfiko" interactive bundle builder
+  matching img3: eyebrow + bold Plus Jakarta Sans heading + live summary pill,
+  4-column tactile product card grid pulling real Shopify products (supports duplicate picks),
+  and sticky bottom slot bar with 1-click /cart/add.js checkout.
+  Zero hardcoded invented prices: reads real product prices and optional merchant bundle price.
+  @example
+  Configure in templates/index.json (can be hidden or disabled anytime in Shopify Theme Editor).
+{% endcomment %}
+
+<script src="{{ 'sf-bundle-builder.js' | asset_url }}" type="module" defer></script>
+
+{% liquid
+  assign bundle_size = section.settings.bundle_size | default: 3
+  assign bundle_price_num = section.settings.bundle_price | default: 0 | plus: 0
+  assign selected_collection = section.settings.collection
+  if selected_collection != blank and selected_collection.products_count > 0
+    assign source_products = selected_collection.products
+  else
+    assign source_products = collections['all'].products
+  endif
+  assign products_limit = section.settings.products_limit | default: 8
+%}
+
+<section
+  id="sf-bundle-builder"
+  class="sf-bundle-section spacing-style"
+  style="{% render 'spacing-style', settings: section.settings %}"
+  aria-labelledby="sf-bundle-heading-{{ section.id }}"
+>
+  <sf-bundle-builder
+    class="sf-bundle"
+    data-bundle-size="{{ bundle_size }}"
+    data-bundle-price="{{ bundle_price_num }}"
+  >
+    <div class="sf-bundle__inner">
+      <div class="sf-bundle__header">
+        <div class="sf-bundle__intro">
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="sf-bundle__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+          {%- endif -%}
+          <h2 id="sf-bundle-heading-{{ section.id }}" class="sf-bundle__heading">
+            {{ section.settings.heading | default: 'Crea il tuo Tris: scegli 3 kit' | escape }}
+          </h2>
+          {%- if section.settings.subheading != blank -%}
+            <p class="sf-bundle__subheading">{{ section.settings.subheading | escape }}</p>
+          {%- endif -%}
+        </div>
+
+        <div class="sf-bundle__pill" aria-live="polite">
+          <span class="sf-bundle__pill-label">
+            {%- if bundle_price_num > 0 -%}
+              {{ section.settings.price_label | default: 'Prezzo Tris' | escape }}
+            {%- else -%}
+              {{ section.settings.count_label | default: 'Selezionati' | escape }}
+            {%- endif -%}
+          </span>
+          <strong class="sf-bundle__pill-value" data-sf-bundle-total>0,00 €</strong>
+          <s class="sf-bundle__pill-compare" data-sf-bundle-compare hidden></s>
+          <span class="sf-bundle__pill-count" data-sf-bundle-count>0 / {{ bundle_size }}</span>
+        </div>
+      </div>
+
+      {%- if source_products.size > 0 -%}
+        <div class="sf-bundle__grid" role="list">
+          {%- assign rendered = 0 -%}
+          {%- for prod in source_products -%}
+            {%- if rendered >= products_limit -%}
+              {%- break -%}
+            {%- endif -%}
+            {%- assign variant = prod.selected_or_first_available_variant -%}
+            {%- if variant == blank or variant.available == false -%}
+              {%- continue -%}
+            {%- endif -%}
+            {%- assign rendered = rendered | plus: 1 -%}
+            {%- assign media_img = prod.featured_media.preview_image | default: prod.featured_media -%}
+
+            <div
+              class="sf-bundle__card"
+              role="listitem"
+              tabindex="0"
+              data-sf-bundle-card
+              data-variant-id="{{ variant.id }}"
+              data-title="{{ prod.title | escape }}"
+              data-price="{{ variant.price }}"
+              data-image="{{ media_img | image_url: width: 600 }}"
+            >
+              <div class="sf-bundle__card-media">
+                {%- if media_img != blank -%}
+                  <img
+                    src="{{ media_img | image_url: width: 600 }}"
+                    alt="{{ prod.title | escape }}"
+                    class="sf-bundle__card-img"
+                    width="600"
+                    height="600"
+                    loading="lazy"
+                  >
+                {%- endif -%}
+                <span class="sf-bundle__card-qty" data-sf-bundle-qty hidden>0</span>
+                <button
+                  type="button"
+                  class="sf-bundle__card-dec"
+                  data-sf-bundle-dec="{{ variant.id }}"
+                  aria-label="Rimuovi una copia di {{ prod.title | escape }}"
+                  hidden
+                >−</button>
+              </div>
+              <div class="sf-bundle__card-meta">
+                <span class="sf-bundle__card-title">{{ prod.title | escape }}</span>
+                <span class="sf-bundle__card-price">{{ variant.price | money }}</span>
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="sf-bundle__bar">
+          <div class="sf-bundle__slots">
+            {%- for i in (1..bundle_size) -%}
+              <div class="sf-bundle__slot" data-sf-bundle-slot>
+                <span class="sf-bundle__slot-empty">{{ i }}</span>
+              </div>
+            {%- endfor -%}
+          </div>
+
+          <div class="sf-bundle__bar-actions">
+            <button type="button" class="sf-bundle__clear" data-sf-bundle-clear hidden>
+              {{ section.settings.clear_label | default: 'Azzera' | escape }}
+            </button>
+            <button
+              type="button"
+              class="sf-bundle__submit"
+              data-sf-bundle-submit
+              data-ready-label="{{ section.settings.cta_label | default: 'Aggiungi il Tris al carrello' | escape }}"
+              data-pending-label="{{ section.settings.pending_label | default: 'Scegli ancora {n} kit' | escape }}"
+              data-loading-label="Aggiunta in corso..."
+              data-added-label="Tris aggiunto al carrello."
+              disabled
+            >
+              Scegli ancora {{ bundle_size }} kit
+            </button>
+          </div>
+        </div>
+
+        <p class="sf-bundle__status" data-sf-bundle-status role="status" aria-live="polite" hidden></p>
+      {%- else -%}
+        <p class="sf-bundle__empty">
+          Seleziona una collezione con i kit Selfiko nelle impostazioni della sezione per attivare il configuratore Tris.
+        </p>
+      {%- endif -%}
+    </div>
+  </sf-bundle-builder>
+</section>
+
+{% stylesheet %}
+  .sf-bundle-section {
+    background-color: var(--ky-cream, #faf7f4);
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    padding-inline: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sf-bundle-section {
+      padding-inline: 24px;
+    }
+  }
+
+  @media screen and (min-width: 960px) {
+    .sf-bundle-section {
+      padding-inline: 32px;
+    }
+  }
+
+  .sf-bundle__inner {
+    max-width: 86rem;
+    margin-inline: auto;
+  }
+
+  .sf-bundle__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    margin-block-end: 24px;
+  }
+
+  .sf-bundle__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .sf-bundle__eyebrow {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ky-text-muted, #5c5a64);
+  }
+
+  .sf-bundle__heading {
+    margin: 0;
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--ky-indigo, #24232a);
+  }
+
+  .sf-bundle__subheading {
+    margin: 0;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.96875rem;
+    color: var(--ky-text-muted, #5c5a64);
+  }
+
+  .sf-bundle__pill {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    padding: 12px 18px;
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    border-radius: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sf-bundle__pill-label {
+    font-size: 0.875rem;
+    color: var(--ky-indigo, #24232a);
+    font-weight: 500;
+  }
+
+  .sf-bundle__pill-value {
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--ky-berry, #b84d0e);
+  }
+
+  .sf-bundle__pill-compare {
+    font-size: 0.875rem;
+    color: rgb(36 35 42 / 0.48);
+  }
+
+  .sf-bundle__pill-count {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background-color: var(--ky-lilac, #fff6ee);
+    color: var(--ky-indigo, #24232a);
+  }
+
+  .sf-bundle__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  @media screen and (min-width: 900px) {
+    .sf-bundle__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+    }
+  }
+
+  .sf-bundle__card {
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
+    user-select: none;
+  }
+
+  .sf-bundle__card:hover {
+    border-color: var(--ky-indigo, #24232a);
+    transform: translateY(-2px);
+  }
+
+  .sf-bundle__card:focus-visible {
+    outline: 2px solid var(--ky-berry, #b84d0e);
+    outline-offset: 2px;
+  }
+
+  .sf-bundle__card.is-selected {
+    border-color: var(--ky-pink, #ff914d);
+    box-shadow: 0 0 0 2px var(--ky-pink, #ff914d);
+  }
+
+  .sf-bundle__card.is-locked {
+    opacity: 0.56;
+    cursor: default;
+  }
+
+  .sf-bundle__card-media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    background-color: #ffffff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sf-bundle__card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 10px;
+    display: block;
+  }
+
+  .sf-bundle__card-qty {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 9999px;
+    background-color: var(--ky-pink, #ff914d);
+    color: var(--ky-indigo, #24232a);
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sf-bundle__card-dec {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    background-color: #ffffff;
+    color: var(--ky-indigo, #24232a);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .sf-bundle__card-dec:hover {
+    background-color: var(--ky-indigo, #24232a);
+    color: #ffffff;
+    border-color: var(--ky-indigo, #24232a);
+  }
+
+  .sf-bundle__card-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-block-start: 1px solid var(--ky-border, #e7dfd8);
+    background-color: #ffffff;
+  }
+
+  .sf-bundle__card-title {
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ky-indigo, #24232a);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sf-bundle__card-price {
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ky-text-muted, #5c5a64);
+    flex-shrink: 0;
+  }
+
+  .sf-bundle__bar {
+    margin-top: 22px;
+    padding: 16px 20px;
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    border-radius: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .sf-bundle__slots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+  }
+
+  .sf-bundle__slot {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 12px 4px 6px;
+    border-radius: 10px;
+    border: 1px dashed var(--ky-border, #e7dfd8);
+    background-color: var(--ky-cream, #faf7f4);
+    font-size: 0.8125rem;
+    color: var(--ky-text-muted, #5c5a64);
+  }
+
+  .sf-bundle__slot.is-filled {
+    border-style: solid;
+    border-color: var(--ky-pink, #ff914d);
+    background-color: var(--ky-lilac, #fff6ee);
+    color: var(--ky-indigo, #24232a);
+  }
+
+  .sf-bundle__slot-empty {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sf-bundle__slot-img {
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    border-radius: 6px;
+    background-color: #ffffff;
+  }
+
+  .sf-bundle__slot-name {
+    font-weight: 600;
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sf-bundle__slot-rm {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ky-indigo, #24232a);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  .sf-bundle__bar-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .sf-bundle__clear {
+    appearance: none;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    background: transparent;
+    color: var(--ky-indigo, #24232a);
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .sf-bundle__submit {
+    appearance: none;
+    border: 0;
+    min-height: 46px;
+    padding: 0 24px;
+    border-radius: 8px;
+    background-color: var(--ky-pink, #ff914d);
+    color: var(--ky-indigo, #24232a);
+    font-family: var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s ease, opacity 0.16s ease;
+  }
+
+  .sf-bundle__submit:hover:not(:disabled) {
+    background-color: var(--ky-pink-hover, #e97c36);
+  }
+
+  .sf-bundle__submit:disabled {
+    background-color: var(--ky-border, #e7dfd8);
+    color: rgb(36 35 42 / 0.52);
+    cursor: not-allowed;
+  }
+
+  .sf-bundle__status {
+    margin: 12px 0 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ky-berry, #b84d0e);
+  }
+
+  .sf-bundle__empty {
+    margin: 0;
+    padding: 24px;
+    border-radius: 12px;
+    background-color: #ffffff;
+    border: 1px solid var(--ky-border, #e7dfd8);
+    color: var(--ky-text-muted, #5c5a64);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Componi il Tris Selfiko",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Occhiello",
+      "default": "Bundle Tris"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Titolo",
+      "default": "Crea il tuo Tris: scegli 3 kit"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Sottotitolo",
+      "default": "Tocca i personaggi che preferisci, anche in più copie dello stesso kit."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collezione kit per il Tris (vuoto = tutti i prodotti)"
+    },
+    {
+      "type": "range",
+      "id": "bundle_size",
+      "label": "Numero di kit nel bundle",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "number",
+      "id": "bundle_price",
+      "label": "Prezzo promozionale Tris in € (lascia 0 per mostrare la somma reale dei kit)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Numero massimo kit mostrati",
+      "min": 4,
+      "max": 12,
+      "step": 4,
+      "default": 8
+    },
+    {
+      "type": "text",
+      "id": "price_label",
+      "label": "Etichetta prezzo bundle",
+      "default": "Prezzo Tris"
+    },
+    {
+      "type": "text",
+      "id": "count_label",
+      "label": "Etichetta riepilogo",
+      "default": "Totale Tris"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Testo pulsante aggiunta",
+      "default": "Aggiungi il Tris al carrello"
+    },
+    {
+      "type": "text",
+      "id": "pending_label",
+      "label": "Testo pulsante incompleto ({n} = mancanti)",
+      "default": "Scegli ancora {n} kit"
+    },
+    {
+      "type": "text",
+      "id": "clear_label",
+      "label": "Testo pulsante azzera",
+      "default": "Azzera"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Spazio superiore",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Spazio inferiore",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "Componi il Tris Selfiko"
+    }
+  ]
+}
+{% endschema %}

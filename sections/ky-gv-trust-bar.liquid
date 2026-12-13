@@ -1,11 +1,18 @@
 {% comment %}
-  Section contract: Editorial Tactile Pop 4-column typographic trust bar on #353768
-  with DM Sans tabular numeric markers in #FF66C4, subtle 1px hairline dividers, and
-  authentic Knit your SELF studio guarantees (99€ free shipping, 11:30 same-day dispatch,
-  scented parcels, video tutorials & Salò WhatsApp support).
+  Section contract: 4-column typographic trust bar on Selfiko charcoal (#24232A)
+  with DM Sans tabular numeric markers in Selfiko orange (#FF914D), subtle 1px
+  hairline dividers, dynamic {shipping_threshold} support, and real Selfiko
+  guarantees (tracked Italian dispatch, complete kit + video tutorial, direct
+  WhatsApp support, 14-day legal return on intact kits).
   @example
   Place immediately above the footer in templates/index.json.
 {% endcomment %}
+
+{% liquid
+  assign ship_threshold = settings.free_shipping_threshold | default: 0 | plus: 0
+  assign ship_threshold_cents = ship_threshold | times: 100
+  assign ship_threshold_formatted = ship_threshold_cents | money_without_trailing_zeros
+%}
 
 <section
   class="ky-gv-trust"
@@ -13,6 +20,24 @@
 >
   <div class="ky-gv-trust__grid">
     {%- for block in section.blocks -%}
+      {% liquid
+        assign item_title = block.settings.title
+        assign item_text = block.settings.text
+        if item_title contains '{shipping_threshold}'
+          if ship_threshold > 0
+            assign item_title = item_title | replace: '{shipping_threshold}', ship_threshold_formatted
+          else
+            assign item_title = 'ky.pdp_trust_shipping' | t
+          endif
+        endif
+        if item_text contains '{shipping_threshold}'
+          if ship_threshold > 0
+            assign item_text = item_text | replace: '{shipping_threshold}', ship_threshold_formatted
+          else
+            assign item_text = item_text | replace: '{shipping_threshold}', ''
+          endif
+        endif
+      %}
       <div
         class="ky-gv-trust__item"
         data-ky-reveal
@@ -22,11 +47,11 @@
         <span class="ky-gv-trust__index" aria-hidden="true">
           {%- if forloop.index < 10 -%}0{%- endif -%}{{ forloop.index }}
         </span>
-        {%- if block.settings.title != blank -%}
-          <h3 class="ky-gv-trust__title">{{ block.settings.title | escape }}</h3>
+        {%- if item_title != blank -%}
+          <h3 class="ky-gv-trust__title">{{ item_title | escape }}</h3>
         {%- endif -%}
-        {%- if block.settings.text != blank -%}
-          <p class="ky-gv-trust__text">{{ block.settings.text | escape }}</p>
+        {%- if item_text != blank -%}
+          <p class="ky-gv-trust__text">{{ item_text | escape }}</p>
         {%- endif -%}
       </div>
     {%- endfor -%}
@@ -36,7 +61,7 @@
 {% stylesheet %}
   .ky-gv-trust {
     width: 100%;
-    background-color: var(--ky-indigo, #353768);
+    background-color: var(--ky-indigo, #24232a);
     color: var(--ky-cream, #faf7f4);
   }
 
@@ -77,7 +102,7 @@
     font-weight: 700;
     line-height: 1;
     font-variant-numeric: tabular-nums;
-    color: var(--ky-pink, #ff66c4);
+    color: var(--ky-pink, #ff914d);
     margin-block-end: 0.1rem;
   }
 
@@ -95,7 +120,7 @@
     font-family: var(--ky-font-sans, 'DM Sans', sans-serif);
     font-size: 0.78125rem;
     line-height: 1.4;
-    color: rgb(250 247 244 / 0.76);
+    color: rgb(250 247 244 / 0.78);
     max-width: 28ch;
   }
 
@@ -153,13 +178,13 @@
           "type": "text",
           "id": "title",
           "label": "t:settings.title",
-          "default": "Spedizione gratuita da 99€"
+          "default": "Spedizione tracciata dall'Italia"
         },
         {
           "type": "textarea",
           "id": "text",
           "label": "t:settings.text",
-          "default": "Gratis in tutta Italia con corriere espresso 24/48h."
+          "default": "Partenza dal magazzino di Salò (BS) con corriere tracciato verso Italia ed Europa."
         }
       ]
     }
@@ -171,29 +196,29 @@
         {
           "type": "item",
           "settings": {
-            "title": "Spedizione gratuita da 99€",
-            "text": "Consegna tracciata 24/48h in tutta Italia e in Europa."
+            "title": "Spedizione gratuita da {shipping_threshold}",
+            "text": "Consegna tracciata dal nostro magazzino italiano di Salò verso Italia ed Europa."
           }
         },
         {
           "type": "item",
           "settings": {
-            "title": "Partenza in giornata",
-            "text": "Gli ordini confermati entro le 11:30 partono il giorno stesso."
+            "title": "Kit completo con video tutorial",
+            "text": "Filato guidato, accessori inclusi e video passo-passo in italiano per iniziare da zero."
           }
         },
         {
           "type": "item",
           "settings": {
-            "title": "Ordini profumatissimi",
-            "text": "Ogni pacco è preparato a mano a Salò e profumato con cura."
+            "title": "Assistenza diretta WhatsApp",
+            "text": "Hai un dubbio su un punto o sul tuo ordine? Il nostro team risponde direttamente su WhatsApp."
           }
         },
         {
           "type": "item",
           "settings": {
-            "title": "Video tutorial & Salò support",
-            "text": "Kit passo-passo e consigli su filati o uncinetti via WhatsApp."
+            "title": "Recesso legale 14 giorni",
+            "text": "Diritto di recesso entro 14 giorni dalla consegna sui kit integri nella confezione originale."
           }
         }
       ]

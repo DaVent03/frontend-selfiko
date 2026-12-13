@@ -15,56 +15,64 @@
         "faq_shipping": {
           "type": "faq",
           "settings": {
-            "question": "Quando parte il mio ordine e quando è gratuita la spedizione?",
-            "answer": "<p>Tutti gli ordini ricevuti dal lunedì al venerdì entro le <strong>11:30</strong> vengono preparati e spediti in giornata da Salò (BS) con consegna in <strong>24/48 ore lavorative</strong>. La spedizione in Italia è gratuita per ordini da <strong>99€</strong>, e ogni pacco è sempre profumatissimo.</p>"
+            "question": "In quanto tempo arriva il mio ordine?",
+            "answer": "<p>Tutti gli ordini vengono preparati e spediti dal nostro magazzino di <strong>Salò (BS)</strong> con corriere tracciato verso Italia ed Europa. Tempi stimati, spese di spedizione ed eventuali soglie gratuite attive sono sempre mostrati chiaramente al checkout.</p>"
           }
         },
-        "faq_whatsapp": {
+        "faq_undo": {
           "type": "faq",
           "settings": {
-            "question": "Non so quanti gomitoli o quale uncinetto scegliere: potete aiutarmi?",
-            "answer": "<p>Certo! Scrivici su WhatsApp al <strong>+39 0365 51 70 97</strong> o tramite il modulo qui sopra indicandoci cosa vuoi realizzare (borsa, maglione, coperta o amigurumi) e le dimensioni desiderate: ti suggeriamo quantità esatte, filato più adatto e numero di uncinetto o ferri.</p>"
+            "question": "Cosa succede se sbaglio un punto e devo disfare?",
+            "answer": "<p>Il filato tubolare Selfiko è pensato proprio per chi parte da zero: non si divide e non si sfilaccia, così puoi disfare e riprendere il punto con facilità tutte le volte che ti serve. E se ti blocchi, puoi scriverci direttamente su WhatsApp.</p>"
           }
         },
-        "faq_dyelot": {
+        "faq_included": {
           "type": "faq",
           "settings": {
-            "question": "Come posso richiedere lo stesso bagno di tintura (lotto) per più gomitoli?",
-            "answer": "<p>Nel carrello trovi la casella <strong>“Richiedi lo stesso bagno di tintura”</strong>: spuntandola prima del checkout avvisiamo il magazzino di selezionare rocche, fettucce o gomitoli dello stesso lotto.</p>"
+            "question": "Devo comprare altro oltre al kit?",
+            "answer": "<p>No, nella busta trovi già tutto l'occorrente per completare il personaggio: filato tubolare nella quantità necessaria, anello magico pre-avviato, imbottitura, accessori coordinati e accesso ai video tutorial passo-passo.</p>"
           }
         },
-        "faq_tutorials": {
+        "faq_left_handed": {
           "type": "faq",
           "settings": {
-            "question": "Come accedo ai video tutorial dei Kit Completi?",
-            "answer": "<p>Tutti i Kit Completi Knit your SELF includono i video tutorial passo-passo, adatti sia a chi inizia da zero sia a chi lavora già a maglia o all'uncinetto.</p>"
+            "question": "I video tutorial sono adatti anche a chi è mancino?",
+            "answer": "<p>Sì. Nella sezione <a href=\"/pages/inizia\">Inizia / Video Tutorial</a> trovi le lezioni guidate passo-passo con modalità dedicata sia a destrorsi sia a mancini.</p>"
           }
         },
         "faq_returns": {
           "type": "faq",
           "settings": {
-            "question": "Posso modificare un ordine appena inviato o chiedere assistenza su un reso?",
-            "answer": "<p>Se hai bisogno di cambiare una tonalità o l'indirizzo di spedizione prima che il corriere ritiri alle 11:30, chiamaci subito allo <a href=\"tel:+390365517097\">+39 0365 51 70 97</a> o scrivi indicando il tuo numero ordine (es. #KY...).</p>"
+            "question": "Come funzionano il diritto di recesso e il supporto WhatsApp?",
+            "answer": "<p>Puoi esercitare il diritto di recesso legale entro <strong>14 giorni</strong> dalla consegna sui kit integri nella loro confezione originale. Per assistenza su un punto o sul tuo ordine puoi scriverci su WhatsApp al <strong>+39 0365 51 70 97</strong> o a <a href=\"mailto:info@gugoltex.com\">info@gugoltex.com</a>.</p>"
+          }
+        },
+        "faq_b2b": {
+          "type": "faq",
+          "settings": {
+            "question": "Ho un negozio e vorrei diventare rivenditore Selfiko: come faccio?",
+            "answer": "<p>Selfiko Italia è distribuito da <strong>Gugoltex Group S.r.l.</strong>. Visita la pagina <a href=\"/pages/rivenditori\">Rivenditori</a> oppure invia la tua richiesta tramite il modulo qui sopra selezionando l'argomento dedicato.</p>"
           }
         }
       },
       "block_order": [
         "faq_shipping",
-        "faq_whatsapp",
-        "faq_dyelot",
-        "faq_tutorials",
-        "faq_returns"
+        "faq_undo",
+        "faq_included",
+        "faq_left_handed",
+        "faq_returns",
+        "faq_b2b"
       ],
       "settings": {
         "eyebrow": "Assistenza clienti",
-        "heading": "Contatta Knit your SELF",
-        "subheading": "Veronica, Martina e il team Knit your SELF ti aiutano a scegliere filati, quantità e kit completi, seguire le spedizioni 24/48h o attivare forniture B2B.",
-        "wa_title": "Dubbi su quanti gomitoli servono?",
-        "wa_text": "Scrivici su WhatsApp per avere un consiglio diretto su colori, fettucce per borse, ferri e uncinetti più adatti al tuo progetto.",
+        "heading": "Contatta Selfiko Italia",
+        "subheading": "Il team Selfiko Italia (Gugoltex Group S.r.l., Salò BS) ti aiuta a scegliere il kit più adatto, seguire la spedizione o attivare forniture per rivenditori.",
+        "wa_title": "Hai un dubbio su un kit o un tutorial?",
+        "wa_text": "Scrivici su WhatsApp per ricevere supporto diretto sui kit uncinetto completi, sui video tutorial o sul tuo ordine.",
         "hours": "Lun–Ven 09:00–17:30",
         "email": "info@gugoltex.com",
         "form_heading": "Scrivici un messaggio",
-        "faq_heading": "Domande frequenti",
+        "faq_heading": "Domande frequenti prima di iniziare",
         "padding-block-start": 0,
         "padding-block-end": 0
       }
