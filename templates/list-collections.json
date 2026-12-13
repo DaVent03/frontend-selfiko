@@ -12,9 +12,9 @@
     "ky_collection_hero": {
       "type": "ky-collection-hero",
       "settings": {
-        "eyebrow": "Collezioni · Knit your SELF",
-        "fallback_heading": "Le Nostre Collezioni",
-        "fallback_description": "Filati, fettucce, cordini e kit completi con video tutorial.",
+        "eyebrow": "Collezioni · Selfiko",
+        "fallback_heading": "Le collezioni Selfiko",
+        "fallback_description": "Kit amigurumi completi per iniziare da zero, divisi per linea e personaggio.",
         "show_quick_pills": true,
         "padding-block-start": 0,
         "padding-block-end": 0

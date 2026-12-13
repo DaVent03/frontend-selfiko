@@ -2,7 +2,7 @@
   Section contract: Selfiko Italia full-bleed editorial Hero Slider ("Slide Hero")
   with real product photography, left-aligned high-contrast scrim overlay,
   Selfiko orange eyebrow, bold Plus Jakarta Sans headline, dual pill CTAs,
-  circular white arrows, and bottom dash indicators.
+  minimal transparent PDP-style chevron arrows, and clean pill indicators.
   @example
   Configure as first section in templates/index.json with Slide blocks.
 {% endcomment %}
@@ -28,6 +28,7 @@
     class="sf-hero"
     data-autoplay="{{ autoplay_enabled }}"
     data-interval="{{ autoplay_seconds }}"
+    style="--sf-hero-duration: {{ autoplay_seconds }}s;"
     tabindex="0"
   >
     <div class="sf-hero__stage">
@@ -151,8 +152,8 @@
         data-sf-hero-prev
         aria-label="{{ 'actions.previous' | t | default: 'Slide precedente' }}"
       >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path d="M11 4 6 9l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg width="22" height="22" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M11 4 6 9l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
 
@@ -162,8 +163,8 @@
         data-sf-hero-next
         aria-label="{{ 'actions.next' | t | default: 'Slide successiva' }}"
       >
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-          <path d="M7 4l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg width="22" height="22" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path d="M7 4l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </button>
 
@@ -176,7 +177,11 @@
             data-sf-hero-dot
             aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
             aria-label="Slide {{ forloop.index }}"
-          ></button>
+          >
+            <span class="sf-hero__dot-track" aria-hidden="true">
+              <span class="sf-hero__dot-fill"></span>
+            </span>
+          </button>
         {%- endfor -%}
       </div>
     {%- endif -%}
@@ -408,34 +413,56 @@
     appearance: none;
     width: 44px;
     height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
     border: 0;
-    border-radius: 9999px;
-    background-color: rgb(255 255 255 / 0.94);
-    color: var(--ky-indigo, #24232a);
+    border-radius: 8px;
+    background: transparent;
+    color: #ffffff;
+    box-shadow: none;
+    opacity: 0.78;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgb(0 0 0 / 0.22);
-    transition: transform 0.16s ease, background-color 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color 0.16s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      opacity 0.16s ease,
+      transform 0.15s ease;
+  }
+
+  .sf-hero__arrow svg {
+    width: 22px;
+    height: 22px;
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.55)) drop-shadow(0 0 8px rgb(0 0 0 / 0.3));
   }
 
   .sf-hero__arrow:hover {
-    background-color: #ffffff;
-    transform: translateY(-50%) scale(1.05);
+    background: transparent;
+    color: var(--ky-pink, #ff914d);
+    opacity: 1;
+  }
+
+  .sf-hero__arrow:active {
+    color: var(--ky-pink, #ff914d);
+    opacity: 1;
+    transform: translateY(-50%) scale(0.9);
   }
 
   .sf-hero__arrow:focus-visible {
     outline: 2px solid var(--ky-pink, #ff914d);
     outline-offset: 2px;
+    opacity: 1;
   }
 
   .sf-hero__arrow--prev {
-    inset-inline-start: clamp(12px, 1.8vw, 24px);
+    inset-inline-start: clamp(8px, 1.4vw, 18px);
   }
 
   .sf-hero__arrow--next {
-    inset-inline-end: clamp(12px, 1.8vw, 24px);
+    inset-inline-end: clamp(8px, 1.4vw, 18px);
   }
 
   @media screen and (max-width: 749px) {
@@ -446,44 +473,103 @@
 
   .sf-hero__dots {
     position: absolute;
-    inset-block-end: 10px;
+    inset-block-end: 14px;
     inset-inline-start: 50%;
     transform: translateX(-50%);
     z-index: 4;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
   }
 
   .sf-hero__dot {
     appearance: none;
     border: 0;
-    width: 28px;
-    height: 32px;
-    padding: 14px 2px;
-    background-clip: content-box;
-    border-radius: 9999px;
-    background-color: rgb(255 255 255 / 0.42);
+    background: transparent;
+    min-width: 24px;
+    height: 36px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    transition: background-color 0.2s ease, width 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  .sf-hero__dot.is-active {
-    width: 38px;
+  .sf-hero__dot-track {
+    position: relative;
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background-color: rgb(255 255 255 / 0.42);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+    overflow: hidden;
+    transition:
+      width 0.28s var(--ky-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
+      background-color 0.2s ease;
+  }
+
+  .sf-hero__dot:hover .sf-hero__dot-track {
+    background-color: rgb(255 255 255 / 0.72);
+  }
+
+  .sf-hero__dot.is-active .sf-hero__dot-track {
+    width: 44px;
+    background-color: rgb(255 255 255 / 0.3);
+  }
+
+  .sf-hero__dot-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     background-color: var(--ky-pink, #ff914d);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  [dir='rtl'] .sf-hero__dot-fill {
+    transform-origin: right center;
+  }
+
+  .sf-hero[data-autoplay='true'] .sf-hero__dot.is-active.is-progressing .sf-hero__dot-fill {
+    animation: sf-hero-dot-fill var(--sf-hero-duration, 6s) linear forwards;
+  }
+
+  .sf-hero.is-paused .sf-hero__dot.is-active.is-progressing .sf-hero__dot-fill {
+    animation-play-state: paused;
+  }
+
+  .sf-hero:not([data-autoplay='true']) .sf-hero__dot.is-active .sf-hero__dot-fill {
+    transform: scaleX(1);
+  }
+
+  @keyframes sf-hero-dot-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
 
   .sf-hero__dot:focus-visible {
     outline: 2px solid #ffffff;
-    outline-offset: -8px;
+    outline-offset: -6px;
+    border-radius: 9999px;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .sf-hero__slide,
     .sf-hero__btn,
     .sf-hero__arrow,
-    .sf-hero__dot {
+    .sf-hero__dot-track {
       transition: none;
+    }
+
+    .sf-hero[data-autoplay='true'] .sf-hero__dot.is-active.is-progressing .sf-hero__dot-fill {
+      animation: none;
+      transform: scaleX(1);
     }
   }
 {% endstylesheet %}

@@ -13,10 +13,6 @@
   class="section section--{{ section.settings.section_width }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
   {{ section.shopify_attributes }}
 >
-  <div class="ky-footer-wordmark" aria-hidden="true">
-    <span>Knit your SELF</span>
-  </div>
-
   <div
     class="utilities utilities--blocks-{{ section.blocks.size }} spacing-style"
     style="{% render 'spacing-style', settings: section.settings %} --border-width: {{ section.settings.divider_thickness }}px;{% if section.settings.divider_color != blank %} --divider-color: {{ section.settings.divider_color }};{% endif %} --gap: {{ section.settings.gap }}px;"
@@ -27,28 +23,6 @@
 </div>
 
 {% stylesheet %}
-  .ky-footer-wordmark {
-    grid-column: 1 / -1;
-    width: 100%;
-    overflow: hidden;
-    text-align: center;
-    padding-block: clamp(0.5rem, 1.5vw, 1.25rem) clamp(1rem, 2.5vw, 2rem);
-    user-select: none;
-    pointer-events: none;
-  }
-
-  .ky-footer-wordmark span {
-    display: block;
-    font-family: 'Bricolage Grotesque', var(--ky-font-display, 'Plus Jakarta Sans', sans-serif);
-    font-weight: 800;
-    font-size: clamp(2.25rem, 10.6vw, 11rem);
-    line-height: 0.88;
-    letter-spacing: -0.03em;
-    text-transform: none;
-    color: rgb(255 255 255 / 0.11);
-    white-space: nowrap;
-  }
-
   .utilities {
     width: 100%;
     display: flex;
@@ -78,10 +52,6 @@
   }
 
   @media screen and (max-width: 749px) {
-    .ky-footer-wordmark {
-      display: none;
-    }
-
     .utilities--blocks-3 > :nth-child(3) {
       order: 1;
     }

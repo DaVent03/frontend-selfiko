@@ -1,7 +1,8 @@
 /**
  * Selfiko Italia — Editorial Hero Carousel (<sf-hero-carousel>)
- * Accessible multi-slide hero with circular arrows, dash indicators,
- * optional autoplay (paused on hover/focus/reduced-motion), and touch swipe.
+ * Accessible multi-slide hero with minimal PDP-style arrows, time-synchronized
+ * progress bar indicators, pause-aware autoplay (hover/focus/tab visibility),
+ * reduced-motion handling, and touch swipe.
  */
 
 class SfHeroCarousel extends HTMLElement {
@@ -17,6 +18,10 @@ class SfHeroCarousel extends HTMLElement {
   #index = 0;
   /** @type {number | null} */
   #timer = null;
+  #durationMs = 6000;
+  #remainingMs = 6000;
+  #startedAt = 0;
+  #isPaused = false;
   #touchStartX = 0;
   #touchStartY = 0;
 
@@ -31,6 +36,11 @@ class SfHeroCarousel extends HTMLElement {
     this.#nextBtn = this.querySelector('[data-sf-hero-next]');
 
     if (this.#slides.length === 0) return;
+
+    const seconds = Math.max(3, Number(this.dataset.interval || 6));
+    this.#durationMs = seconds * 1000;
+    this.#remainingMs = this.#durationMs;
+    this.style.setProperty('--sf-hero-duration', `${this.#durationMs}ms`);
 
     this.#index = Math.max(
       0,
@@ -85,34 +95,56 @@ class SfHeroCarousel extends HTMLElement {
       { passive: true, signal }
     );
 
-    this.addEventListener('mouseenter', () => this.#stopAutoplay(), { signal });
-    this.addEventListener('mouseleave', () => this.#startAutoplay(), { signal });
-    this.addEventListener('focusin', () => this.#stopAutoplay(), { signal });
-    this.addEventListener('focusout', () => this.#startAutoplay(), { signal });
+    this.addEventListener('mouseenter', () => this.#pauseAutoplay(), { signal });
+    this.addEventListener('mouseleave', () => this.#resumeAutoplay(), { signal });
+    this.addEventListener('focusin', () => this.#pauseAutoplay(), { signal });
+    this.addEventListener('focusout', () => this.#resumeAutoplay(), { signal });
 
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (document.hidden) {
+          this.#pauseAutoplay();
+        } else {
+          this.#resumeAutoplay();
+        }
+      },
+      { signal }
+    );
+
+    this.#isPaused = false;
+    this.classList.remove('is-paused');
     this.#render();
-    this.#startAutoplay();
+    this.#restartCycle();
   }
 
   disconnectedCallback() {
-    this.#stopAutoplay();
+    this.#clearTimer();
     this.#abortController.abort();
   }
 
   /**
    * Transitions to the specified slide index.
    * @param {number} nextIndex
-   * @param {boolean} [resetTimer=false]
+   * @param {boolean} [userTriggered=false]
    */
-  goTo(nextIndex, resetTimer = false) {
+  goTo(nextIndex, userTriggered = false) {
     const total = this.#slides.length;
     if (total <= 1) return;
     this.#index = ((nextIndex % total) + total) % total;
     this.#render();
-    if (resetTimer) {
-      this.#stopAutoplay();
-      this.#startAutoplay();
+    if (userTriggered) {
+      this.#restartCycle();
+    } else {
+      this.#restartCycle();
     }
+  }
+
+  #canAutoplay() {
+    if (this.#slides.length <= 1) return false;
+    if (this.dataset.autoplay !== 'true') return false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    return true;
   }
 
   #render() {
@@ -132,21 +164,66 @@ class SfHeroCarousel extends HTMLElement {
     }
   }
 
-  #startAutoplay() {
-    this.#stopAutoplay();
-    if (this.#slides.length <= 1) return;
-    if (this.dataset.autoplay !== 'true') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  #restartProgressAnimation() {
+    for (let i = 0; i < this.#dots.length; i += 1) {
+      this.#dots[i].classList.remove('is-progressing');
+    }
 
-    const seconds = Math.max(3, Number(this.dataset.interval || 6));
-    this.#timer = window.setInterval(() => {
-      this.goTo(this.#index + 1, false);
-    }, seconds * 1000);
+    if (!this.#canAutoplay()) return;
+
+    const activeDot = this.#dots[this.#index];
+    if (!activeDot) return;
+
+    // Force reflow so the CSS progress keyframe starts cleanly from 0%
+    void activeDot.offsetWidth;
+    activeDot.classList.add('is-progressing');
   }
 
-  #stopAutoplay() {
+  #restartCycle() {
+    this.#clearTimer();
+    this.#remainingMs = this.#durationMs;
+    this.#restartProgressAnimation();
+
+    if (!this.#canAutoplay() || this.#isPaused || document.hidden) return;
+    this.#scheduleNext();
+  }
+
+  #scheduleNext() {
+    this.#clearTimer();
+    if (!this.#canAutoplay() || this.#isPaused || document.hidden) return;
+
+    this.#startedAt = performance.now();
+    this.#timer = window.setTimeout(() => {
+      this.#timer = null;
+      this.goTo(this.#index + 1, false);
+    }, this.#remainingMs);
+  }
+
+  #pauseAutoplay() {
+    if (!this.#canAutoplay() || this.#isPaused) return;
+    this.#isPaused = true;
+    this.classList.add('is-paused');
+
     if (this.#timer !== null) {
-      window.clearInterval(this.#timer);
+      const elapsed = performance.now() - this.#startedAt;
+      this.#remainingMs = Math.max(80, this.#remainingMs - elapsed);
+      this.#clearTimer();
+    }
+  }
+
+  #resumeAutoplay() {
+    if (!this.#canAutoplay() || !this.#isPaused) return;
+    if (document.hidden) return;
+    if (this.matches(':hover') || this.contains(document.activeElement)) return;
+
+    this.#isPaused = false;
+    this.classList.remove('is-paused');
+    this.#scheduleNext();
+  }
+
+  #clearTimer() {
+    if (this.#timer !== null) {
+      window.clearTimeout(this.#timer);
       this.#timer = null;
     }
   }
