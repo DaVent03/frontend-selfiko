@@ -19,6 +19,7 @@
             "eyebrow": "Kit principianti",
             "heading": "Pengu, il pinguino da lavorare punto dopo punto",
             "subheading": "Apri la busta e parti subito: il primo giro è già avviato e il video ti accompagna dall'inizio alla fine.",
+            "product": "",
             "primary_label": "Scopri i kit",
             "primary_link": "shopify://collections/all",
             "secondary_label": "Crea il tuo Tris",
@@ -32,6 +33,7 @@
             "eyebrow": "Facile da iniziare",
             "heading": "Froggo, il ranocchio che prendi in mano e finisci",
             "subheading": "Filato tubolare morbido che non si apre tra le dita: vedi bene ogni maglia e se sbagli disfi senza rovinare il filo.",
+            "product": "",
             "primary_label": "Scopri i kit",
             "primary_link": "shopify://collections/all",
             "secondary_label": "Crea il tuo Tris",
@@ -45,6 +47,7 @@
             "eyebrow": "Idea regalo",
             "heading": "Bunnyko, il coniglietto da creare o regalare",
             "subheading": "Tutto già dosato nella busta: filato, imbottitura, uncinetto e accessori, senza dover comprare altro.",
+            "product": "",
             "primary_label": "Scopri i kit",
             "primary_link": "shopify://collections/all",
             "secondary_label": "Crea il tuo Tris",
@@ -58,6 +61,7 @@
             "eyebrow": "Collezione Selfiko",
             "heading": "Capybaby, un paio d'ore di relax all'uncinetto",
             "subheading": "Video lezioni brevi per destrorsi e mancini e supporto diretto su WhatsApp se ti serve una mano.",
+            "product": "",
             "primary_label": "Scopri i kit",
             "primary_link": "shopify://collections/all",
             "secondary_label": "Crea il tuo Tris",
@@ -75,55 +79,6 @@
         "aria_label": "Kit amigurumi in evidenza Selfiko",
         "autoplay": true,
         "autoplay_speed": 6
-      }
-    },
-    "sf_trust_strip": {
-      "type": "sf-trust-strip",
-      "blocks": {
-        "trust_shipping": {
-          "type": "item",
-          "settings": {
-            "icon": "truck",
-            "title": "Spedizione gratuita da {shipping_threshold}",
-            "fallback_title": "Spedizione tracciata dall'Italia",
-            "text": "Partenza dal nostro magazzino di Salò (BS) verso Italia ed Europa."
-          }
-        },
-        "trust_kit": {
-          "type": "item",
-          "settings": {
-            "icon": "gift",
-            "title": "{gift_label} in omaggio da {gift_threshold}",
-            "fallback_title": "Tutto incluso nella busta",
-            "text": "Si aggiunge in automatico nel carrello al raggiungimento della soglia.",
-            "fallback_text": "Filato tubolare, anello già avviato, uncinetto, imbottitura e accessori."
-          }
-        },
-        "trust_video": {
-          "type": "item",
-          "settings": {
-            "icon": "video",
-            "title": "Video tutorial passo-passo",
-            "text": "Lezioni brevi in italiano con vista dedicata a destrorsi e mancini."
-          }
-        },
-        "trust_whatsapp": {
-          "type": "item",
-          "settings": {
-            "icon": "whatsapp",
-            "title": "Supporto diretto su WhatsApp",
-            "text": "Ti blocchi su un giro? Rispondiamo noi in italiano e inglese."
-          }
-        }
-      },
-      "block_order": [
-        "trust_shipping",
-        "trust_kit",
-        "trust_video",
-        "trust_whatsapp"
-      ],
-      "settings": {
-        "aria_label": "Punti di forza Selfiko"
       }
     },
     "ky_gv_bestsellers": {
@@ -153,6 +108,7 @@
           "settings": {
             "icon": "yarn",
             "media_type": "image",
+            "video_controls": false,
             "bundled_media": "amigurumi",
             "caption": "Filato tubolare, anello avviato, uncinetto, imbottitura e accessori già pronti",
             "title": "Apri la busta e parti subito",
@@ -164,6 +120,7 @@
           "settings": {
             "icon": "video",
             "media_type": "image",
+            "video_controls": false,
             "bundled_media": "kit",
             "caption": "Video guida in italiano, visuale destrorsi e mancini",
             "title": "Segui il video giro dopo giro",
@@ -175,6 +132,7 @@
           "settings": {
             "icon": "whatsapp",
             "media_type": "image",
+            "video_controls": false,
             "bundled_media": "studio",
             "caption": "Dal primo giro al personaggio finito, con il team di Salò su WhatsApp",
             "title": "Completa il tuo personaggio",
@@ -202,17 +160,17 @@
     "sf_bundle_builder": {
       "type": "sf-bundle-builder",
       "settings": {
-        "eyebrow": "Bundle Tris",
-        "heading": "Crea il tuo Tris: scegli 3 kit",
-        "subheading": "Tocca i personaggi che vuoi aggiungere, anche più copie dello stesso.",
+        "eyebrow": "Sconti multi-kit",
+        "heading": "Scegli i tuoi kit e risparmia",
+        "subheading": "Con 2 kit hai il 15% di sconto. Con 3 kit hai il 20%.",
         "collection": "",
         "bundle_size": 3,
         "bundle_price": 0,
         "products_limit": 8,
-        "price_label": "Prezzo Tris",
-        "count_label": "Totale Tris",
-        "cta_label": "Aggiungi il Tris al carrello",
-        "pending_label": "Scegli ancora {n} kit",
+        "price_label": "Totale selezione",
+        "count_label": "Totale selezione",
+        "cta_label": "Aggiungi i kit al carrello",
+        "pending_label": "Scegli almeno {n} kit",
         "clear_label": "Azzera",
         "padding-block-start": 48,
         "padding-block-end": 48
@@ -271,15 +229,69 @@
         "button_label": "Iscriviti",
         "disclaimer": "Iscrivendoti accetti l'informativa privacy. Puoi cancellarti quando vuoi."
       }
+    },
+    "sf_trust_strip": {
+      "type": "sf-trust-strip",
+      "blocks": {
+        "trust_shipping": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Spedizione gratuita da {shipping_threshold}",
+            "fallback_title": "Spedizione tracciata dall'Italia",
+            "text": "Partenza dal nostro magazzino di Salò (BS) verso Italia ed Europa.",
+            "fallback_text": ""
+          }
+        },
+        "trust_kit": {
+          "type": "item",
+          "settings": {
+            "icon": "gift",
+            "title": "{gift_label} in omaggio da {gift_threshold}",
+            "fallback_title": "Tutto incluso nella busta",
+            "text": "Si aggiunge in automatico nel carrello al raggiungimento della soglia.",
+            "fallback_text": "Filato tubolare, anello già avviato, uncinetto, imbottitura e accessori."
+          }
+        },
+        "trust_video": {
+          "type": "item",
+          "settings": {
+            "icon": "video",
+            "title": "Video tutorial passo-passo",
+            "fallback_title": "Spedizione tracciata dall'Italia",
+            "text": "Lezioni brevi in italiano con vista dedicata a destrorsi e mancini.",
+            "fallback_text": ""
+          }
+        },
+        "trust_whatsapp": {
+          "type": "item",
+          "settings": {
+            "icon": "whatsapp",
+            "title": "Supporto diretto su WhatsApp",
+            "fallback_title": "Spedizione tracciata dall'Italia",
+            "text": "Ti blocchi su un giro? Rispondiamo noi in italiano e inglese.",
+            "fallback_text": ""
+          }
+        }
+      },
+      "block_order": [
+        "trust_shipping",
+        "trust_kit",
+        "trust_video",
+        "trust_whatsapp"
+      ],
+      "settings": {
+        "aria_label": "Punti di forza Selfiko"
+      }
     }
   },
   "order": [
     "sf_hero_carousel",
-    "sf_trust_strip",
     "ky_gv_bestsellers",
     "ky_how_kits_work",
     "sf_bundle_builder",
     "ky_story_salo",
-    "ky_gv_newsletter"
+    "ky_gv_newsletter",
+    "sf_trust_strip"
   ]
 }

@@ -155,16 +155,144 @@
   if featured_col == blank or featured_col.products_count == 0
     assign featured_col = collections['all']
   endif
+
+  assign show_collection_submenus = block_settings.ky_show_collection_submenus | default: false
+  assign fallback_starter = 'ky.catalog_self_yarns' | t
+  assign fallback_kits = 'ky.catalog_kits' | t
+  assign fallback_amigurumi = 'ky.catalog_amigurumi' | t
+  assign fallback_bundle = 'ky.catalog_bags' | t
+  assign fallback_special = 'ky.catalog_summer' | t
+  assign fallback_seasonal = 'ky.catalog_winter' | t
+  assign fallback_accessories = 'ky.catalog_accessories' | t
+  assign fallback_sale = 'ky.catalog_sale' | t
 %}
 
 {%- if mode == 'desktop' -%}
   <li
     class="menu-list__list-item"
-    on:blur="/deactivate"
-    on:pointerenter="/activate"
-    on:pointerleave="/deactivate"
+    {% if show_collection_submenus %}
+      on:blur="/deactivate"
+      on:pointerenter="/activate"
+      on:pointerleave="/deactivate"
+    {% endif %}
   >
-    <span class="menu-list__trigger ky-nav-shop-trigger">
+    {%- if show_collection_submenus -%}
+      <span class="menu-list__trigger ky-nav-shop-trigger">
+        <a
+          href="{{ shop_primary_url }}"
+          data-skip-node-update="true"
+          class="menu-list__link{% if is_shop %} menu-list__link--active{% endif %}"
+          {% if is_shop %}aria-current="page"{% endif %}
+          ref="menuitem"
+        >
+          <span class="menu-list__link-title">{{ 'ky.nav_shop' | t }}</span>
+        </a>
+        <button
+          type="button"
+          class="menu-list__disclosure button-unstyled"
+          aria-controls="submenu-ky-shop"
+          aria-expanded="false"
+          ref="disclosure[]"
+          data-skip-node-update
+          on:click="/toggle"
+        >
+          {%- assign shop_label = 'ky.nav_shop' | t -%}
+          <span class="visually-hidden">{{ 'accessibility.show_submenu' | t: title: shop_label }}</span>
+          <svg class="menu-list__disclosure-icon" aria-hidden="true" focusable="false" viewBox="0 0 10 6">
+            {%- render 'icon', icon: 'caret' -%}
+          </svg>
+        </button>
+      </span>
+
+      <div class="menu-list__submenu{{ background_color_classes }}" ref="submenu[]" data-skip-node-update inert>
+        <div
+          id="submenu-ky-shop"
+          class="menu-list__submenu-inner"
+          style="{% render 'submenu-font-styles', settings: block_settings %}"
+        >
+          <div class="mega-menu section section--full-width-margin section--{{ section.settings.section_width }}">
+            <div class="mega-menu__grid ky-mega-nav" data-menu-grid-id="KyMegaShop">
+              <div class="ky-mega-nav__cols">
+                <div class="ky-mega-nav__col">
+                  <a href="{{ shop_primary_url }}" class="mega-menu__link mega-menu__link--parent">
+                    <span class="mega-menu__link-title wrap-text">{{ 'ky.nav_catalog_group' | t }}</span>
+                  </a>
+                  <ul class="list-unstyled ky-mega-nav__list">
+                    <li><a href="{{ routes.all_products_collection_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ 'ky.catalog_all' | t }}</span></a></li>
+                    {%- if has_distinct_starter -%}
+                      <li><a href="{{ starter_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[starter_handle].title | default: fallback_starter | escape }}</span></a></li>
+                    {%- endif -%}
+                    {%- if kits_url != blank and kits_handle != starter_handle -%}
+                      <li><a href="{{ kits_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[kits_handle].title | default: fallback_kits | escape }}</span></a></li>
+                    {%- endif -%}
+                    {%- if amigurumi_url != blank and amigurumi_handle != kits_handle and amigurumi_handle != starter_handle -%}
+                      <li><a href="{{ amigurumi_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[amigurumi_handle].title | default: fallback_amigurumi | escape }}</span></a></li>
+                    {%- endif -%}
+                    {%- if has_distinct_bundle -%}
+                      <li><a href="{{ bundle_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[bundle_handle].title | default: fallback_bundle | escape }}</span></a></li>
+                    {%- endif -%}
+                  </ul>
+                </div>
+
+                <div class="ky-mega-nav__col">
+                  <a href="{{ routes.collections_url }}" class="mega-menu__link mega-menu__link--parent">
+                    <span class="mega-menu__link-title wrap-text">{{ 'ky.nav_categories_group' | t }}</span>
+                  </a>
+                  <ul class="list-unstyled ky-mega-nav__list">
+                    {%- if special_url != blank -%}
+                      <li><a href="{{ special_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[special_handle].title | default: fallback_special | escape }}</span></a></li>
+                    {%- endif -%}
+                    {%- if seasonal_url != blank -%}
+                      <li><a href="{{ seasonal_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[seasonal_handle].title | default: fallback_seasonal | escape }}</span></a></li>
+                    {%- endif -%}
+                    {%- if accessories_url != blank -%}
+                      <li><a href="{{ accessories_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[accessories_handle].title | default: fallback_accessories | escape }}</span></a></li>
+                    {%- endif -%}
+                    {%- if sale_url != blank -%}
+                      <li><a href="{{ sale_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[sale_handle].title | default: fallback_sale | escape }}</span></a></li>
+                    {%- endif -%}
+                    <li><a href="{{ routes.collections_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ 'ky.nav_all_collections' | t }}</span></a></li>
+                    <li><a href="{{ tutorial_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ 'ky.nav_kits_tutorial' | t }}</span></a></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="ky-mega-nav__featured">
+                <span class="ky-mega-nav__eyebrow">{{ 'ky.nav_featured_atelier' | t }}</span>
+                <div class="ky-mega-nav__cards">
+                  {%- if featured_col != blank -%}
+                    {%- for prod in featured_col.products limit: 3 -%}
+                      <a href="{{ prod.url }}" class="ky-mega-card">
+                        <span class="ky-mega-card__thumb">
+                          {%- if prod.featured_media != blank -%}
+                            {{
+                              prod.featured_media.preview_image
+                              | image_url: width: 240
+                              | image_tag:
+                                width: 120,
+                                height: 120,
+                                widths: '120, 240',
+                                sizes: '72px',
+                                loading: 'lazy',
+                                class: 'ky-mega-card__img',
+                                alt: prod.title | escape
+                            }}
+                          {%- endif -%}
+                        </span>
+                        <span class="ky-mega-card__meta">
+                          <span class="ky-mega-card__title">{{ prod.title | escape }}</span>
+                          <span class="ky-mega-card__price">{{ prod.price | money }}</span>
+                        </span>
+                      </a>
+                    {%- endfor -%}
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {%- else -%}
       <a
         href="{{ shop_primary_url }}"
         data-skip-node-update="true"
@@ -174,114 +302,10 @@
       >
         <span class="menu-list__link-title">{{ 'ky.nav_shop' | t }}</span>
       </a>
-      <button
-        type="button"
-        class="menu-list__disclosure button-unstyled"
-        aria-controls="submenu-ky-shop"
-        aria-expanded="false"
-        ref="disclosure[]"
-        data-skip-node-update
-        on:click="/toggle"
-      >
-        {%- assign shop_label = 'ky.nav_shop' | t -%}
-        <span class="visually-hidden">{{ 'accessibility.show_submenu' | t: title: shop_label }}</span>
-        <svg class="menu-list__disclosure-icon" aria-hidden="true" focusable="false" viewBox="0 0 10 6">
-          {%- render 'icon', icon: 'caret' -%}
-        </svg>
-      </button>
-    </span>
-
-    <div class="menu-list__submenu{{ background_color_classes }}" ref="submenu[]" data-skip-node-update inert>
-      <div
-        id="submenu-ky-shop"
-        class="menu-list__submenu-inner"
-        style="{% render 'submenu-font-styles', settings: block_settings %}"
-      >
-        <div class="mega-menu section section--full-width-margin section--{{ section.settings.section_width }}">
-          <div class="mega-menu__grid ky-mega-nav" data-menu-grid-id="KyMegaShop">
-            <div class="ky-mega-nav__cols">
-              <div class="ky-mega-nav__col">
-                <a href="{{ shop_primary_url }}" class="mega-menu__link mega-menu__link--parent">
-                  <span class="mega-menu__link-title wrap-text">{{ 'ky.nav_catalog_group' | t }}</span>
-                </a>
-                <ul class="list-unstyled ky-mega-nav__list">
-                  <li><a href="{{ routes.all_products_collection_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ 'ky.catalog_all' | t }}</span></a></li>
-                  {%- if has_distinct_starter -%}
-                    <li><a href="{{ starter_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[starter_handle].title | default: 'ky.catalog_self_yarns' | t }}</span></a></li>
-                  {%- endif -%}
-                  {%- if kits_url != blank and kits_handle != starter_handle -%}
-                    <li><a href="{{ kits_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[kits_handle].title | default: 'ky.catalog_kits' | t }}</span></a></li>
-                  {%- endif -%}
-                  {%- if amigurumi_url != blank and amigurumi_handle != kits_handle and amigurumi_handle != starter_handle -%}
-                    <li><a href="{{ amigurumi_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[amigurumi_handle].title | default: 'ky.catalog_amigurumi' | t }}</span></a></li>
-                  {%- endif -%}
-                  {%- if has_distinct_bundle -%}
-                    <li><a href="{{ bundle_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[bundle_handle].title | default: 'ky.catalog_bags' | t }}</span></a></li>
-                  {%- endif -%}
-                </ul>
-              </div>
-
-              <div class="ky-mega-nav__col">
-                <a href="{{ routes.collections_url }}" class="mega-menu__link mega-menu__link--parent">
-                  <span class="mega-menu__link-title wrap-text">{{ 'ky.nav_categories_group' | t }}</span>
-                </a>
-                <ul class="list-unstyled ky-mega-nav__list">
-                  {%- if special_url != blank -%}
-                    <li><a href="{{ special_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[special_handle].title | default: 'ky.catalog_summer' | t }}</span></a></li>
-                  {%- endif -%}
-                  {%- if seasonal_url != blank -%}
-                    <li><a href="{{ seasonal_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[seasonal_handle].title | default: 'ky.catalog_winter' | t }}</span></a></li>
-                  {%- endif -%}
-                  {%- if accessories_url != blank -%}
-                    <li><a href="{{ accessories_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[accessories_handle].title | default: 'ky.catalog_accessories' | t }}</span></a></li>
-                  {%- endif -%}
-                  {%- if sale_url != blank -%}
-                    <li><a href="{{ sale_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ collections[sale_handle].title | default: 'ky.catalog_sale' | t }}</span></a></li>
-                  {%- endif -%}
-                  <li><a href="{{ routes.collections_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ 'ky.nav_all_collections' | t }}</span></a></li>
-                  <li><a href="{{ tutorial_url }}" class="mega-menu__link"><span class="mega-menu__link-title wrap-text">{{ 'ky.nav_kits_tutorial' | t }}</span></a></li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="ky-mega-nav__featured">
-              <span class="ky-mega-nav__eyebrow">{{ 'ky.nav_featured_atelier' | t }}</span>
-              <div class="ky-mega-nav__cards">
-                {%- if featured_col != blank -%}
-                  {%- for prod in featured_col.products limit: 3 -%}
-                    <a href="{{ prod.url }}" class="ky-mega-card">
-                      <span class="ky-mega-card__thumb">
-                        {%- if prod.featured_media != blank -%}
-                          {{
-                            prod.featured_media.preview_image
-                            | image_url: width: 240
-                            | image_tag:
-                              width: 120,
-                              height: 120,
-                              widths: '120, 240',
-                              sizes: '72px',
-                              loading: 'lazy',
-                              class: 'ky-mega-card__img',
-                              alt: prod.title | escape
-                          }}
-                        {%- endif -%}
-                      </span>
-                      <span class="ky-mega-card__meta">
-                        <span class="ky-mega-card__title">{{ prod.title | escape }}</span>
-                        <span class="ky-mega-card__price">{{ prod.price | money }}</span>
-                      </span>
-                    </a>
-                  {%- endfor -%}
-                {%- endif -%}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    {%- endif -%}
   </li>
 
-  {%- if has_distinct_bundle -%}
+  {%- if show_collection_submenus and has_distinct_bundle -%}
     <li class="menu-list__list-item">
       <a
         href="{{ bundle_url }}"
@@ -293,7 +317,7 @@
         <span class="menu-list__link-title">{{ 'ky.nav_bags' | t }}</span>
       </a>
     </li>
-  {%- elsif has_distinct_starter -%}
+  {%- elsif show_collection_submenus and has_distinct_starter -%}
     <li class="menu-list__list-item">
       <a
         href="{{ starter_url }}"
@@ -331,7 +355,7 @@
         <span class="menu-list__link-title">{{ 'ky.nav_community' | t }}</span>
       </a>
     </li>
-  {%- elsif accessories_url != blank -%}
+  {%- elsif show_collection_submenus and accessories_url != blank -%}
     <li class="menu-list__list-item">
       <a
         href="{{ accessories_url }}"
@@ -358,38 +382,51 @@
   </li>
 
 {%- elsif mode == 'drawer' -%}
-  <li class="menu-drawer__list-item--deep" style="--menu-drawer-animation-index: 1;">
-    {% capture shop_accordion_children %}
-      <details id="Details-menu-drawer-ky-shop" open>
-        <summary
-          id="HeaderDrawer-ky-shop"
-          class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element{% if is_shop %} menu-drawer__menu-item--active{% endif %}"
-        >
-          <span class="menu-drawer__menu-item-text wrap-text">{{ 'ky.nav_shop' | t }}</span>
-          <span class="svg-wrapper icon-plus">
-            {{- 'icon-plus.svg' | inline_asset_content -}}
-          </span>
-        </summary>
-        <ul class="menu-drawer__menu menu-drawer__menu--childlist menu-drawer__animated-element details-content" role="list" tabindex="-1">
-          <li class="menu-drawer__list-item"><a href="{{ routes.all_products_collection_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ 'ky.catalog_all' | t }}</span></a></li>
-          {%- if has_distinct_starter -%}
-            <li class="menu-drawer__list-item"><a href="{{ starter_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ collections[starter_handle].title | default: 'ky.catalog_self_yarns' | t }}</span></a></li>
-          {%- endif -%}
-          {%- if kits_url != blank and kits_handle != starter_handle -%}
-            <li class="menu-drawer__list-item"><a href="{{ kits_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ collections[kits_handle].title | default: 'ky.catalog_kits' | t }}</span></a></li>
-          {%- endif -%}
-          {%- if has_distinct_bundle -%}
-            <li class="menu-drawer__list-item"><a href="{{ bundle_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ collections[bundle_handle].title | default: 'ky.catalog_bags' | t }}</span></a></li>
-          {%- endif -%}
-          {%- if accessories_url != blank -%}
-            <li class="menu-drawer__list-item"><a href="{{ accessories_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ collections[accessories_handle].title | default: 'ky.catalog_accessories' | t }}</span></a></li>
-          {%- endif -%}
-          <li class="menu-drawer__list-item"><a href="{{ routes.collections_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ 'ky.nav_all_collections' | t }}</span></a></li>
-        </ul>
-      </details>
-    {% endcapture %}
-    {% render 'accordion-custom-component', children: shop_accordion_children, open_by_default_on_mobile: true %}
-  </li>
+  {%- if show_collection_submenus -%}
+    <li class="menu-drawer__list-item--deep" style="--menu-drawer-animation-index: 1;">
+      {% capture shop_accordion_children %}
+        <details id="Details-menu-drawer-ky-shop" open>
+          <summary
+            id="HeaderDrawer-ky-shop"
+            class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element{% if is_shop %} menu-drawer__menu-item--active{% endif %}"
+          >
+            <span class="menu-drawer__menu-item-text wrap-text">{{ 'ky.nav_shop' | t }}</span>
+            <span class="svg-wrapper icon-plus">
+              {{- 'icon-plus.svg' | inline_asset_content -}}
+            </span>
+          </summary>
+          <ul class="menu-drawer__menu menu-drawer__menu--childlist menu-drawer__animated-element details-content" role="list" tabindex="-1">
+            <li class="menu-drawer__list-item"><a href="{{ routes.all_products_collection_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ 'ky.catalog_all' | t }}</span></a></li>
+            {%- if has_distinct_starter -%}
+              <li class="menu-drawer__list-item"><a href="{{ starter_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ collections[starter_handle].title | default: fallback_starter | escape }}</span></a></li>
+            {%- endif -%}
+            {%- if kits_url != blank and kits_handle != starter_handle -%}
+              <li class="menu-drawer__list-item"><a href="{{ kits_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ collections[kits_handle].title | default: fallback_kits | escape }}</span></a></li>
+            {%- endif -%}
+            {%- if has_distinct_bundle -%}
+              <li class="menu-drawer__list-item"><a href="{{ bundle_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ collections[bundle_handle].title | default: fallback_bundle | escape }}</span></a></li>
+            {%- endif -%}
+            {%- if accessories_url != blank -%}
+              <li class="menu-drawer__list-item"><a href="{{ accessories_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ collections[accessories_handle].title | default: fallback_accessories | escape }}</span></a></li>
+            {%- endif -%}
+            <li class="menu-drawer__list-item"><a href="{{ routes.collections_url }}" class="menu-drawer__menu-item menu-drawer__menu-item--child"><span class="menu-drawer__menu-item-text wrap-text">{{ 'ky.nav_all_collections' | t }}</span></a></li>
+          </ul>
+        </details>
+      {% endcapture %}
+      {% render 'accordion-custom-component', children: shop_accordion_children, open_by_default_on_mobile: true %}
+    </li>
+  {%- else -%}
+    <li class="menu-drawer__list-item--flat" style="--menu-drawer-animation-index: 1;">
+      <a
+        id="HeaderDrawer-ky-shop"
+        href="{{ shop_primary_url }}"
+        class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element{% if is_shop %} menu-drawer__menu-item--active{% endif %}"
+        {% if is_shop %}aria-current="page"{% endif %}
+      >
+        <span class="menu-drawer__menu-item-text wrap-text">{{ 'ky.nav_shop' | t }}</span>
+      </a>
+    </li>
+  {%- endif -%}
 
   <li class="menu-drawer__list-item--flat" style="--menu-drawer-animation-index: 2;">
     <a
@@ -453,7 +490,7 @@
 
 {%- elsif mode == 'bar' -%}
   <li><a href="{{ shop_primary_url }}" id="MenuItem-ky-shop" class="menu-list__item" {% if is_shop %}aria-current="page"{% endif %}>{{ 'ky.nav_shop' | t }}</a></li>
-  {%- if has_distinct_bundle -%}
+  {%- if show_collection_submenus and has_distinct_bundle -%}
     <li><a href="{{ bundle_url }}" id="MenuItem-ky-bundle" class="menu-list__item" {% if is_bundle %}aria-current="page"{% endif %}>{{ 'ky.nav_bags' | t }}</a></li>
   {%- endif -%}
   <li><a href="{{ tutorial_url }}" id="MenuItem-ky-tutorials" class="menu-list__item" {% if is_tutorial %}aria-current="page"{% endif %}>{{ 'ky.nav_kits_tutorial' | t }}</a></li>

@@ -134,16 +134,18 @@
             </a>
           </li>
           {%- if has_distinct_yarns -%}
+            {%- assign fallback_yarns = 'ky.catalog_self_yarns' | t -%}
             <li class="ky-footer-assistenza__item">
               <a href="{{ collections[yarns_handle].url }}" class="ky-footer-assistenza__link">
-                {{ collections[yarns_handle].title | default: 'ky.catalog_self_yarns' | t }}
+                {{ collections[yarns_handle].title | default: fallback_yarns | escape }}
               </a>
             </li>
           {%- endif -%}
           {%- if has_distinct_bags -%}
+            {%- assign fallback_bags = 'ky.nav_bags' | t -%}
             <li class="ky-footer-assistenza__item">
               <a href="{{ collections[bags_handle].url }}" class="ky-footer-assistenza__link">
-                {{ collections[bags_handle].title | default: 'ky.nav_bags' | t }}
+                {{ collections[bags_handle].title | default: fallback_bags | escape }}
               </a>
             </li>
           {%- endif -%}
@@ -153,9 +155,10 @@
             </a>
           </li>
           {%- if accessories_url != blank -%}
+            {%- assign fallback_accessories = 'ky.nav_accessories' | t -%}
             <li class="ky-footer-assistenza__item">
               <a href="{{ accessories_url }}" class="ky-footer-assistenza__link">
-                {{ collections[accessories_handle].title | default: 'ky.nav_accessories' | t }}
+                {{ collections[accessories_handle].title | default: fallback_accessories | escape }}
               </a>
             </li>
           {%- endif -%}

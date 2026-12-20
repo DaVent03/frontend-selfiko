@@ -1221,6 +1221,7 @@
     "ky_cookie_banner_heading": "Cookie banner heading",
     "ky_cookie_banner_text": "Cookie banner body text",
     "ky_use_curated_nav": "Use automatic Selfiko navigation when menu is empty",
+    "ky_show_collection_submenus": "Show collection dropdowns in curated menu",
     "ky_col_yarns": "Beginner Kits collection",
     "ky_col_winter": "Seasonal Kits collection",
     "ky_col_summer": "Special Editions collection",

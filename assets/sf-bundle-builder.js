@@ -158,11 +158,13 @@ class SfBundleBuilder extends HTMLElement {
 
     const submitBtn = this.querySelector('[data-sf-bundle-submit]');
     if (submitBtn instanceof HTMLButtonElement) {
-      submitBtn.disabled = !full;
-      const missing = Math.max(0, this.#maxItems - this.#selected.length);
-      const readyLabel = submitBtn.dataset.readyLabel || 'Aggiungi il Tris al carrello';
-      const pendingTpl = submitBtn.dataset.pendingLabel || 'Scegli ancora {n} kit';
-      submitBtn.textContent = full ? readyLabel : pendingTpl.replace('{n}', String(missing));
+      const minItems = Math.min(2, this.#maxItems);
+      const canSubmit = this.#selected.length >= minItems;
+      submitBtn.disabled = !canSubmit;
+      const missing = Math.max(0, minItems - this.#selected.length);
+      const readyLabel = submitBtn.dataset.readyLabel || 'Aggiungi i kit al carrello';
+      const pendingTpl = submitBtn.dataset.pendingLabel || 'Scegli almeno {n} kit';
+      submitBtn.textContent = canSubmit ? readyLabel : pendingTpl.replace('{n}', String(missing));
     }
 
     const clearBtn = this.querySelector('[data-sf-bundle-clear]');
@@ -210,7 +212,7 @@ class SfBundleBuilder extends HTMLElement {
       );
 
       if (statusEl) {
-        statusEl.textContent = submitBtn.dataset.addedLabel || 'Tris aggiunto al carrello.';
+        statusEl.textContent = submitBtn.dataset.addedLabel || 'Kit aggiunti al carrello.';
         statusEl.hidden = false;
       }
 

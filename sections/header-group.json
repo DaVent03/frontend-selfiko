@@ -14,6 +14,20 @@
     "header_announcements_9jGBFp": {
       "type": "header-announcements",
       "blocks": {
+        "announcement_kits": {
+          "type": "_announcement",
+          "settings": {
+            "text": "Kit amigurumi completi per principianti · Lavoro già avviato e video tutorial passo-passo",
+            "link": "shopify://collections/all",
+            "font": "var(--font-body--family)",
+            "font_size": "0.75rem",
+            "weight": "500",
+            "letter_spacing": "normal",
+            "case": "none",
+            "text_color": "#faf7f4"
+          },
+          "blocks": {}
+        },
         "announcement_shipping": {
           "type": "_announcement",
           "settings": {
@@ -24,21 +38,7 @@
             "weight": "500",
             "letter_spacing": "normal",
             "case": "none",
-            "text_color": "#FAF7F4"
-          },
-          "blocks": {}
-        },
-        "announcement_kits": {
-          "type": "_announcement",
-          "settings": {
-            "text": "Kit amigurumi completi per principianti · Filato guidato e video tutorial passo-passo",
-            "link": "shopify://collections/all",
-            "font": "var(--font-body--family)",
-            "font_size": "0.75rem",
-            "weight": "500",
-            "letter_spacing": "normal",
-            "case": "none",
-            "text_color": "#FAF7F4"
+            "text_color": "#faf7f4"
           },
           "blocks": {}
         },
@@ -52,7 +52,7 @@
             "weight": "500",
             "letter_spacing": "normal",
             "case": "none",
-            "text_color": "#FAF7F4"
+            "text_color": "#faf7f4"
           },
           "blocks": {}
         }
@@ -66,7 +66,7 @@
       "settings": {
         "speed": 6,
         "section_width": "full-width",
-        "background_color": "#24232A",
+        "background_color": "#24232a",
         "divider_width": 0,
         "divider_color": "{{ settings.color_palette.color2 }}",
         "padding-block-start": 8,
@@ -92,7 +92,8 @@
           "settings": {
             "menu": "main-menu",
             "use_ky_curated_nav": true,
-            "background_color": "#FAF7F4",
+            "ky_show_collection_submenus": false,
+            "background_color": "#faf7f4",
             "text_color": "",
             "type_font_primary_size": "1rem",
             "menu_font_style": "inverse",
@@ -103,11 +104,12 @@
             "featured_collections_aspect_ratio": "16 / 9",
             "image_border_radius": 8,
             "navigation_bar": false,
-            "background_color_navigation_bar": "#FAF7F4",
+            "background_color_navigation_bar": "#faf7f4",
             "text_color_navigation_bar": "",
             "drawer_accordion": false,
             "drawer_accordion_expand_first": false,
-            "drawer_dividers": false
+            "drawer_dividers": false,
+            "drawer_divider_color": ""
           },
           "blocks": {}
         }
@@ -134,18 +136,18 @@
         "divider_size": "page-width",
         "divider_color": "",
         "border_width": 1,
-        "bottom_border_color": "#E7DFD8",
+        "bottom_border_color": "#e7dfd8",
         "actions_display_style": "icon",
         "actions_font_size": "0.875rem",
         "actions_font": "body",
         "actions_text_case": "none",
-        "background_color_top": "#FAF7F4",
+        "background_color_top": "#faf7f4",
         "text_color_top": "",
         "background_color_bottom": "",
         "text_color_bottom": "",
         "bubble_style": "custom",
-        "bubble_background_color": "#FF914D",
-        "bubble_text_color": "#24232A",
+        "bubble_background_color": "#ff914d",
+        "bubble_text_color": "#24232a",
         "enable_transparent_header_home": false,
         "home_inverse_logo": false,
         "text_color_transparent_home": "",

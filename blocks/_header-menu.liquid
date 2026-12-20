@@ -988,6 +988,13 @@
       "default": false
     },
     {
+      "type": "checkbox",
+      "id": "ky_show_collection_submenus",
+      "label": "t:settings.ky_show_collection_submenus",
+      "default": false,
+      "visible_if": "{{ block.settings.use_ky_curated_nav }}"
+    },
+    {
       "type": "header",
       "content": "t:content.appearance"
     },
