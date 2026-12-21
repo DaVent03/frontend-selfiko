@@ -194,7 +194,7 @@ Lavorare sul fork di `frontend-knit-yourself` consente di mantenere l'impianto S
 2. **Carosello Novità / Collezione in evidenza** (`sf-product-carousel`): 4 colonne desktop, 2 mobile.
 3. **Sezione "Come funziona in 3 step"** (`sf-how-kits-work`): *1. Scegli un personaggio · 2. Ricevi tutto incluso con inizio già avviato · 3. Segui i video QR passo-passo*.
 4. **Bundle e Offerte** (`sf-product-carousel` o griglia dedicata): *Crea il tuo Tris*, *Pack da 5*, *Rosa all'uncinetto* con focus sul risparmio reale.
-5. **Social Proof fotografico** (`sf-reviews-showcase`): 3–6 card con foto selfie reali di clienti + stelle + badge *Acquisto verificato*.
+5. **Social Proof / Recensioni (`templates/index.json`):** sezione app Judge.me `judge_me_reviews_carousel` (`featured_carousel` in `_blocks`) posizionata tra `ky_story_salo` e `ky_gv_newsletter` (in sostituzione/attesa di `sf-reviews-showcase`).
 6. **Cosa c'è nella busta / Perché Selfiko** (`sf-kit-contents`): foto flat-lay del kit aperto + 4–5 punti tecnici reali (filato tubolare che non si apre, anello avviato, uncinetto 3,5 mm, destro/mancino, garanzia 15 giorni).
 7. **Kit Principianti** (`sf-product-carousel`): i personaggi base sempre disponibili.
 8. **FAQ in Home** (`sf-faq-accordion`): le 8 domande chiave (tempi di spedizione, durata lavorazione, errori/disfare il filo, contenuto busta, mancini, età consigliata 12+, materiale filato, reso 15 giorni).
